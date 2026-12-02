@@ -1,3 +1,76 @@
+ export class scdalarmScdAnimColorDef{
+}
+ export class scdalarmScdAnimRangeDef{
+}
+ export class scdanimationTouchScdAtfAnimationTouch{
+	public ANIMATION_TOUCH_ID = '';
+	public ANIMATION_ID = '';
+	public PRESS_ACTION = '';
+	public PRESS_ACTION_BUTTON = '';
+	public REPEAT_ACTION = '';
+	public REPEAT_ACTION_BUTTON = '';
+	public RELEASE_ACTION = '';
+	public RELEASE_ACTION_BUTTON = '';
+	public REPEAT_RATE = '';
+	public TOUCH_STYLE = '';
+	public CONFIRM_ACTION = '';
+	public CONFIGURE = '';
+
+}
+
+ export class scdanimationRangeScdArdAnimationRange{
+	public ANIMATION_RANGE_ID = '';
+	public ANIMATION_ID = '';
+	public ROTATION_DEGREE_AT_MINIMUM = '';
+	public ROTATION_DEGREE_AT_MAXIMUM = '';
+	public USE_CONSTANT_MIN = '';
+	public USE_CONSTANT_MAX = '';
+	public READ_FROM_TAG_MIN = '';
+	public READ_FROM_TAG_MAX = '';
+	public CENTER_OF_ROTATION = '';
+	public CENTER_OF_ROTATION_VALUE = '';
+	public ANCHOR_WIDTH = '';
+	public ANCHOR_HEIGHT = '';
+	public FILL_DIRECTION = '';
+	public BROWSE_WEB = '';
+	public BROWSE_FILE = '';
+	public EXPRESSION_RANGE = '';
+
+}
+
+ export class scdanimationExpressionScdAefAnimationExpression{
+	public ANIMATION_EXPRESSION_ID = '';
+	public ANIMATION_ID = '';
+	public EXPRESSION = '';
+	public TAG = '';
+	public EXPRESSION_BUTTON = '';
+	public DEFAULT_COLORS = '';
+	public BLINK_RATE = '';
+	public EXPRESSION_STATE = '';
+
+}
+
+ export class scdanimationScdAdgAnimations{
+	public ANIMATION_ID = '';
+	public SHAPE_ID = '';
+	public ANIMATION_TYPE = '';
+
+}
+
+ export class scdanimationColorSlotScdAcsgAnimationColorSlots{
+	public ANIMATION_COLOR_SLOT_ID = '';
+	public ANIMATION_ID = '';
+	public SLOT_VALUE = '';
+	public SLOT_VALUE_FILL = '';
+	public SLOT_VALUE_FILL_BLINK = '';
+	public SLOT_VALUE_FILL_BLINK_COLOR = '';
+	public SLOT_VALUE_FILL_STYLE = '';
+	public SLOT_VALUE_LINE = '';
+	public SLOT_VALUE_LINE_BLINK = '';
+	public SLOT_VALUE_LINE_BLINK_COLOR = '';
+
+}
+
  export class scdcommandWizrdScdCweCommandWizard{
 	public COMMAND_WIZRD_ID = '';
 	public ALARM_SOURCE = '';

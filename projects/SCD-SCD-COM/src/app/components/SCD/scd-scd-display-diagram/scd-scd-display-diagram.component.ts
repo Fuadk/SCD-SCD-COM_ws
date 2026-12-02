@@ -1,6 +1,7 @@
 import { Component, Input, Output,ViewChild, EventEmitter,
    HostListener ,ViewContainerRef, ComponentRef, AfterViewInit, 
    OnDestroy, ChangeDetectorRef,ElementRef } from '@angular/core';
+import { CommandRuntime } from "./command-runtime";
 import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
 import { DialogService } from '@progress/kendo-angular-dialog';
 import { geometry, LinearGradient, Path as DrawPath } from '@progress/kendo-drawing';
@@ -43,45 +44,46 @@ import { scddisplayScdScdDisplayDiagram , componentConfigDef} from '@modeldir/mo
 import { ScadaIntegrationService, ScadaChangeEvent } from '../../../services/scada-integration.service';
 import { ServerInfo } from "../../../services/scada.service";
 import { ServerConfig } from '../../../services/scada.service';
-import {ScdAlarmAndEventBannerPropertiesComponent} from '../scd-alarm-and-event-banner-properties/scd-alarm-and-event-banner-properties.component';
-import {ScdAlarmAndEventLogViewerPropertiesComponent} from '../scd-alarm-and-event-log-viewer-properties/scd-alarm-and-event-log-viewer-properties.component';
-import {ScdAlarmAndEventSummaryPropertiesComponent} from '../scd-alarm-and-event-summary-properties/scd-alarm-and-event-summary-properties.component';
-import {ScdAlarmStatusExplorerComponent} from '../scd-alarm-status-explorer/scd-alarm-status-explorer.component';
-import {ScdAllAlarmsComponent} from '../scd-all-alarms/scd-all-alarms.component';
-import {ScdArrowButtonPropertiesComponent} from '../scd-arrow-button-properties/scd-arrow-button-properties.component';
-import {ScdArrowButtonTimingComponent} from '../scd-arrow-button-timing/scd-arrow-button-timing.component';
-import {ScdArrowPropertiesComponent} from '../scd-arrow-properties/scd-arrow-properties.component';
-import {ScdArrowTimingPropertiesComponent} from '../scd-arrow-timing-properties/scd-arrow-timing-properties.component';
-import {ScdBarGraphPropertiesComponent} from '../scd-bar-graph-properties/scd-bar-graph-properties.component';
-import {ScdBrowserPropertiesComponent} from '../scd-browser-properties/scd-browser-properties.component';
-import {ScdButtonPropertiesComponent} from '../scd-button-properties/scd-button-properties.component';
-import {ScdControlListSelectorPropertiesComponent} from '../scd-control-list-selector-properties/scd-control-list-selector-properties.component';
-import {ScdDisplayKeysScreenComponent} from '../scd-display-keys-screen/scd-display-keys-screen.component';
-import {ScdDisplayListSelectorPropertiesComponent} from '../scd-display-list-selector-properties/scd-display-list-selector-properties.component';
-import {ScdDisplaySettingsScreenComponent} from '../scd-display-settings-screen/scd-display-settings-screen.component';
-import {ScdGaugePropertiesComponent} from '../scd-gauge-properties/scd-gauge-properties.component';
-import {ScdGridPropertiesSettingsComponent} from '../scd-grid-properties-settings/scd-grid-properties-settings.component';
-import {ScdJavascriptCodeScreenComponent} from '../scd-javascript-code-screen/scd-javascript-code-screen.component';
+import {ScdAnimationPropertiesComponent} from '../scd-animation-properties/scd-animation-properties.component';
+import {ScdPushButtonPropertiesComponent} from '../scd-push-button-properties/scd-push-button-properties.component';
+import {ScdSymbolStatesPropertiesComponent} from '../scd-symbol-states-properties/scd-symbol-states-properties.component';
+import {ScdSymbolPropertiesComponent} from '../scd-symbol-properties/scd-symbol-properties.component';
 import {ScdListIndicatorPropertiesComponent} from '../scd-list-indicator-properties/scd-list-indicator-properties.component';
 import {ScdListIndicatorStatesPropertiesComponent} from '../scd-list-indicator-states-properties/scd-list-indicator-states-properties.component';
-import {ScdLocalMessagePropertiesComponent} from '../scd-local-message-properties/scd-local-message-properties.component';
-import {ScdMessageDatePropertiesComponent} from '../scd-message-date-properties/scd-message-date-properties.component';
-import {ScdMultistateIndicatorPropertiesComponent} from '../scd-multistate-indicator-properties/scd-multistate-indicator-properties.component';
-import {ScdNavigationButtonPropertiesComponent} from '../scd-navigation-button-properties/scd-navigation-button-properties.component';
-import {ScdNumericDisplayPropertiesComponent} from '../scd-numeric-display-properties/scd-numeric-display-properties.component';
-import {ScdNumericInputPropertiesComponent} from '../scd-numeric-input-properties/scd-numeric-input-properties.component';
-import {ScdPilotedListSelectorPropertiesComponent} from '../scd-piloted-list-selector-properties/scd-piloted-list-selector-properties.component';
-import {ScdPushButtonPropertiesComponent} from '../scd-push-button-properties/scd-push-button-properties.component';
-import {ScdRampButtonTimingComponent} from '../scd-ramp-button-timing/scd-ramp-button-timing.component';
+import {ScdBarGraphPropertiesComponent} from '../scd-bar-graph-properties/scd-bar-graph-properties.component';
+import {ScdGaugePropertiesComponent} from '../scd-gauge-properties/scd-gauge-properties.component';
 import {ScdScalePropertiesComponent} from '../scd-scale-properties/scd-scale-properties.component';
+import {ScdArrowButtonPropertiesComponent} from '../scd-arrow-button-properties/scd-arrow-button-properties.component';
+import {ScdArrowTimingPropertiesComponent} from '../scd-arrow-timing-properties/scd-arrow-timing-properties.component';
+import {ScdArrowPropertiesComponent} from '../scd-arrow-properties/scd-arrow-properties.component';
+import {ScdTextPropertiesComponent} from '../scd-text-properties/scd-text-properties.component';
+import {ScdControlListSelectorPropertiesComponent} from '../scd-control-list-selector-properties/scd-control-list-selector-properties.component';
+import {ScdDisplayListSelectorPropertiesComponent} from '../scd-display-list-selector-properties/scd-display-list-selector-properties.component';
+import {ScdMessageDatePropertiesComponent} from '../scd-message-date-properties/scd-message-date-properties.component';
+import {ScdTagLabelPropertiesComponent} from '../scd-tag-label-properties/scd-tag-label-properties.component';
+import {ScdBrowserPropertiesComponent} from '../scd-browser-properties/scd-browser-properties.component';
+import {ScdPilotedListSelectorPropertiesComponent} from '../scd-piloted-list-selector-properties/scd-piloted-list-selector-properties.component';
+import {ScdNumericInputPropertiesComponent} from '../scd-numeric-input-properties/scd-numeric-input-properties.component';
+import {ScdDisplaySettingsScreenComponent} from '../scd-display-settings-screen/scd-display-settings-screen.component';
+import {ScdSymbolfactoryplusComponent} from '../scd-symbolfactoryplus/scd-symbolfactoryplus.component';
 import {ScdShapePropertiesComponent} from '../scd-shape-properties/scd-shape-properties.component';
+import {ScdDisplayKeysScreenComponent} from '../scd-display-keys-screen/scd-display-keys-screen.component';
+import {ScdJavascriptCodeScreenComponent} from '../scd-javascript-code-screen/scd-javascript-code-screen.component';
+import {ScdGridPropertiesSettingsComponent} from '../scd-grid-properties-settings/scd-grid-properties-settings.component';
+import {ScdAllAlarmsComponent} from '../scd-all-alarms/scd-all-alarms.component';
+import {ScdArrowButtonTimingComponent} from '../scd-arrow-button-timing/scd-arrow-button-timing.component';
+import {ScdNavigationButtonPropertiesComponent} from '../scd-navigation-button-properties/scd-navigation-button-properties.component';
+import {ScdRampButtonTimingComponent} from '../scd-ramp-button-timing/scd-ramp-button-timing.component';
+import {ScdLocalMessagePropertiesComponent} from '../scd-local-message-properties/scd-local-message-properties.component';
+import {ScdAlarmAndEventBannerPropertiesComponent} from '../scd-alarm-and-event-banner-properties/scd-alarm-and-event-banner-properties.component';
+import {ScdAlarmAndEventSummaryPropertiesComponent} from '../scd-alarm-and-event-summary-properties/scd-alarm-and-event-summary-properties.component';
+import {ScdButtonPropertiesComponent} from '../scd-button-properties/scd-button-properties.component';
+import {ScdAlarmAndEventLogViewerPropertiesComponent} from '../scd-alarm-and-event-log-viewer-properties/scd-alarm-and-event-log-viewer-properties.component';
+import {ScdAlarmStatusExplorerComponent} from '../scd-alarm-status-explorer/scd-alarm-status-explorer.component';
+import {ScdNumericDisplayPropertiesComponent} from '../scd-numeric-display-properties/scd-numeric-display-properties.component';
 import {ScdStringDisplayPropertiesComponent} from '../scd-string-display-properties/scd-string-display-properties.component';
 import {ScdStringInputPropertiesComponent} from '../scd-string-input-properties/scd-string-input-properties.component';
-import {ScdSymbolPropertiesComponent} from '../scd-symbol-properties/scd-symbol-properties.component';
-import {ScdSymbolStatesPropertiesComponent} from '../scd-symbol-states-properties/scd-symbol-states-properties.component';
-import {ScdSymbolfactoryplusComponent} from '../scd-symbolfactoryplus/scd-symbolfactoryplus.component';
-import {ScdTagLabelPropertiesComponent} from '../scd-tag-label-properties/scd-tag-label-properties.component';
-import {ScdTextPropertiesComponent} from '../scd-text-properties/scd-text-properties.component';
+import {ScdMultistateIndicatorPropertiesComponent} from '../scd-multistate-indicator-properties/scd-multistate-indicator-properties.component';
 
 
  const createFormGroup = (dataItem:any) => new FormGroup({
@@ -184,6 +186,8 @@ interface ShapeAnimation {
   rotateMode: "spin" | "angle";
   sweep: number;
   pivot: "center" | "bottom" | "top" | "left" | "right";
+  /** Tag of the OPC UA server (or Alarm:Source) whose live value is the animation value. */
+  tag?: string;
 }
 interface ShapeEditorStyle {
   fillColor?: string;
@@ -441,36 +445,200 @@ public disableDISPLAY_DATA = false;
   }
 }
 /** The number of a tag: its key is "Server:Tag", and a Value tag typed with or without the server name is found. */
-  private liveTagValue(name: any): number | undefined {
+/** The live shapes: the ones whose look follows a tag of the OPC UA server (their Value tag). */
+  private readonly LIVE_KINDS = ["barGraph", "gauge", "numericDisplay", "stringDisplay",
+    "listIndicator", "controlList", "pilotedList", "displayList", "multistateIndicator",
+    "momentary", "maintained", "latched", "interlocked", "multistateButton", "rampButton", "navigationButton",
+    "scale", "container", "numericInput", "stringInput"];
+
+  /**
+   * The live value of a tag name typed in a Value / Minimum / Maximum tag box. The key of a tag is "Server:Tag";
+   * the name may be typed with or without the server name (and with another server name, when only one tag has
+   * that name). A plain number typed in the box is used as it is.
+   */
+  private liveTagRaw(name: any): { found: boolean; raw?: any } {
     const wanted = String(name ?? "").trim().toLowerCase();
     if (!wanted) {
-      return undefined;
+      return { found: false };
     }
-    for (const [key, raw] of Object.entries(this.liveTags)) {
+    if (Number.isFinite(Number(wanted))) {
+      return { found: true, raw: Number(wanted) };
+    }
+    // Alarm:Source (or Alarm:*) is the alarm state of that source: 0 none, 1 active and not acknowledged, 2 acknowledged.
+    if (wanted.startsWith("alarm:")) {
+      return { found: true, raw: this.alarmState(wanted.slice(6)) };
+    }
+    const entries = Object.entries(this.liveTags);
+    const bareOf = (key: string): string => (key.includes(":") ? key.slice(key.indexOf(":") + 1) : key);
+    for (const [key, raw] of entries) {
       const lower = key.toLowerCase();
-      const bare = lower.includes(":") ? lower.slice(lower.indexOf(":") + 1) : lower;
-      if (lower === wanted || bare === wanted) {
-        const n = typeof raw === "boolean" ? (raw ? 1 : 0) : Number(raw);
-        return Number.isFinite(n) ? n : undefined;
+      if (lower === wanted || bareOf(lower) === wanted) {
+        return { found: true, raw };
       }
     }
-    return undefined;
+    // Typed with a server name that is not the one of the tag: take the tag of that name when there is only one.
+    const typedBare = bareOf(wanted);
+    const same = entries.filter(([key]) => bareOf(key.toLowerCase()) === typedBare);
+    return same.length === 1 ? { found: true, raw: same[0][1] } : { found: false };
   }
 
-  /** Bar Graphs and Gauges connected to a tag (Value, and Minimum / Maximum when those are tags) show its live value. */
+  /** The state of the alarms of a source (* = all of them): 0 none active, 1 active and not acknowledged, 2 active and acknowledged. */
+  public alarmState(source: string): number {
+    const matching = this.alarmsOfSource(source);
+    if (matching.some(alarm => !alarm.acknowledged)) {
+      return 1;
+    }
+    return matching.length ? 2 : 0;
+  }
+
+  /** The active alarms of a source (* = every source). */
+  private alarmsOfSource(source: string): any[] {
+    const wanted = String(source ?? "").trim().toLowerCase();
+    const bareOf = (text: string): string => (text.includes(":") ? text.slice(text.indexOf(":") + 1) : text);
+    return this.currentAlarms().filter(alarm => {
+      if (alarm?.active === false) {
+        return false;
+      }
+      if (wanted === "" || wanted === "*") {
+        return true;
+      }
+      return [alarm.tag_name, alarm.browse_name, alarm.display_name]
+        .filter(Boolean).map(name => String(name).toLowerCase())
+        .some(name => name === wanted || bareOf(name) === wanted || bareOf(name) === bareOf(wanted));
+    });
+  }
+
+  /** The rows of an alarm list: the newest alarm first, with its severity, source, message and whether it was acknowledged. */
+  private alarmRows(): string[] {
+    const rows = this.alarmList()
+      .map(alarm => `${String(alarm.severity ?? "").toUpperCase()}  ${alarm.browse_name ?? alarm.display_name ?? alarm.tag_name}: ${alarm.message ?? ""}${alarm.acknowledged ? "" : "  (not acknowledged)"}`);
+    return rows.length ? rows : ["No alarms"];
+  }
+
+  /**
+   * The latest event of each alarm source. The server sends a new event each time an alarm changes (raised, acknowledged,
+   * raised again), so the older events of a source are history and only its latest one is the state it is in now.
+   */
+  private currentAlarms(): any[] {
+    const latest = new Map<string, any>();
+    for (const alarm of this.liveAlarms ?? []) {
+      if (!alarm) {
+        continue;
+      }
+      const key = `${alarm.server_name ?? ""}|${alarm.tag_name ?? alarm.browse_name ?? alarm.id}|${alarm.node_id ?? ""}`;
+      const old = latest.get(key);
+      if (!old || String(alarm.timestamp ?? "") >= String(old.timestamp ?? "")) {
+        latest.set(key, alarm);
+      }
+    }
+    return [...latest.values()];
+  }
+
+  /** The active alarms in the order the alarm list shows them: the newest first. */
+  private alarmList(): any[] {
+    return this.currentAlarms()
+      .filter(alarm => alarm?.active !== false)
+      .sort((a, b) => String(b.timestamp ?? "").localeCompare(String(a.timestamp ?? "")));
+  }
+
+  /** Acknowledges alarms on the server (one request for each source) and says in the status bar how it went. */
+  private async acknowledgeAlarms(alarms: any[]): Promise<void> {
+    const open = alarms.filter(alarm => alarm && alarm.id && alarm.active !== false && !alarm.acknowledged);
+    if (!open.length) {
+      this.noteOpc("Nothing to acknowledge: those alarms are already acknowledged.");
+      return;
+    }
+    let done = 0;
+    for (const alarm of open) {
+      if (await this.scadaIntegration.acknowledgeAlarm(alarm.id, "")) {
+        done++;
+        alarm.acknowledged = true;
+      }
+    }
+    this.applyLiveTags();
+    this.noteOpc(done === open.length
+      ? `${done === 1 ? "Alarm" : done + " alarms"} acknowledged.`
+      : `Could not acknowledge ${open.length - done} of ${open.length} alarm${open.length === 1 ? "" : "s"}. The server did not accept it.`);
+  }
+
+  /** "2 alarms active (1 not acknowledged)" for the status bar, or nothing when there are none. */
+  public get alarmSummary(): string {
+    const active = this.alarmList();
+    if (!active.length) {
+      return "";
+    }
+    const open = active.filter(alarm => !alarm.acknowledged).length;
+    return ` ${active.length} alarm${active.length === 1 ? "" : "s"} active (${open} not acknowledged).`;
+  }
+  /** The live shapes: the ones whose look follows a tag of the OPC UA server (their Value tag). */
+  private liveTagValue(name: any): number | undefined {
+    const tag = this.liveTagRaw(name);
+    if (!tag.found) {
+      return undefined;
+    }
+    const n = typeof tag.raw === "boolean" ? (tag.raw ? 1 : 0) : Number(tag.raw);
+    return Number.isFinite(n) ? n : undefined;
+  }
+
+  /** The full key ("Server:Tag") of the tag a name stands for, or undefined. */
+  private liveTagKeyOf(name: any): string | undefined {
+    const wanted = String(name ?? "").trim().toLowerCase();
+    if (!wanted || Number.isFinite(Number(wanted))) {
+      return undefined;
+    }
+    const keys = Object.keys(this.liveTags);
+    const bareOf = (key: string): string => (key.includes(":") ? key.slice(key.indexOf(":") + 1) : key);
+    const exact = keys.find(key => key.toLowerCase() === wanted || bareOf(key.toLowerCase()) === wanted);
+    if (exact) {
+      return exact;
+    }
+    const same = keys.filter(key => bareOf(key.toLowerCase()) === bareOf(wanted));
+    return same.length === 1 ? same[0] : undefined;
+  }
+
+  private liveTagText(name: any): string | undefined {
+    const tag = this.liveTagRaw(name);
+    return tag.found ? String(tag.raw) : undefined;
+  }
+
+  /** Shapes connected to a tag (Value tag, and Minimum / Maximum tag or number) take the live value of the tag. */
   private applyLiveTags(only?: any[]): void {
     if (!this.diagram) {
       return;
     }
+    const listKinds = ["listIndicator", "controlList", "pilotedList", "displayList"];
     for (const shape of (only ?? (this.diagram.diagramShapes as any[]))) {
       const d: any = this.shapeDataItem(shape);
-      if (!d || (d.libraryKind !== "barGraph" && d.libraryKind !== "gauge")) {
+      if (!d) {
+        continue;
+      }
+      // An animation with a tag takes its value from the server; without one it goes back to the value it was given.
+      const animation: any = d.animation;
+      if (animation && animation.type !== "none") {
+        const wanted = String(animation.tag ?? "").trim();
+        if (wanted) {
+          const live = this.liveTagValue(wanted);
+          if (live !== undefined && animation.value !== live) {
+            animation.baseValue ??= animation.value;
+            animation.value = live;
+          }
+        } else if (animation.baseValue !== undefined) {
+          animation.value = animation.baseValue;
+          delete animation.baseValue;
+        }
+      }
+      if (!this.LIVE_KINDS.includes(d.libraryKind)) {
         continue;
       }
       const value = this.liveTagValue(d.connValue);
+      const text = this.liveTagText(d.connValue);
       const min = this.liveTagValue(d.connMin);
       const max = this.liveTagValue(d.connMax);
-      const next = value === undefined && min === undefined && max === undefined ? undefined : { value, min, max };
+      // A list whose Value tag is "Alarms" lists the alarms of the server.
+      const items = listKinds.includes(d.libraryKind) && String(d.connValue ?? "").trim().toLowerCase() === "alarms"
+        ? this.alarmRows() : undefined;
+      const next = value === undefined && text === undefined && min === undefined && max === undefined && items === undefined
+        ? undefined : { value: items ? undefined : value, text: items ? undefined : text, min, max, items };
       const prev = d.__live;
       if (JSON.stringify(prev ?? null) === JSON.stringify(next ?? null)) {
         continue;
@@ -478,6 +646,58 @@ public disableDISPLAY_DATA = false;
       Object.defineProperty(d, "__live", { value: next, enumerable: false, writable: true, configurable: true });
       this.redrawAnimated(shape);
     }
+  }
+
+  /** What the status bar says after a Value tag is typed: the live value, or why there is none. */
+  private liveTagReport(shape: any): string {
+    const d: any = this.shapeDataItem(shape);
+    const name = String(d?.connValue ?? "").trim();
+    if (!name) {
+      return "Value tag cleared.";
+    }
+    if (!this.LIVE_KINDS.includes(d.libraryKind)) {
+      return `Value tag set to ${name}.`;
+    }
+    const count = Object.keys(this.liveTags).length;
+    if (!this.scadaData?.connectionStatus || count === 0) {
+      return `Value tag set to ${name}. No live tags yet: ${this.opcStatus}`;
+    }
+    if (/^alarm:/i.test(name)) {
+      const meaning = ["no alarm", "alarm not acknowledged", "alarm acknowledged"][this.alarmState(name.slice(6))];
+      return `${name}: ${meaning}.`;
+    }
+    const text = this.liveTagText(name);
+    if (text === undefined) {
+      const sample = Object.keys(this.liveTags).find(k => /counter|random|sinus/i.test(k)) ?? Object.keys(this.liveTags)[0];
+      return `Tag "${name}" was not found among the ${count} tags of the server (for example ${sample}).`;
+    }
+    return `Value tag ${name}: live value ${text}.`;
+  }
+
+  /** What happened to the last write to the server; it stays in the OPC status line for a few seconds. */
+  public opcNote = "";
+  private opcNoteTimer: any = null;
+
+  private noteOpc(message: string): void {
+    this.statusMessage = message;
+    this.opcNote = message;
+    clearTimeout(this.opcNoteTimer);
+    this.opcNoteTimer = setTimeout(() => { this.opcNote = ""; }, 8000);
+  }
+
+  /** One line about the connection to the OPC UA backend, shown in the status bar. */
+  public get opcStatus(): string {
+    if (this.opcNote) {
+      return this.opcNote;
+    }
+    const count = Object.keys(this.liveTags).length;
+    if (!this.scadaData?.connectionStatus) {
+      return "OPC UA backend not reachable. Start it (start-backend.bat) and accept its certificate once at https://localhost:53531/api/servers.";
+    }
+    if (count === 0) {
+      return "Connected to the backend, but it has no tags: is the Prosys server registered? Run start-backend.bat again.";
+    }
+    return `OPC UA connected, ${count} tags.${this.alarmSummary}`;
   }
   public ngOnDestroy(): void {
     // Unsubscribe the event once not needed.
@@ -828,6 +1048,15 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdDisplayScdScdDisplayDiagramDiagram ComponentConfig:", {...ComponentConfig});
@@ -1112,124 +1341,126 @@ await this.scadaIntegration.ensureServersConnected(this.starlib1.myServerConfigs
       action = "open";
       ////
       console.log("shapeType:", shapeType)
-      switch (shapeType) {
-        case 'Numeric Display':
-        case 'numeric display':
-          Id = 'Numeric_Display_Properties';
-          break;
-        case 'String Display':
-          Id = 'String_Display_Properties';
-          break;
-        case 'Time and Date Display':
-          Id = 'Message_Date_Properties';
-          title = shapeType + '  Properties';
-          break;
-        case 'Local Message':
-          Id = 'Local_Message_Properties';
-          title = shapeType + '  Properties';
-          break;
-        case 'Text':
-          Id = 'Text_Properties';
-          title = shapeType + '  Properties';
-          break;
-        case 'Tag Label':
-          Id = 'Tag_Label_Properties';
-          title = shapeType + '  Properties';
-          break;
-        case 'Numeric Input':
-          Id = 'Numeric_Input_Properties';
-          break;
-        case 'String Input':
-          Id = 'String_Input_Properties';
-          break;
-        case 'Button':
-          Id = 'Button_Properties';
-          break;
-        case 'BarGraph':
-          Id = 'Bar_Graph_Properties';
-          break;
-        case 'Scale':
-          Id = 'Scale_Properties';
-          break;
-        case 'Gauge':
-          Id = 'Gauge_Properties';
-          break;
-        case 'Multiple':
-          Id = 'Multistate_Indicator_Properties';
-          break;
-        case 'List Indicator':
-          Id = 'List_Indicator_Properties';
-          break;
-        case 'Backspace':
-        case 'End':
-        case 'Enter':
-          Id = 'Arrow_Button_Properties';
-          title = shapeType + ' Properties';
-          break;
-        case 'Move Left':
-        case 'Move Right':
-        case 'Move Down':
-        case 'Move Up':
-        case 'Page Up':
-        case 'Page Down':
-          Id = 'Arrow_Timing_Properties';
-          title = shapeType + ' Properties';
-          break;
-        case 'Momentry':
-        case 'Maintained':
-        case 'Latched':
-        case 'Interlocked':
-          Id = 'Push_Button_Properties';
-          title = shapeType + ' Push Button Properties';
-          break;
-        case 'Banner':
-          Id = 'Alarm_and_Event_Banner_Properties';
-          break;
-        case 'Summary':
-          Id = 'Alarm_and_Event_Summary_Properties';
-          break;
-        case 'Log Viewer':
-          Id = 'Alarm_and_Event_Log_Viewer_Properties';
-          break;
-        case 'Status Explorer':
-          Id = 'Alarm_Status_Explorer';
-          break;
-        case 'Multistate':
-          Id = 'Arrow_Button_Timing';
-          title = shapeType + ' Push Button Properties';
-          break;
-        case 'Ramp Button':
-          Id = 'Ramp_Button_Timing';
-          title = shapeType + ' Properties';
-          break;
-        case 'Navigation Button':
-          Id = 'Navigation_Button_Properties';
-          title = shapeType + ' Properties';
-          break;
-        case 'Arrow Horizontal':
-        case 'Arrow Vertical':
-          Id = 'Arrow_Properties';
-          break;
-        case 'Panel':
-        case 'Arc':
-        case 'Elipse':
-        case 'FreeHand':
-        case 'Line':
-        case 'Polygon':
-        case 'Polyline':
-        case 'Rectangle':
-        case 'Rounded Rectangle':
-        case 'Wedge':
-          title = shapeType + ' Properties';
-          break;
-        case 'Control List':
-        case 'Piloted':
-        case 'Display':
-          title = shapeType + ' Properties';
-          Id = 'Control_List_Selector_Properties';
-          break;
-        default:
-          break;
+      if (Id == "Shape_Properties") {
+        switch (shapeType) {
+          case 'Numeric Display':
+          case 'numeric display':
+            Id = 'Numeric_Display_Properties';
+            break;
+          case 'String Display':
+            Id = 'String_Display_Properties';
+            break;
+          case 'Time and Date Display':
+            Id = 'Message_Date_Properties';
+            title = shapeType + '  Properties';
+            break;
+          case 'Local Message':
+            Id = 'Local_Message_Properties';
+            title = shapeType + '  Properties';
+            break;
+          case 'Text':
+            Id = 'Text_Properties';
+            title = shapeType + '  Properties';
+            break;
+          case 'Tag Label':
+            Id = 'Tag_Label_Properties';
+            title = shapeType + '  Properties';
+            break;
+          case 'Numeric Input':
+            Id = 'Numeric_Input_Properties';
+            break;
+          case 'String Input':
+            Id = 'String_Input_Properties';
+            break;
+          case 'Button':
+            Id = 'Button_Properties';
+            break;
+          case 'BarGraph':
+            Id = 'Bar_Graph_Properties';
+            break;
+          case 'Scale':
+            Id = 'Scale_Properties';
+            break;
+          case 'Gauge':
+            Id = 'Gauge_Properties';
+            break;
+          case 'Multiple':
+            Id = 'Multistate_Indicator_Properties';
+            break;
+          case 'List Indicator':
+            Id = 'List_Indicator_Properties';
+            break;
+          case 'Backspace':
+          case 'End':
+          case 'Enter':
+            Id = 'Arrow_Button_Properties';
+            title = shapeType + ' Properties';
+            break;
+          case 'Move Left':
+          case 'Move Right':
+          case 'Move Down':
+          case 'Move Up':
+          case 'Page Up':
+          case 'Page Down':
+            Id = 'Arrow_Timing_Properties';
+            title = shapeType + ' Properties';
+            break;
+          case 'Momentry':
+          case 'Maintained':
+          case 'Latched':
+          case 'Interlocked':
+            Id = 'Push_Button_Properties';
+            title = shapeType + ' Push Button Properties';
+            break;
+          case 'Banner':
+            Id = 'Alarm_and_Event_Banner_Properties';
+            break;
+          case 'Summary':
+            Id = 'Alarm_and_Event_Summary_Properties';
+            break;
+          case 'Log Viewer':
+            Id = 'Alarm_and_Event_Log_Viewer_Properties';
+            break;
+          case 'Status Explorer':
+            Id = 'Alarm_Status_Explorer';
+            break;
+          case 'Multistate':
+            Id = 'Arrow_Button_Timing';
+            title = shapeType + ' Push Button Properties';
+            break;
+          case 'Ramp Button':
+            Id = 'Ramp_Button_Timing';
+            title = shapeType + ' Properties';
+            break;
+          case 'Navigation Button':
+            Id = 'Navigation_Button_Properties';
+            title = shapeType + ' Properties';
+            break;
+          case 'Arrow Horizontal':
+          case 'Arrow Vertical':
+            Id = 'Arrow_Properties';
+            break;
+          case 'Panel':
+          case 'Arc':
+          case 'Elipse':
+          case 'FreeHand':
+          case 'Line':
+          case 'Polygon':
+          case 'Polyline':
+          case 'Rectangle':
+          case 'Rounded Rectangle':
+          case 'Wedge':
+            title = shapeType + ' Properties';
+            break;
+          case 'Control List':
+          case 'Piloted':
+          case 'Display':
+            title = shapeType + ' Properties';
+            Id = 'Control_List_Selector_Properties';
+            break;
+          default:
+            break;
+        }
       }
       console.log("ON_CLICK_MENU:id:", Id, shapeType, title);
     }
@@ -2740,7 +2971,31 @@ public onAnimationTypeChange(): void {
     }
     this.applyAnimation();
   }
+/** Value tag / Maximum tag of the selected Container, Bar Graph or Gauge. */
+  public applyContainerTag(key: string): void {
+    const shapes = this.selectedShapes().filter(shape => ["container", "barGraph", "gauge"].includes(this.shapeDataItem(shape)?.libraryKind));
+    if (!shapes.length) {
+      this.statusMessage = "Select a Container, Bar Graph or Gauge first.";
+      return;
+    }
+    this.patchShapes(shapes, { [key]: this.containerTags[key] });
+    this.updateConnectionTooltip(shapes);
+    this.applyLiveTags(shapes);
+    this.statusMessage = key === "connValue" ? this.liveTagReport(shapes[0]) : `${key} set to ${this.containerTags[key]}.`;
+  }
 
+  /** The tag typed in the Animation panel: the shapes take their animation value from it. */
+  public applyAnimationTag(): void {
+    this.applyAnimation();
+    this.applyLiveTags(this.selectedShapes());
+    const name = String(this.anim.tag ?? "").trim();
+    if (name && this.anim.type !== "none") {
+      const found = this.liveTagText(name);
+      this.statusMessage = found === undefined
+        ? `Animation tag "${name}" was not found (${this.opcStatus})`
+        : `Animation tag ${name}: live value ${found}.`;
+    }
+  }
   /** Save the Animation panel settings on every selected shape. */
 public applyAnimation(): void {
     const shapes = this.selectedShapes();
@@ -2978,6 +3233,204 @@ public onStagePointerDown(event: PointerEvent): void {
       }, Math.max(0, Number(d.holdTime) || 0));
     }
   }
+  //Fuad BOF code about runtime
+   // ---- Button command: the Button (ACTION = Run Command) runs a commandString built with the Command Wizard ----
+
+  /** The Command Wizard (commands grid + wizard) is open to add a command to the selected Button. */
+  public commandWizardOpen = false;
+  /** The last commands that were run by a Button, newest last. */
+  public commandLog: string[] = [];
+  /** What the last Button click did, shown in the status bar. */
+  public lastCommandResult = "";
+
+  private selectedCommandButtons(): any[] {
+    return this.selectedShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "button");
+  }
+
+  public get hasCommandButton(): boolean {
+    return this.selectedCommandButtons().length > 0;
+  }
+
+  /** The command of the selected Button. */
+  public get selectedCommand(): string {
+    return String(this.shapeDataItem(this.selectedCommandButtons()[0])?.commandString ?? "");
+  }
+
+  public setSelectedCommand(text: string): void {
+    this.patchShapes(this.selectedCommandButtons(), { commandString: String(text ?? "") });
+    this.statusMessage = "Button command saved.";
+  }
+
+  public clearSelectedCommand(): void {
+    this.setSelectedCommand("");
+    this.statusMessage = "Button command cleared.";
+  }
+
+  public openCommandWizard(): void {
+    this.commandWizardOpen = true;
+  }
+
+  public closeCommandWizard(): void {
+    this.commandWizardOpen = false;
+  }
+   /** Ok in the Command Wizard sends its commandString here: it is added after the commands the Button already has. */
+  public onCommandWizardOutput(config: any): void {
+    const text = config?.masterParams?.data;
+    if (typeof text !== "string" || !text.trim()) {
+      return;
+    }
+    const current = this.selectedCommand.trim();
+    this.setSelectedCommand(current ? `${current};${text}` : text);
+    this.commandWizardOpen = false;
+  }
+
+  /**
+   * Runs the commands of a Button one after the other against the simulated client runtime (see command-runtime.ts):
+   * tags, displays, alarms, data logs, recipes, users and the rest are kept in memory and shown in the Runtime panel.
+   */
+  public async runCommandString(text: string): Promise<void> {
+    const done: string[] = [];
+    const run = this.runtime.runLine(text, done);
+    // Show each result as soon as it is known (a Pause keeps the later ones waiting).
+    const timer = setInterval(() => { this.lastCommandResult = done.join("; "); this.statusMessage = `Command: ${this.lastCommandResult}`; }, 100);
+    try {
+      await run;
+    } finally {
+      clearInterval(timer);
+    }
+    this.lastCommandResult = done.join("; ");
+    this.statusMessage = `Command: ${this.lastCommandResult}`;
+    this.commandLog = [...this.commandLog, ...done].slice(-50);
+  }
+
+  /** The simulated client the Button commands run against. */
+  public runtime = new CommandRuntime({
+    beep: () => this.beep(),
+    tagsChanged: () => this.syncTagBoundShapes(),
+    inputs: () => this.inputShapes().map(({ shape, d }) => ({
+      id: String(shape.id), tag: String(d.connValue ?? ""), numeric: d.libraryKind === "numericInput", value: String(d.inputValue ?? "")
+    })),
+    setInput: (id, value) => {
+      const shape = this.inputShapes().find(s => String(s.shape.id) === id)?.shape;
+      if (shape) { this.patchShapes([shape], { inputValue: value }); }
+    },
+    focusObject: index => {
+      const shapes = this.libraryObjects();
+      const shape = shapes[index - 1];
+      if (!shape) { return false; }
+      this.diagram?.select([shape]);
+      return true;
+    },
+    objectCount: () => this.libraryObjects().length,
+    sendKeys: keys => this.sendKeysToPage(keys),
+    getProperty: (object, property) => this.objectProperty(object, property),
+    setProperty: (object, property, value) => this.setObjectProperty(object, property, value)
+  });
+
+  public runtimeOpen = false;
+  public get runtimeTags(): any[] { return [...this.runtime.tags.values()]; }
+  public get runtimeDisplays(): any[] { return this.runtime.displays.filter(d => d.visible || d.cached); }
+  public get runtimeSymbols(): string[] { return Object.entries(this.runtime.symbols).map(([k, v]) => `${k} = ${v}`); }
+  public get runtimeAlarms(): any[] { return [...this.runtime.alarms.values()]; }
+  public get runtimeLogs(): any[] { return [...this.runtime.dataLogs.values()]; }
+  public get runtimeRunning(): string[] { return [...this.runtime.derived, ...this.runtime.events]; }
+  public get runtimeRecipes(): string[] { return [...this.runtime.recipes.keys()]; }
+
+  private inputShapes(): { shape: any; d: any }[] {
+    const out: { shape: any; d: any }[] = [];
+    for (const shape of this.diagram?.diagramShapes ?? []) {
+      const d = this.shapeDataItem(shape);
+      if (d && this.INPUT_KINDS.includes(d.libraryKind)) { out.push({ shape, d }); }
+    }
+    return out;
+  }
+
+  /** The objects a Position command counts: the shapes that were made from the library. */
+  private libraryObjects(): any[] {
+    return [...(this.diagram?.diagramShapes ?? [])].filter(shape => !!this.shapeDataItem(shape)?.libraryKind);
+  }
+
+  private findObject(name: string): any | undefined {
+    const wanted = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : name;
+    return [...(this.diagram?.diagramShapes ?? [])].find(s => String(s.id).toLowerCase() === wanted.trim().toLowerCase());
+  }
+
+  /** Shapes bound to a tag (Connections > Value) show the tag's value; typing into an input writes it back. */
+  private syncTagBoundShapes(): void {
+    for (const shape of this.diagram?.diagramShapes ?? []) {
+      const d = this.shapeDataItem(shape);
+      const tagName = String(d?.connValue ?? "").trim();
+      const tag = tagName ? this.runtime.tag(tagName, false) : undefined;
+      if (!d || !tag) { continue; }
+      const key = d.libraryKind === "numericDisplay" || d.libraryKind === "stringDisplay" ? "displayValue"
+        : this.INPUT_KINDS.includes(d.libraryKind) ? "inputValue" : "";
+      if (key && String(d[key] ?? "") !== String(tag.value)) {
+        this.patchShapes([shape], { [key]: String(tag.value) });
+      }
+    }
+  }
+
+  private objectProperty(object: string, property: string): any {
+    const shape = this.findObject(object);
+    if (!shape) { return undefined; }
+    const d = this.shapeDataItem(shape) ?? {};
+    const p = property.toLowerCase();
+    const b = shape.bounds();
+    switch (p) {
+      case "visible": return shape.visible() ? 1 : 0;
+      case "left": return Math.round(b.x);
+      case "top": return Math.round(b.y);
+      case "width": return Math.round(b.width);
+      case "height": return Math.round(b.height);
+      case "value": return d.inputValue ?? d.displayValue ?? "";
+    }
+    const key = Object.keys(d).find(k => k.toLowerCase() === p);
+    return key ? d[key] : undefined;
+  }
+
+  private setObjectProperty(object: string, property: string, value: any): boolean {
+    const shape = this.findObject(object);
+    if (!shape) { return false; }
+    const d = this.shapeDataItem(shape) ?? {};
+    const p = property.toLowerCase();
+    if (p === "visible") { shape.visible(Number(value) !== 0 && value !== ""); return true; }
+    if (p === "value") {
+      const key = "inputValue" in d ? "inputValue" : "displayValue" in d ? "displayValue" : "";
+      if (!key) { return false; }
+      this.patchShapes([shape], { [key]: String(value) });
+      return true;
+    }
+    const key = Object.keys(d).find(k => k.toLowerCase() === p);
+    if (!key) { return false; }
+    this.patchShapes([shape], { [key]: value });
+    return true;
+  }
+
+  /** SendKeys: presses the keys on whatever has the focus (^ Ctrl, % Alt, + Shift, {Name} for special keys). */
+  private sendKeysToPage(keys: string): void {
+    const target = (document.activeElement as HTMLElement | null) ?? document.body;
+    const names: Record<string, string> = {
+      bksp: "Backspace", backspace: "Backspace", bs: "Backspace", esc: "Escape", escape: "Escape", del: "Delete", delete: "Delete",
+      pgup: "PageUp", pgdn: "PageDown", prtsc: "PrintScreen", enter: "Enter", tab: "Tab", home: "Home", end: "End",
+      insert: "Insert", left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown"
+    };
+    const re = /([\^%+]*)(\{[^}]+\}|.)/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(keys))) {
+      let name = m[2];
+      if (name.startsWith("{") && name.length > 2) { name = name.slice(1, -1); }
+      const key = names[name.toLowerCase()] ?? (/^f\d{1,2}$/i.test(name) ? name.toUpperCase() : name);
+      const init = { key, bubbles: true, cancelable: true, ctrlKey: m[1].includes("^"), altKey: m[1].includes("%"), shiftKey: m[1].includes("+") };
+      const accepted = target.dispatchEvent(new KeyboardEvent("keydown", init));
+      if (accepted && key.length === 1 && !init.ctrlKey && !init.altKey
+          && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) {
+        target.value += key;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      target.dispatchEvent(new KeyboardEvent("keyup", init));
+    }
+  }
+  //Fuad EOF code about runtime
 
    
   /** Run mode: the Numeric / String Input being typed into. A text box is laid over the shape while it is edited. */
@@ -3004,7 +3457,7 @@ public onStagePointerDown(event: PointerEvent): void {
     const width = bottomRight.x - topLeft.x, height = bottomRight.y - topLeft.y;
     const numeric = d.libraryKind === "numericInput";
     this.inputEdit = {
-      shape, d, numeric, text: String(d.inputValue ?? ""), original: String(d.inputValue ?? ""), left, top, width, height,
+      shape, d, numeric, text: String((d as any).__live?.text ?? d.inputValue ?? ""), original: String((d as any).__live?.text ?? d.inputValue ?? ""), left, top, width, height,
       fontSize: Math.max(8, Math.min(24, Math.round(height * 0.55))),
       maxLength: Math.max(1, Math.round(Number(d.fieldLength) || 12))
     };
@@ -3074,6 +3527,55 @@ public onStagePointerDown(event: PointerEvent): void {
       this.statusMessage = `${this.libraryShapeTitle(edit.d.libraryKind)} ${note}.`;
     }
   }
+  /**
+   * Writes a typed number or text to the tag of the OPC UA server, then checks after the next read that the server
+   * really took it.
+   */
+  private lastWritten: Record<string, number> = {};
+
+  private async writeLiveTag(name: string, numeric: boolean, value: string): Promise<void> {
+    const found = this.liveTagKeyOf(name);
+    if (!found || /^alarm:/i.test(name)) {
+      return;
+    }
+    const server = found.slice(0, found.indexOf(":"));
+    const tag = found.slice(found.indexOf(":") + 1);
+    if (!numeric) {
+      // Text goes to the server as it is typed; the backend writes it when the tag is a text tag.
+      const sent = await this.scadaIntegration.writeTag(server, tag, value);
+      if (!sent.success) {
+        this.noteOpc(`Could not write ${found}: ${sent.error ?? "unknown error"}.`);
+        return;
+      }
+      this.liveTags[found] = value;
+      this.applyLiveTags();
+      this.noteOpc(`${found} written: ${value}.`);
+      setTimeout(() => {
+        const now = String(this.liveTags[found] ?? "");
+        if (now !== value) {
+          this.noteOpc(`The server did not keep "${value}" for ${found} (it shows "${now}"). Is the tag writable?`);
+        }
+      }, 3500);
+      return;
+    }
+    const number = Number(value);
+    const result = await this.scadaIntegration.writeTag(server, tag, number);
+    if (!result.success) {
+      this.noteOpc(`Could not write ${found}: ${result.error ?? "unknown error"}.`);
+      return;
+    }
+    this.liveTags[found] = number;
+    this.lastWritten[found] = number;
+    this.applyLiveTags();
+    this.noteOpc(`${found} written: ${number}.`);
+    setTimeout(() => {
+      const now = Number(this.liveTags[found]);
+      // Only the latest write is checked, and only when the server shows another value than it.
+      if (this.lastWritten[found] === number && Number.isFinite(now) && Math.abs(now - number) > 1e-9) {
+        this.noteOpc(`The server did not keep ${number} for ${found} (it shows ${now}). Is the tag writable?`);
+      }
+    }, 3500);
+  }
 
   /** Stores the typed value in the shape (a number is kept inside Minimum and Maximum) and, when asked, closes the box. */
   private acceptInputEdit(close: boolean): void {
@@ -3099,6 +3601,15 @@ public onStagePointerDown(event: PointerEvent): void {
     }
     if (String(d.inputValue ?? "") !== value) {
       this.patchShapes([shape], { inputValue: value });
+    }
+    // An input bound to a tag writes the value to that tag.
+    const tagName = String(d.connValue ?? "").trim();
+    if (tagName && this.animationRunning) {
+      this.runtime.writeTag(tagName, numeric ? Number(value) : value);
+      // Only the accepted value goes to the server, not every key typed on the way to it.
+      if (close) {
+        void this.writeLiveTag(tagName, numeric, value);
+      }
     }
     if (close) {
       this.closeInputEdit(`set to ${value}`);
@@ -3148,6 +3659,23 @@ public onStagePointerDown(event: PointerEvent): void {
       return point.x >= b.x && point.x <= b.x + b.width && point.y >= b.y && point.y <= b.y + b.height;
     });
     const hitData = hit ? this.shapeDataItem(hit) : null;
+    const hitTag = String(hitData?.connValue ?? "").trim();
+    if (hit && ["listIndicator", "controlList", "pilotedList", "displayList"].includes(hitData?.libraryKind) && /^alarms$/i.test(hitTag)) {
+      // Operator mode: clicking a row of an alarm list acknowledges that alarm.
+      const alarms = this.alarmList();
+      const b = hit.bounds();
+      if (alarms.length) {
+        const rowH = (b.height - 18) / alarms.length;
+        const row = Math.max(0, Math.min(alarms.length - 1, Math.floor((point.y - (b.y + 9)) / rowH)));
+        void this.acknowledgeAlarms([alarms[row]]);
+      }
+      return;
+    }
+    if (hit && this.PUSH_KINDS.includes(hitData?.libraryKind) && /^alarm:/i.test(hitTag) && !this.isDbYes(hitData.disabled)) {
+      // Operator mode: a button on Alarm:Source acknowledges the alarms of that source (Alarm:* all of them).
+      void this.acknowledgeAlarms(this.alarmsOfSource(hitTag.slice(6)));
+      return;
+    }
     if (hit && hitData?.libraryKind === "controlList") {
       // Operator mode: clicking a row of a Control List selects it.
       const b = hit.bounds();
@@ -3952,8 +4480,11 @@ public onStagePointerDown(event: PointerEvent): void {
         const sx = x + scaleBorder, sy = y + scaleBorder;
         const sw = Math.max(10, w - 2 * scaleBorder), sh = Math.max(10, h - 2 * scaleBorder);
         const scaleFont = this.dbText(d.fontFamily, "Arial");
-        const min = Number.isFinite(Number(d.scaleMin)) ? Number(d.scaleMin) : (Number.isFinite(Number(d.graphMinimum)) ? Number(d.graphMinimum) : 0);
-        const max = Number.isFinite(Number(d.scaleMax)) ? Number(d.scaleMax) : (Number.isFinite(Number(d.graphMaximum)) ? Number(d.graphMaximum) : 100);
+        const liveScale = (d as any).__live;
+        const min = Number.isFinite(liveScale?.min) ? liveScale.min
+          : (Number.isFinite(Number(d.scaleMin)) ? Number(d.scaleMin) : (Number.isFinite(Number(d.graphMinimum)) ? Number(d.graphMinimum) : 0));
+        const max = Number.isFinite(liveScale?.max) ? liveScale.max
+          : (Number.isFinite(Number(d.scaleMax)) ? Number(d.scaleMax) : (Number.isFinite(Number(d.graphMaximum)) ? Number(d.graphMaximum) : 100));
         const major = Math.max(1, Number(d.majorTicks) || 10);
         const minor = Math.max(0.0001, Number(d.minorTicks) || 5);
         const showNumbers = !!d.scaleShowLabels;
@@ -4007,8 +4538,7 @@ public onStagePointerDown(event: PointerEvent): void {
       // body on a base band with two feet (matching the reference artwork):
       // an always-visible header holds the "NN% full" label and a gauge line,
       // and the liquid gauge fills the region below that from the bottom up.
-      const max = Number(dataItem.containerMax) > 0 ? Number(dataItem.containerMax) : 100;
-      const value = Number.isFinite(Number(dataItem.containerValue)) ? Number(dataItem.containerValue) : 0;
+      const { max, value } = this.liveLevel(dataItem);
       const ratio = Math.max(0, Math.min(1, value / max));
 
       const bodyColor = "#0d1fa8";
@@ -4192,7 +4722,7 @@ public onStagePointerDown(event: PointerEvent): void {
         // Push buttons show the look of their current state: the SCD_SHAPE_STATE record whose STATE_ID is the
         // button's current state (see pushStateId), with its colours, border, pattern, caption, font and image.
         const push = this.PUSH_KINDS.includes(kind);
-        const pushValue = Number((d as any).__value) || 0;
+        const pushValue = this.pushValueOf(d);
         const pushStates: any[] = push && Array.isArray(d.pushStates) && d.pushStates.length ? d.pushStates : [];
         const pushIndex = push ? this.pushStateId(kind, d, pushStates.length) : 0;
         const pushState = pushStates.find(s => Number(s.stateId) === pushIndex)
@@ -4254,7 +4784,7 @@ public onStagePointerDown(event: PointerEvent): void {
         // Caption text (CAPTION_* and FONT_*): drawn inside the same area, wrapped when CAPTION_WORD_WRAP is on.
         const stateCaption = String(d.stateCaptions ?? "").split(";")[pushIndex]?.trim();
         const captionText = push
-          ? (kind === "rampButton" && (d as any).__value !== undefined ? String(pushValue) : (stateCaption || String(d.caption ?? "")))
+          ? (kind === "rampButton" && (Number.isFinite((d as any).__live?.value) || (d as any).__value !== undefined) ? String(pushValue) : (stateCaption || String(d.caption ?? "")))
           : String(d.caption ?? "");
         if (captionText.trim()) {
           if (this.dbKey(cd.captionBackStyle) === "solid") {
@@ -4315,13 +4845,18 @@ public onStagePointerDown(event: PointerEvent): void {
     }
     return false;
   }
+  /** The value of a push button: the live value of its tag when it has one, else what its presses made it. */
+  private pushValueOf(d: any): number {
+    const live = (d as any).__live?.value;
+    return Number.isFinite(live) ? live : (Number(d.__value) || 0);
+  }
   /**
    * The STATE_ID a push button is in now; its look is the SCD_SHAPE_STATE record with that STATE_ID.
    * Momentary, Maintained and Latched: 0 or 1 by their value. Interlocked and Multistate: the state they stepped to.
    * Navigation: 0 (ACTIVE) or 1 (INACTIVE, while the button is disabled). Ramp has one record, 0.
    */
   private pushStateId(kind: string, d: any, count: number): number {
-    const value = Number(d.__value) || 0;
+    const value = this.pushValueOf(d);
     switch (kind) {
       case "momentary": case "maintained": case "latched":
         return value ? 1 : 0;
@@ -4398,12 +4933,12 @@ public onStagePointerDown(event: PointerEvent): void {
     const isInput = this.INPUT_KINDS.includes(kind);
     let text: string;
     switch (kind) {
-      case "numericDisplay": text = this.formatDbNumber(d, d.displayValue); break;
-      case "stringDisplay": text = String(d.displayValue ?? ""); break;
+      case "numericDisplay": text = this.formatDbNumber(d, Number.isFinite((d as any).__live?.value) ? (d as any).__live.value : d.displayValue); break;
+      case "stringDisplay": text = String((d as any).__live?.text ?? d.displayValue ?? ""); break;
       case "timeDateDisplay": text = this.formatTimeDate(d.timeAndDateFormat); break;
       case "localMessage": text = String(d.messageText ?? ""); break;
-      case "numericInput": text = this.formatDbNumber(d, d.inputValue); break;
-      default: text = String(d.inputValue ?? "");
+      case "numericInput": text = this.formatDbNumber(d, Number.isFinite((d as any).__live?.value) ? (d as any).__live.value : d.inputValue); break;
+      default: text = String((d as any).__live?.text ?? d.inputValue ?? "");
     }
     let areaX = x, areaY = y, areaW = w, areaH = h;
     let ink = "#000000";
@@ -4666,10 +5201,8 @@ public onStagePointerDown(event: PointerEvent): void {
   }
   /** Rows of a List Indicator / Control List (a few blank rows until text is typed). */
   private listRows(dataItem: any): string[] {
-    const items = Array.isArray(dataItem.listItems) ? dataItem.listItems.map((t: any) => String(t)) : [];
-    if (items.length) {
-      return items;
-    }
+    const live = (dataItem as any).__live?.items;
+    const items = Array.isArray(live) ? live : (Array.isArray(dataItem.listItems) ? dataItem.listItems.map((t: any) => String(t)) : []);
     const states = Array.isArray(dataItem.listStateNames) ? dataItem.listStateNames.filter((t: any) => String(t).length) : [];
     const rows: string[] = items.length ? items : (states.length ? states.map((t: any) => String(t)) : ["", "", "", ""]);
     // NUMBER_OF_STATES: the list always shows that many rows (blank rows are added, extra rows are cut).
@@ -4683,7 +5216,8 @@ public onStagePointerDown(event: PointerEvent): void {
   private listIndex(dataItem: any, count: number): number {
     // TRIGGER_TYPE: with a tag value the current row follows it - the value itself, or the
     // position of its lowest / highest set bit.
-    const tag = dataItem.listTagValue;
+    const liveValue = (dataItem as any).__live?.value;
+    const tag = Number.isFinite(liveValue) ? liveValue : dataItem.listTagValue;
     if (tag !== undefined && tag !== null && String(tag).trim() !== "" && Number.isFinite(Number(tag))) {
       const value = Math.round(Number(tag));
       const mode = this.dbKey(dataItem.triggerType);
@@ -5391,9 +5925,10 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
     this.patchShapes(shapes, { [key]: value });
     if (key.startsWith("conn")) {
       this.updateConnectionTooltip(shapes);
-      
+      this.applyLiveTags(shapes);
     }
     this.statusMessage = `${key} set to ${value}.`;
+    if (key === "connValue") { this.statusMessage = this.liveTagReport(shapes[0]); }
   }
 
   // ---- Tag Label (SCD_TAG_LABEL_GENERAL) ----
@@ -5475,8 +6010,10 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
     this.patchShapes(shapes, { [key]: value });
     if (key === "connValue") {
       this.updateConnectionTooltip(shapes);
+      this.applyLiveTags(shapes);
     }
     this.statusMessage = `Button ${key} set to ${value}.`;
+    if (key === "connValue") { this.statusMessage = this.liveTagReport(shapes[0]); }
   }
 
   // ---- Bar Graph / Gauge / Scale (SCD_GRAPH_GENERAL and SCD_GAUGE_DISPLAY) ----
@@ -5504,7 +6041,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   }
 
   public get hasBarShape(): boolean { return this.graphShapes(["barGraph"]).length > 0; }
-  public get hasLevelProps(): boolean { return this.graphShapes(["barGraph", "gauge"]).length > 0; }
+  public get hasLevelProps(): boolean { return this.graphShapes(["barGraph", "gauge", "scale"]).length > 0; }
   public get hasGaugeShape(): boolean { return this.graphShapes(["gauge"]).length > 0; }
   public get hasTickShape(): boolean { return this.graphShapes(["gauge", "scale"]).length > 0; }
 
@@ -5537,6 +6074,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
       this.applyLiveTags(shapes);
     }
     this.statusMessage = `${key} set to ${value}.`;
+    if (key === "connValue") { this.statusMessage = this.liveTagReport(shapes[0]); }
   }
 
   /** Text of a shape's hover tooltip: its tooltip text (with the tag connections), or its id. */
@@ -5605,14 +6143,16 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
     }
     if (key === "connValue") {
       this.updateConnectionTooltip(shapes);
+      this.applyLiveTags(shapes);
     }
     this.statusMessage = `${key} set to ${value ?? "(none)"}.`;
+    if (key === "connValue") { this.statusMessage = this.liveTagReport(shapes[0]); }
   }
   // ---- Multistate Indicator (SCD_MULTISTATE_INDICATOR_GENERAL and one SCD_SHAPE_STATE per state) ----
   public readonly multiShapeTypeOptions = ["rectangle", "rounded rectangle", "ellipse"];
   public multiStateNumbers: number[] = [1, 2, 3, 4];
   public multiProps: any = {
-    numberOfStates: 4, triggerType: "Value", listTagValue: "", shapeType: "rectangle", stateIndex: 0,
+    numberOfStates: 4, triggerType: "Value", listTagValue: "", connValue: "", shapeType: "rectangle", stateIndex: 0,
     backColor: "#000000", patternStyle: "None", patternColor: "#ffffff", caption: "", captionColor: "#ffffff",
     captionAlignment: "MM", captionBackStyle: "Transparent", captionBackColor: "#000000", captionWordWrap: true,
     captionBlink: false, fontFamily: "Arial", fontSize: 10, blink: false
@@ -5650,6 +6190,11 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
       this.patchShapes(shapes, { [key]: value });
     }
     this.statusMessage = `Multistate ${key} set to ${value ?? "(none)"}.`;
+    if (key === "connValue") {
+      this.updateConnectionTooltip(shapes);
+      this.applyLiveTags(shapes);
+      this.statusMessage = this.liveTagReport(shapes[0]);
+    }
   }
 
   /** Settings of the state chosen in "State to edit". */
@@ -5694,6 +6239,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
       numberOfStates: states.length || 1,
       triggerType: this.triggerOptions.find(o => o.toLowerCase() === String(dataItem.triggerType ?? "").toLowerCase()) ?? "Value",
       listTagValue: dataItem.listTagValue === undefined || dataItem.listTagValue === null ? "" : dataItem.listTagValue,
+      connValue: String(dataItem.connValue ?? ""),
       shapeType: this.multiShapeTypeOptions.find(o => o === String(dataItem.shapeType ?? "").toLowerCase()) ?? "rectangle",
       stateIndex: index,
       backColor: color(st.backColor, "#000000"),
@@ -6980,7 +7526,7 @@ public valueChange_del(value: any): void {
   public propertyDialogDefinition: any = null;
   public componentToRender: any = null;
   public winState;
-  public dialogProperties = [{"Id":"","Component":"","Width":"","Height":"","Maximize":""},{"Id":"38","Component":"Alarm_and_Event_Banner_Properties","Width":"1000","Height":"880","Maximize":null},{"Id":"40","Component":"Alarm_and_Event_Log_Viewer_Properties","Width":"1000","Height":"800","Maximize":null},{"Id":"39","Component":"Alarm_and_Event_Summary_Properties","Width":"1000","Height":"880","Maximize":null},{"Id":"41","Component":"Alarm_Status_Explorer","Width":"1000","Height":"800","Maximize":null},{"Id":"33","Component":"All_Alarms","Width":"700","Height":"700","Maximize":null},{"Id":"17","Component":"Arrow_Button_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"34","Component":"Arrow_Button_Timing","Width":"700","Height":"800","Maximize":null},{"Id":"19","Component":"Arrow_Properties","Width":"1000","Height":"700","Maximize":""},{"Id":"18","Component":"Arrow_Timing_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"14","Component":"Bar_Graph_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"24","Component":"Browser_Properties","Width":"700","Height":"500","Maximize":""},{"Id":"4","Component":"Button_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"20","Component":"Control_List_Selector_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"30","Component":"Display_Keys_Screen","Width":"700","Height":"700","Maximize":null},{"Id":"21","Component":"Display_List_Selector_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"28","Component":"Display_Settings_Screen","Width":"700","Height":"700","Maximize":""},{"Id":"15","Component":"Gauge_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"32","Component":"Grid_Properties_Settings","Width":"500","Height":"350","Maximize":null},{"Id":"31","Component":"Javascript_Code_Screen","Width":"700","Height":"700","Maximize":null},{"Id":"12","Component":"List_Indicator_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"13","Component":"List_Indicator_States_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"37","Component":"Local_Message_Properties","Width":"700","Height":"800","Maximize":null},{"Id":"22","Component":"Message_Date_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"9","Component":"Multistate_Indicator_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"35","Component":"Navigation_Button_Properties","Width":"700","Height":"800","Maximize":null},{"Id":"5","Component":"Numeric_Display_Properties","Width":"1000","Height":"700","Maximize":""},{"Id":"27","Component":"Numeric_Input_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"25","Component":"Piloted_List_Selector_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"1","Component":"Push_Button_Properties","Width":"1000","Height":"800","Maximize":""},{"Id":"36","Component":"Ramp_Button_Timing","Width":"700","Height":"800","Maximize":null},{"Id":"16","Component":"Scale_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"3","Component":"Shape_Properties","Width":"700","Height":"500","Maximize":""},{"Id":"7","Component":"String_Display_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"8","Component":"String_Input_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"11","Component":"Symbol_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"10","Component":"Symbol_States_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"29","Component":"SymbolFactoryPlus","Width":"700","Height":"800","Maximize":"Y"},{"Id":"23","Component":"Tag_Label_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"2","Component":"Text_Properties","Width":"900","Height":"900","Maximize":""}]
+  public dialogProperties = [{"Id":"42","Component":"Animation_Properties","Width":"1000","Height":"800","Maximize":null},{"Id":"","Component":"","Width":"","Height":"","Maximize":""},{"Id":"1","Component":"Push_Button_Properties","Width":"1000","Height":"800","Maximize":""},{"Id":"10","Component":"Symbol_States_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"11","Component":"Symbol_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"12","Component":"List_Indicator_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"13","Component":"List_Indicator_States_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"14","Component":"Bar_Graph_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"15","Component":"Gauge_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"16","Component":"Scale_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"17","Component":"Arrow_Button_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"18","Component":"Arrow_Timing_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"19","Component":"Arrow_Properties","Width":"1000","Height":"700","Maximize":""},{"Id":"2","Component":"Text_Properties","Width":"900","Height":"900","Maximize":""},{"Id":"20","Component":"Control_List_Selector_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"21","Component":"Display_List_Selector_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"22","Component":"Message_Date_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"23","Component":"Tag_Label_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"24","Component":"Browser_Properties","Width":"700","Height":"500","Maximize":""},{"Id":"25","Component":"Piloted_List_Selector_Properties","Width":"700","Height":"700","Maximize":""},{"Id":"27","Component":"Numeric_Input_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"28","Component":"Display_Settings_Screen","Width":"700","Height":"700","Maximize":""},{"Id":"29","Component":"SymbolFactoryPlus","Width":"700","Height":"800","Maximize":"Y"},{"Id":"3","Component":"Shape_Properties","Width":"700","Height":"500","Maximize":""},{"Id":"30","Component":"Display_Keys_Screen","Width":"700","Height":"700","Maximize":null},{"Id":"31","Component":"Javascript_Code_Screen","Width":"700","Height":"700","Maximize":null},{"Id":"32","Component":"Grid_Properties_Settings","Width":"500","Height":"350","Maximize":null},{"Id":"33","Component":"All_Alarms","Width":"700","Height":"700","Maximize":null},{"Id":"34","Component":"Arrow_Button_Timing","Width":"700","Height":"800","Maximize":null},{"Id":"35","Component":"Navigation_Button_Properties","Width":"700","Height":"800","Maximize":null},{"Id":"36","Component":"Ramp_Button_Timing","Width":"700","Height":"800","Maximize":null},{"Id":"37","Component":"Local_Message_Properties","Width":"700","Height":"800","Maximize":null},{"Id":"38","Component":"Alarm_and_Event_Banner_Properties","Width":"1000","Height":"880","Maximize":null},{"Id":"39","Component":"Alarm_and_Event_Summary_Properties","Width":"1000","Height":"880","Maximize":null},{"Id":"4","Component":"Button_Properties","Width":"800","Height":"800","Maximize":""},{"Id":"40","Component":"Alarm_and_Event_Log_Viewer_Properties","Width":"1000","Height":"800","Maximize":null},{"Id":"41","Component":"Alarm_Status_Explorer","Width":"1000","Height":"800","Maximize":null},{"Id":"5","Component":"Numeric_Display_Properties","Width":"1000","Height":"700","Maximize":""},{"Id":"7","Component":"String_Display_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"8","Component":"String_Input_Properties","Width":"700","Height":"800","Maximize":""},{"Id":"9","Component":"Multistate_Indicator_Properties","Width":"800","Height":"800","Maximize":""}]
   dialog_getComponentToRender(shapeType: string,Maximize): any {
     this.winState = null;
     if (Maximize == 'Y'){
@@ -6988,84 +7534,86 @@ public valueChange_del(value: any): void {
     }
 
     	switch (shapeType) {
-		case '38': 
-		return ScdAlarmAndEventBannerPropertiesComponent; 
-		case '40': 
-		return ScdAlarmAndEventLogViewerPropertiesComponent; 
-		case '39': 
-		return ScdAlarmAndEventSummaryPropertiesComponent; 
-		case '41': 
-		return ScdAlarmStatusExplorerComponent; 
-		case '33': 
-		return ScdAllAlarmsComponent; 
-		case '17': 
-		return ScdArrowButtonPropertiesComponent; 
-		case '34': 
-		return ScdArrowButtonTimingComponent; 
-		case '19': 
-		return ScdArrowPropertiesComponent; 
-		case '18': 
-		return ScdArrowTimingPropertiesComponent; 
-		case '14': 
-		return ScdBarGraphPropertiesComponent; 
-		case '24': 
-		return ScdBrowserPropertiesComponent; 
-		case '4': 
-		return ScdButtonPropertiesComponent; 
-		case '20': 
-		return ScdControlListSelectorPropertiesComponent; 
-		case '30': 
-		return ScdDisplayKeysScreenComponent; 
-		case '21': 
-		return ScdDisplayListSelectorPropertiesComponent; 
-		case '28': 
-		return ScdDisplaySettingsScreenComponent; 
-		case '15': 
-		return ScdGaugePropertiesComponent; 
-		case '32': 
-		return ScdGridPropertiesSettingsComponent; 
-		case '31': 
-		return ScdJavascriptCodeScreenComponent; 
+		case '42': 
+		return ScdAnimationPropertiesComponent; 
+		case '1': 
+		return ScdPushButtonPropertiesComponent; 
+		case '10': 
+		return ScdSymbolStatesPropertiesComponent; 
+		case '11': 
+		return ScdSymbolPropertiesComponent; 
 		case '12': 
 		return ScdListIndicatorPropertiesComponent; 
 		case '13': 
 		return ScdListIndicatorStatesPropertiesComponent; 
-		case '37': 
-		return ScdLocalMessagePropertiesComponent; 
-		case '22': 
-		return ScdMessageDatePropertiesComponent; 
-		case '9': 
-		return ScdMultistateIndicatorPropertiesComponent; 
-		case '35': 
-		return ScdNavigationButtonPropertiesComponent; 
-		case '5': 
-		return ScdNumericDisplayPropertiesComponent; 
-		case '27': 
-		return ScdNumericInputPropertiesComponent; 
-		case '25': 
-		return ScdPilotedListSelectorPropertiesComponent; 
-		case '1': 
-		return ScdPushButtonPropertiesComponent; 
-		case '36': 
-		return ScdRampButtonTimingComponent; 
+		case '14': 
+		return ScdBarGraphPropertiesComponent; 
+		case '15': 
+		return ScdGaugePropertiesComponent; 
 		case '16': 
 		return ScdScalePropertiesComponent; 
+		case '17': 
+		return ScdArrowButtonPropertiesComponent; 
+		case '18': 
+		return ScdArrowTimingPropertiesComponent; 
+		case '19': 
+		return ScdArrowPropertiesComponent; 
+		case '2': 
+		return ScdTextPropertiesComponent; 
+		case '20': 
+		return ScdControlListSelectorPropertiesComponent; 
+		case '21': 
+		return ScdDisplayListSelectorPropertiesComponent; 
+		case '22': 
+		return ScdMessageDatePropertiesComponent; 
+		case '23': 
+		return ScdTagLabelPropertiesComponent; 
+		case '24': 
+		return ScdBrowserPropertiesComponent; 
+		case '25': 
+		return ScdPilotedListSelectorPropertiesComponent; 
+		case '27': 
+		return ScdNumericInputPropertiesComponent; 
+		case '28': 
+		return ScdDisplaySettingsScreenComponent; 
+		case '29': 
+		return ScdSymbolfactoryplusComponent; 
 		case '3': 
 		return ScdShapePropertiesComponent; 
+		case '30': 
+		return ScdDisplayKeysScreenComponent; 
+		case '31': 
+		return ScdJavascriptCodeScreenComponent; 
+		case '32': 
+		return ScdGridPropertiesSettingsComponent; 
+		case '33': 
+		return ScdAllAlarmsComponent; 
+		case '34': 
+		return ScdArrowButtonTimingComponent; 
+		case '35': 
+		return ScdNavigationButtonPropertiesComponent; 
+		case '36': 
+		return ScdRampButtonTimingComponent; 
+		case '37': 
+		return ScdLocalMessagePropertiesComponent; 
+		case '38': 
+		return ScdAlarmAndEventBannerPropertiesComponent; 
+		case '39': 
+		return ScdAlarmAndEventSummaryPropertiesComponent; 
+		case '4': 
+		return ScdButtonPropertiesComponent; 
+		case '40': 
+		return ScdAlarmAndEventLogViewerPropertiesComponent; 
+		case '41': 
+		return ScdAlarmStatusExplorerComponent; 
+		case '5': 
+		return ScdNumericDisplayPropertiesComponent; 
 		case '7': 
 		return ScdStringDisplayPropertiesComponent; 
 		case '8': 
 		return ScdStringInputPropertiesComponent; 
-		case '11': 
-		return ScdSymbolPropertiesComponent; 
-		case '10': 
-		return ScdSymbolStatesPropertiesComponent; 
-		case '29': 
-		return ScdSymbolfactoryplusComponent; 
-		case '23': 
-		return ScdTagLabelPropertiesComponent; 
-		case '2': 
-		return ScdTextPropertiesComponent; 
+		case '9': 
+		return ScdMultistateIndicatorPropertiesComponent; 
 	default:
 	return null;
 	}
@@ -8445,7 +8993,7 @@ public statusMessage = "Select a shape to edit it.";
       type: "none", value: 0, min: 0, max: 100, colorA: "#e53935", colorB: "#1e88e5",
       warn: 50, alarm: 80, axis: "y", distance: 80, speed: 500, unit: "", textOn: "ON", textOff: "OFF",
       clickToggle: false, imageOn: "", imageOff: "",
-      changeSpeed: 0, rotateMode: "spin", sweep: 360, pivot: "center"
+      changeSpeed: 0, rotateMode: "spin", sweep: 360, pivot: "center", tag: ""
     };
   }
 public freehandMode = false;
@@ -9721,6 +10269,8 @@ public selectedRichTextFontSize = 16;
 // Container fill: percentage shown = (value / max) * 100, clamped 0-100%.
 public selectedContainerValue = 30;
 public selectedContainerMax = 100;
+/** Tags of the selected Container / Bar Graph / Gauge (Value tag and Maximum tag). */
+  public containerTags: any = { connValue: "", connMax: "" };
 // Explicit Kendo Editor choices requested in review.
   public readonly richTextFontFamilies = [
     { text: "Arial", fontName: "Arial, Helvetica, sans-serif" },
@@ -10681,6 +11231,7 @@ private persistEditorStyle(shape: any, style:ShapeEditorStyle): void {
     if (["container", "barGraph", "gauge"].includes(dataItem?.libraryKind)) {
       this.selectedContainerValue = Number(dataItem.containerValue) || 0;
       this.selectedContainerMax = Number(dataItem.containerMax) > 0 ? Number(dataItem.containerMax) : 100;
+      this.containerTags = { connValue: String(dataItem.connValue ?? ""), connMax: String(dataItem.connMax ?? "") };
     }
 
     if (updateStatus) {

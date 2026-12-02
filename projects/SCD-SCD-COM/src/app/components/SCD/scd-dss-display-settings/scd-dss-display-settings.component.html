@@ -42,7 +42,7 @@
     <!--fieldset class="form-fieldset"  class="k-form-fieldset" [disabled]="!componentConfig.enabled "-->
     <fieldset class="form-fieldset"  class="k-form-fieldset" >
     <kendo-tabstrip  #tabstrip  [keepTabContent]="true" [tabAlignment]="alignment">
-      <kendo-tabstrip-tab   *ngIf="FormStepsArr[1].visible" >
+      <kendo-tabstrip-tab  [selected]="true" *ngIf="FormStepsArr[1].visible" >
         <ng-template   kendoTabTitle>
          <legend>{{FormStepsArr.length > 0   ? FormStepsArr[1].CODETEXT_LANG 
 			:  this.starServices.getNLS([],"SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.component_title","Display Settings") }}
@@ -177,39 +177,6 @@
  />
 	</kendo-formfield>
 
-	<div class="form-field"  [ngClass]="(labelWHEN_RESIZEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_RESIZED >
-		<kendo-label *ngIf="(!labelWHEN_RESIZEDTop && !isPhonePortrait) && labelWHEN_RESIZEDVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_RESIZED','When Resized')"></kendo-label>
-		<label *ngIf="(labelWHEN_RESIZEDTop || isPhonePortrait) && labelWHEN_RESIZEDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_RESIZED','When Resized')}}</label>
-		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_WHEN_RESIZED($event)"
- (change)="onChange_WHEN_RESIZED($event)" 
->
-			<ng-container *ngFor="let item of lkpArrWHEN_RESIZED" >
-			  <li class="k-radio-item" *ngIf="item.CODE !== '' "     adaptiveMode="auto" >
-				<kendo-radiobutton value={{item.CODE}} 
-		 		 [formControlName]="'WHEN_RESIZED'"
-					#WHEN_RESIZED ></kendo-radiobutton> 
-				<kendo-label  [for]="WHEN_RESIZED " 
-					text={{item.CODETEXT_LANG}}></kendo-label>
-			  </li>
-			</ng-container>
-		</ul>
-	</div>
-
-
-</div>
-<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelALLOW_DISPLAY_TO_BE_RESIZEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleALLOW_DISPLAY_TO_BE_RESIZED >
-		<kendo-label *ngIf="(!labelALLOW_DISPLAY_TO_BE_RESIZEDTop && !isPhonePortrait) && labelALLOW_DISPLAY_TO_BE_RESIZEDVisible" class="form-label" [for]="ALLOW_DISPLAY_TO_BE_RESIZED" [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED','Display Resized')"></kendo-label>
-		<label *ngIf="(labelALLOW_DISPLAY_TO_BE_RESIZEDTop || isPhonePortrait) && labelALLOW_DISPLAY_TO_BE_RESIZEDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED','Display Resized')}}</label>
-		<input [ngClass]="customerFacing ?  'summaryClass' : 'form-input' "  formControlName="ALLOW_DISPLAY_TO_BE_RESIZED"
-  #ALLOW_DISPLAY_TO_BE_RESIZED kendoCheckBox type="checkbox"   [placeholder]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED_Hint','Please enter Allow Display To Be Resized.')"		(click)="ON_CLICK_ALLOW_DISPLAY_TO_BE_RESIZED($event)"
- (change)="onChange_ALLOW_DISPLAY_TO_BE_RESIZED($event)"      adaptiveMode="auto" 
-	 name="ALLOW_DISPLAY_TO_BE_RESIZED"  ToggleValue  [true]= "'1'" [false]= "'0'" 
- kendoTooltip 
- [title]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED_Hint','Please enter Allow Display To Be Resized.')" 
- />
-	</kendo-formfield>
-
 	<div class="form-field"  [ngClass]="(labelCACHE_AFTER_DISPLAYINGTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCACHE_AFTER_DISPLAYING >
 		<kendo-label *ngIf="(!labelCACHE_AFTER_DISPLAYINGTop && !isPhonePortrait) && labelCACHE_AFTER_DISPLAYINGVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.CACHE_AFTER_DISPLAYING','Cache After Displaying')"></kendo-label>
 		<label *ngIf="(labelCACHE_AFTER_DISPLAYINGTop || isPhonePortrait) && labelCACHE_AFTER_DISPLAYINGVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.CACHE_AFTER_DISPLAYING','Cache After Displaying')}}</label>
@@ -242,6 +209,67 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelALLOW_DISPLAY_TO_BE_RESIZEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleALLOW_DISPLAY_TO_BE_RESIZED >
+		<kendo-label *ngIf="(!labelALLOW_DISPLAY_TO_BE_RESIZEDTop && !isPhonePortrait) && labelALLOW_DISPLAY_TO_BE_RESIZEDVisible" class="form-label" [for]="ALLOW_DISPLAY_TO_BE_RESIZED" [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED','Display Resized')"></kendo-label>
+		<label *ngIf="(labelALLOW_DISPLAY_TO_BE_RESIZEDTop || isPhonePortrait) && labelALLOW_DISPLAY_TO_BE_RESIZEDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED','Display Resized')}}</label>
+		<input [ngClass]="customerFacing ?  'summaryClass' : 'form-input' "  formControlName="ALLOW_DISPLAY_TO_BE_RESIZED"
+  #ALLOW_DISPLAY_TO_BE_RESIZED kendoCheckBox type="checkbox"   [placeholder]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED_Hint','Please enter Allow Display To Be Resized.')"		(click)="ON_CLICK_ALLOW_DISPLAY_TO_BE_RESIZED($event)"
+ (change)="onChange_ALLOW_DISPLAY_TO_BE_RESIZED($event)"      adaptiveMode="auto" 
+	 name="ALLOW_DISPLAY_TO_BE_RESIZED"  ToggleValue  [true]= "'1'" [false]= "'0'" 
+ kendoTooltip 
+ [title]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_DISPLAY_TO_BE_RESIZED_Hint','Please enter Allow Display To Be Resized.')" 
+ />
+	</kendo-formfield>
+
+	<div class="form-field"  [ngClass]="(labelWHEN_RESIZEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_RESIZED >
+		<kendo-label *ngIf="(!labelWHEN_RESIZEDTop && !isPhonePortrait) && labelWHEN_RESIZEDVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_RESIZED','When Resized')"></kendo-label>
+		<label *ngIf="(labelWHEN_RESIZEDTop || isPhonePortrait) && labelWHEN_RESIZEDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_RESIZED','When Resized')}}</label>
+		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_WHEN_RESIZED($event)"
+ (change)="onChange_WHEN_RESIZED($event)" 
+>
+			<ng-container *ngFor="let item of lkpArrWHEN_RESIZED" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "     adaptiveMode="auto" >
+				<kendo-radiobutton value={{item.CODE}} 
+		 		 [formControlName]="'WHEN_RESIZED'"
+					#WHEN_RESIZED ></kendo-radiobutton> 
+				<kendo-label  [for]="WHEN_RESIZED " 
+					text={{item.CODETEXT_LANG}}></kendo-label>
+			  </li>
+			</ng-container>
+		</ul>
+	</div>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelTITLE_BARTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleTITLE_BAR >
+		<kendo-label *ngIf="(!labelTITLE_BARTop && !isPhonePortrait) && labelTITLE_BARVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.TITLE_BAR','Title Bar')"></kendo-label>
+		<label *ngIf="(labelTITLE_BARTop || isPhonePortrait) && labelTITLE_BARVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.TITLE_BAR','Title Bar')}}</label>
+		<input   formControlName="TITLE_BAR"
+ kendoTextBox  #TITLE_BAR  [placeholder]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.TITLE_BAR_Hint','Please enter Title Bar.')"
+		(click)="ON_CLICK_TITLE_BAR($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_TITLE_BAR($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelINSERT_VARIABLETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleINSERT_VARIABLE >
+		<kendo-label *ngIf="(!labelINSERT_VARIABLETop && !isPhonePortrait) && labelINSERT_VARIABLEVisible" class="form-label" [for]="INSERT_VARIABLE" [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.INSERT_VARIABLE','Insert Variable')"></kendo-label>
+		<label *ngIf="(labelINSERT_VARIABLETop || isPhonePortrait) && labelINSERT_VARIABLEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.INSERT_VARIABLE','Insert Variable')}}</label>
+		<kendo-combobox  #INSERT_VARIABLE class="form-field-combobox" 
+		[data]="lkpArrINSERT_VARIABLE" [textField]="'CODETEXT_LANG'"  [valueField]="'CODE'"
+  [placeholder]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.INSERT_VARIABLE_Hint','Please enter Insert Variable.')"		(click)="ON_CLICK_INSERT_VARIABLE($event)"
+ (valueChange)="onValueChange_INSERT_VARIABLE($event)"      adaptiveMode="auto" 
+		 (filterChange)="starServices.handleFilterCode(this, $event)" 
+		[valuePrimitive]="true"  [kendoDropDownFilter]="{ operator: 'contains' }">
+		 <ng-template kendoDropDownListNoDataTemplate>
+		 <div> 
+		 	<button *ngIf="filterCode" kendoButton (click)="starServices.addNewCode(this, 'INSERT_VARIABLE')"> 
+		 		{{starServices.getNLS([],'ADD_NEW_ITEM','Add new item')}} 
+		 	</button> 
+		 </div> 
+		 </ng-template> 
+		</kendo-combobox>
+	</kendo-formfield>
+
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelDIAGRAM_DATATop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleDIAGRAM_DATA >
 		<kendo-label *ngIf="(!labelDIAGRAM_DATATop && !isPhonePortrait) && labelDIAGRAM_DATAVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.DIAGRAM_DATA','Diagram Data')"></kendo-label>
 		<label *ngIf="(labelDIAGRAM_DATATop || isPhonePortrait) && labelDIAGRAM_DATAVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.DIAGRAM_DATA','Diagram Data')}}</label>
@@ -251,21 +279,11 @@
 [ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_DIAGRAM_DATA($event)"      adaptiveMode="auto"  />
 	</kendo-formfield>
 
-
-</div>
-<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<div class="form-field"  [ngClass]="(labelSCREEN_STATISTICSTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSCREEN_STATISTICS >
 		<button  (valueChange)="onValueChange_SCREEN_STATISTICS($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
 		 [title]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.SCREEN_STATISTICS_Hint','Please enter Screen Statistics.')" 
  [icon]="'chart-bar'" 		(click)="ON_CLICK_SCREEN_STATISTICS($event)"
  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.SCREEN_STATISTICS','Screen Statistics')}}</button>
-	</div>
-
-	<div class="form-field"  [ngClass]="(labelSET_AS_DEFAULTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSET_AS_DEFAULT >
-		<button  (valueChange)="onValueChange_SET_AS_DEFAULT($event)"  style="margin-left : 13px ;"    adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 [title]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.SET_AS_DEFAULT_Hint','Please enter Set As Default.')" 
- [icon]="'check-double'" 		(click)="ON_CLICK_SET_AS_DEFAULT($event)"
- >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.SET_AS_DEFAULT','Set As Default')}}</button>
 	</div>
 
 
@@ -338,6 +356,13 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLABEL_INPUT_FIELDS_COLORSTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLABEL_INPUT_FIELDS_COLORS >
+		<kendo-label *ngIf="(!labelLABEL_INPUT_FIELDS_COLORSTop && !isPhonePortrait) && labelLABEL_INPUT_FIELDS_COLORSVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_INPUT_FIELDS_COLORS($event)"
+ [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_INPUT_FIELDS_COLORS','Input Fields Colors')"></kendo-label>
+		<label *ngIf="(labelLABEL_INPUT_FIELDS_COLORSTop || isPhonePortrait) && labelLABEL_INPUT_FIELDS_COLORSVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_INPUT_FIELDS_COLORS($event)"
+ >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_INPUT_FIELDS_COLORS','Input Fields Colors')}}</label>
+	</kendo-formfield>
+
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelHIGHLIGHT_COLORTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleHIGHLIGHT_COLOR >
 		<kendo-label *ngIf="(!labelHIGHLIGHT_COLORTop && !isPhonePortrait) && labelHIGHLIGHT_COLORVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.HIGHLIGHT_COLOR','Highlight Color')"></kendo-label>
 		<label *ngIf="(labelHIGHLIGHT_COLORTop || isPhonePortrait) && labelHIGHLIGHT_COLORVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.HIGHLIGHT_COLOR','Highlight Color')}}</label>
@@ -354,9 +379,19 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLABEL_WHEN_FIELD_IS_NOT_SELECTED >
+		<kendo-label *ngIf="(!labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDTop && !isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_NOT_SELECTED($event)"
+ [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_NOT_SELECTED','When Field Is Not Selected')"></kendo-label>
+		<label *ngIf="(labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDTop || isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_NOT_SELECTED($event)"
+ >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_NOT_SELECTED','When Field Is Not Selected')}}</label>
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_NOT_SELECTED_TEXTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_NOT_SELECTED_TEXT >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_NOT_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_TEXT','When Field Is Not Selected Text')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_NOT_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_TEXT','When Field Is Not Selected Text')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_NOT_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_TEXT','Text')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_NOT_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_TEXT','Text')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_NOT_SELECTED_TEXT"
   #WHEN_FIELD_IS_NOT_SELECTED_TEXT 
 		 *ngIf="!customerFacing" 
@@ -368,8 +403,8 @@
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_NOT_SELECTED_FILLTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_NOT_SELECTED_FILL >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_NOT_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_FILL','When Field Is Not Selected Fill')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_NOT_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_FILL','When Field Is Not Selected Fill')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_NOT_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_FILL','Fill')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_NOT_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_NOT_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_NOT_SELECTED_FILL','Fill')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_NOT_SELECTED_FILL"
   #WHEN_FIELD_IS_NOT_SELECTED_FILL 
 		 *ngIf="!customerFacing" 
@@ -394,9 +429,19 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLABEL_WHEN_FIELD_IS_SELECTEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLABEL_WHEN_FIELD_IS_SELECTED >
+		<kendo-label *ngIf="(!labelLABEL_WHEN_FIELD_IS_SELECTEDTop && !isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_SELECTED($event)"
+ [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_SELECTED','When Field Is Selected')"></kendo-label>
+		<label *ngIf="(labelLABEL_WHEN_FIELD_IS_SELECTEDTop || isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_SELECTED($event)"
+ >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_SELECTED','When Field Is Selected')}}</label>
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_SELECTED_TEXTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_SELECTED_TEXT >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_TEXT','When Field Is Selected Text')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_TEXT','When Field Is Selected Text')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_TEXT','Text')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_TEXT','Text')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_SELECTED_TEXT"
   #WHEN_FIELD_IS_SELECTED_TEXT 
 		 *ngIf="!customerFacing" 
@@ -408,8 +453,8 @@
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_SELECTED_FILLTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_SELECTED_FILL >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_FILL','When Field Is Selected Fill')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_FILL','When Field Is Selected Fill')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_FILL','Fill')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_SELECTED_FILL','Fill')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_SELECTED_FILL"
   #WHEN_FIELD_IS_SELECTED_FILL 
 		 *ngIf="!customerFacing" 
@@ -436,9 +481,19 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED >
+		<kendo-label *ngIf="(!labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDTop && !isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED($event)"
+ [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED','When Field Is In Error And Not Selected')"></kendo-label>
+		<label *ngIf="(labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDTop || isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED($event)"
+ >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED','When Field Is In Error And Not Selected')}}</label>
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT','When Field Is In Error And Is Not Selected Text')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT','When Field Is In Error And Is Not Selected Text')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT','Text')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT','Text')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT"
   #WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT 
 		 *ngIf="!customerFacing" 
@@ -450,8 +505,8 @@
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL','When Field Is In Error And Is Not Selected Fill')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL','When Field Is In Error And Is Not Selected Fill')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL','Fill')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL','Fill')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL"
   #WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL 
 		 *ngIf="!customerFacing" 
@@ -476,9 +531,19 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED >
+		<kendo-label *ngIf="(!labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDTop && !isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED($event)"
+ [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED','Field in Error and Selected:')"></kendo-label>
+		<label *ngIf="(labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDTop || isPhonePortrait) && labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDVisible" class="form-label"      adaptiveMode="auto" 		(click)="ON_CLICK_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED($event)"
+ >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED','Field in Error and Selected:')}}</label>
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT','When Field Is In Error And Is Selected Text')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT','When Field Is In Error And Is Selected Text')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT','Text')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT','Text')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT"
   #WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT 
 		 *ngIf="!customerFacing" 
@@ -490,8 +555,8 @@
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL >
-		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL','When Field Is In Error And Is Selected Fill')"></kendo-label>
-		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL','When Field Is In Error And Is Selected Fill')}}</label>
+		<kendo-label *ngIf="(!labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLTop && !isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL','Fill')"></kendo-label>
+		<label *ngIf="(labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLTop || isPhonePortrait) && labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL','Fill')}}</label>
 		<kendo-colorpicker  [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' "  formControlName="WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL"
   #WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL 
 		 *ngIf="!customerFacing" 
@@ -559,9 +624,6 @@
 [ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_Y_POS($event)"  style="width : 70px ;"    adaptiveMode="auto"  />
 	</kendo-formfield>
 
-
-</div>
-<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelALLOW_TITLE_BARTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleALLOW_TITLE_BAR >
 		<kendo-label *ngIf="(!labelALLOW_TITLE_BARTop && !isPhonePortrait) && labelALLOW_TITLE_BARVisible" class="form-label" [for]="ALLOW_TITLE_BAR" [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_TITLE_BAR','Allow Title Bar')"></kendo-label>
 		<label *ngIf="(labelALLOW_TITLE_BARTop || isPhonePortrait) && labelALLOW_TITLE_BARVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_TITLE_BAR','Allow Title Bar')}}</label>
@@ -572,15 +634,6 @@
  kendoTooltip 
  [title]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.ALLOW_TITLE_BAR_Hint','Please enter Allow Title Bar.')" 
  />
-	</kendo-formfield>
-
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelTITLE_BARTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleTITLE_BAR >
-		<kendo-label *ngIf="(!labelTITLE_BARTop && !isPhonePortrait) && labelTITLE_BARVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.TITLE_BAR','Title Bar')"></kendo-label>
-		<label *ngIf="(labelTITLE_BARTop || isPhonePortrait) && labelTITLE_BARVisible" class="form-label"  >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.TITLE_BAR','Title Bar')}}</label>
-		<input   formControlName="TITLE_BAR"
- kendoTextBox  #TITLE_BAR  [placeholder]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.TITLE_BAR_Hint','Please enter Title Bar.')"
-		(click)="ON_CLICK_TITLE_BAR($event)"
-[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_TITLE_BAR($event)"      adaptiveMode="auto"  />
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelSYSTEM_MENUTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSYSTEM_MENU >
@@ -752,6 +805,16 @@
 		(click)="ON_CLICK_NAVIGATION_HISTORY_SCREEN_NAME($event)"
 [ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_NAVIGATION_HISTORY_SCREEN_NAME($event)"      adaptiveMode="auto"  />
 	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<div class="form-field"  [ngClass]="(labelSET_AS_DEFAULTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSET_AS_DEFAULT >
+		<button  (valueChange)="onValueChange_SET_AS_DEFAULT($event)"  style="margin-left : 13px ;"    adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.SET_AS_DEFAULT_Hint','Please enter Set As Default.')" 
+ [icon]="'check-double'" 		(click)="ON_CLICK_SET_AS_DEFAULT($event)"
+ >{{starServices.getNLS([],'SCD_DSS_DISPLAY_SETTINGS.scddisplaySettingScdDssDisplaySettings.SET_AS_DEFAULT','Set As Default')}}</button>
+	</div>
 </div>
 
 

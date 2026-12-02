@@ -4042,6 +4042,14 @@ import { ScdCommandsScdScdCommandsGridComponent } from '../components/SCD/scd-sc
 import { ScdCommandsScdScdCommandsGridGridComponent } from '../components/SCD/scd-scd-commands-grid/scd-scd-commands-grid.component';
 import { ScdCommandWizrdScdCweCommandWizardFormtabsComponent } from '../components/SCD/scd-cwe-command-wizard/scd-cwe-command-wizard.component';
 import { ScdActionbuttonsComponent } from '../components/SCD/scd-actionbuttons/scd-actionbuttons.component';
+import { ScdAnimationColorSlotScdAcsgAnimationColorSlotsGridComponent } from '../components/SCD/scd-acsg-animation-color-slots/scd-acsg-animation-color-slots.component';
+import { ScdAnimationScdAdgAnimationsGridComponent } from '../components/SCD/scd-adg-animations/scd-adg-animations.component';
+import { ScdAnimationExpressionScdAefAnimationExpressionFormComponent } from '../components/SCD/scd-aef-animation-expression/scd-aef-animation-expression.component';
+import { ScdAnimationRangeScdArdAnimationRangeFormComponent } from '../components/SCD/scd-ard-animation-range/scd-ard-animation-range.component';
+import { ScdAnimationTouchScdAtfAnimationTouchFormComponent } from '../components/SCD/scd-atf-animation-touch/scd-atf-animation-touch.component';
+import { ScdAnimColorDefComponent } from '../components/SCD/scd-anim-color-def/scd-anim-color-def.component';
+import { ScdAnimRangeDefComponent } from '../components/SCD/scd-anim-range-def/scd-anim-range-def.component';
+import { ScdAnimationPropertiesComponent } from '../components/SCD/scd-animation-properties/scd-animation-properties.component';
 //point1
 
 export const PanelbarRoutes: Routes = [
@@ -8170,6 +8178,14 @@ export const PanelbarRoutes: Routes = [
 	{ path: 'scd_scd_commands_grid', component: ScdCommandsScdScdCommandsGridGridComponent },
 	{ path: 'scd_cwe_command_wizard', component: ScdCommandWizrdScdCweCommandWizardFormtabsComponent },
 	{ path: 'scd_actionbuttons', component: ScdActionbuttonsComponent },
+	{ path: 'scd_acsg_animation_color_slots', component: ScdAnimationColorSlotScdAcsgAnimationColorSlotsGridComponent },
+	{ path: 'scd_adg_animations', component: ScdAnimationScdAdgAnimationsGridComponent },
+	{ path: 'scd_aef_animation_expression', component: ScdAnimationExpressionScdAefAnimationExpressionFormComponent },
+	{ path: 'scd_ard_animation_range', component: ScdAnimationRangeScdArdAnimationRangeFormComponent },
+	{ path: 'scd_atf_animation_touch', component: ScdAnimationTouchScdAtfAnimationTouchFormComponent },
+	{ path: 'scd_anim_color_def', component: ScdAnimColorDefComponent },
+	{ path: 'scd_anim_range_def', component: ScdAnimRangeDefComponent },
+	{ path: 'scd_animation_properties', component: ScdAnimationPropertiesComponent },
   //point2
 
 ];

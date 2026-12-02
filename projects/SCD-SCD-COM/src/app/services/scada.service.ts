@@ -74,7 +74,7 @@ export class SCADAService {
   private currentServer = new BehaviorSubject<string>('Local');
   private connectionStatus = new BehaviorSubject<boolean>(false);
   private pollingInterval: any;
-  private isPollingEnabled: boolean = true;
+  private isPollingEnabled: boolean = false;
   
   // ✅ Track if servers have been loaded
   private isServersLoaded: boolean = false;
@@ -402,7 +402,11 @@ enablePolling(): void {
         serverId = serverIdOrName;
       }
       
-      await this.http.post(`${this.OPCUA_SERVER_BASE}/write`, { serverId, tag: tagName, value }).toPromise();
+      const answer: any = await this.http.post(`${this.OPCUA_SERVER_BASE}/write`, { serverId, tag: tagName, value }).toPromise();
+      // The backend answers 200 with { success: false, error } when the server refuses the write.
+      if (answer && answer.success === false) {
+        return { success: false, error: answer.error || 'The server did not accept the write' };
+      }
       return { success: true };
     } catch (err: any) {
       console.error('Write failed:', err);
@@ -412,8 +416,9 @@ enablePolling(): void {
 
   async acknowledgeAlarm(alarmId: string, comment: string = ''): Promise<boolean> {
     try {
-      await this.http.post(`${this.OPCUA_SERVER_BASE}/alarms/${alarmId}/acknowledge`, { comment }).toPromise();
-      return true;
+      // Alarm ids are base64 text and can contain "/" and "+", so they must be encoded to go in the address.
+      const answer: any = await this.http.post(`${this.OPCUA_SERVER_BASE}/alarms/${encodeURIComponent(alarmId)}/acknowledge`, { comment }).toPromise();
+      return !(answer && answer.success === false);
     } catch (error) {
       return false;
     }

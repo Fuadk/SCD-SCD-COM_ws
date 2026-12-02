@@ -1,0 +1,283 @@
+<div>
+    <legend *ngIf="componentConfig.showToolBar"  class="k-form-legend">{{
+      componentConfig.title ? componentConfig.title :
+       this.starServices.getNLS([],"SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.component_title","Animation Range") }}</legend>
+<div class="form-toolbar"> </div>
+
+<kendo-toolbar class="form-toolbar" *ngIf="componentConfig.showToolBar">
+
+ 
+    <kendo-toolbar-button [icon]="'sliders'" [disabled]="isSearch"  text="{{isPhonePortrait ? null : starServices.getNLS([],'ENTER_QUERY','Filter')}}" title="{{starServices.getNLS([],'ENTER_QUERY','Filter')}}" (click)="enterQuery( form);" *ngIf="componentConfig.queryable"></kendo-toolbar-button>
+    <kendo-toolbar-button [icon]="'search'"  title="{{starServices.getNLS([],'EXECUTE_QUERY','Execute Query')}}"  (click)="executeQuery( form.value);" *ngIf="componentConfig.queryable"></kendo-toolbar-button>
+    <kendo-toolbar-button  [icon]="'cancel'"  title="{{starServices.getNLS([],'CANCEL','Cancel')}}"  (click)="onCancel($event)" *ngIf="componentConfig.queryable"></kendo-toolbar-button >
+
+    <kendo-toolbar-buttongroup selection="single" *ngIf="starServices.dataExits(this) && (componentConfig.queryable || componentConfig.navigable)">
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-double-60-right' : 'arrow-double-60-left'" title="{{starServices.getNLS([],'FIRST_RECORD','First Record')}}" (click)="goRecord( 'first');" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button>
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-60-right' : 'arrow-60-left'"  title="{{starServices.getNLS([],'PREVIOUS_RECORD','Previous Record')}}"  (click)="goRecord(  'prev');" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button>
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-60-left' : 'arrow-60-right'" title="{{starServices.getNLS([],'NEXT_RECORD','Next Record')}}"  (click)="goRecord('next')" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button >
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-double-60-left' : 'arrow-double-60-right'" title="{{starServices.getNLS([],'LAST_RECORD','Last Record')}}" (click)="goRecord('last')" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button>
+    </kendo-toolbar-buttongroup>
+
+    <kendo-toolbar-button [icon]="'plus'" title="{{starServices.getNLS([],'INSERT_RECORD','Insert Record')}}" (click)="onNew($event);" *ngIf="componentConfig.insertable && !isSearch"></kendo-toolbar-button>
+
+    <kendo-toolbar-button kendoButton [icon]="'save'" title="{{starServices.getNLS([],'SAVE','Save')}}" (click)="saveChanges( form)" *ngIf="(starServices.dataExits(this)|| isNew) && !isChild && componentConfig.updateable && !isSearch"></kendo-toolbar-button>
+    <kendo-toolbar-button [icon]="'trash'" title="{{starServices.getNLS([],'DELETE_RECORD','Delete Record')}}" (click)="onRemove( form);" *ngIf=" starServices.dataExits(this) && componentConfig.removeable && !isSearch">Remove</kendo-toolbar-button>
+
+    <kendo-toolbar-button kendoButton  *ngIf="starServices.helpMsg !=='' "  text="{{starServices.helpMsg}}"    ></kendo-toolbar-button>     
+</kendo-toolbar>
+
+
+<kendo-pdf-export #pdf paperSize="A4" margin="2cm">
+ <div class="form-borders" > 
+    <form class="form-layout" [ngClass]="isPhonePortrait ? 'k-form k-form-horizontal-star' : 'k-form k-form-horizontal' "
+     [formGroup]="form" (click)="ON_CLICK(form.value)">
+    <!--fieldset class="form-fieldset"  class="k-form-fieldset" [disabled]="!componentConfig.enabled && !isSearch"-->
+    <fieldset class="form-fieldset"  class="k-form-fieldset" >
+
+
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelANIMATION_RANGE_IDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANIMATION_RANGE_ID >
+		<kendo-label *ngIf="(!labelANIMATION_RANGE_IDTop && !isPhonePortrait) && labelANIMATION_RANGE_IDVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANIMATION_RANGE_ID','Animation Range Id') + ' *'"></kendo-label>
+		<label *ngIf="(labelANIMATION_RANGE_IDTop || isPhonePortrait) && labelANIMATION_RANGE_IDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANIMATION_RANGE_ID','Animation Range Id') + ' *'}}</label>
+		<input   formControlName="ANIMATION_RANGE_ID"
+ kendoTextBox  #ANIMATION_RANGE_ID 
+		[readonly]="primarKeyReadOnlyArr.isANIMATION_RANGE_IDreadOnly" [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANIMATION_RANGE_ID_Hint','Please enter Animation Range Id.')"
+		(click)="ON_CLICK_ANIMATION_RANGE_ID($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_ANIMATION_RANGE_ID($event)"    class="BASE"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelANIMATION_IDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANIMATION_ID >
+		<kendo-label *ngIf="(!labelANIMATION_IDTop && !isPhonePortrait) && labelANIMATION_IDVisible" class="form-label" [for]="ANIMATION_ID" [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANIMATION_ID','Animation Id') + ' *'"></kendo-label>
+		<label *ngIf="(labelANIMATION_IDTop || isPhonePortrait) && labelANIMATION_IDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANIMATION_ID','Animation Id') + ' *'}}</label>
+		<kendo-combobox  #ANIMATION_ID class="form-field-combobox"  [formControlName]="'ANIMATION_ID'"
+		[data]="lkpArrANIMATION_ID" [textField]="'CODETEXT_LANG'"  [valueField]="'CODE'"
+
+		[ngClass]="{ 'ng-invalid-required  ng-touched': submitted && f.ANIMATION_ID.errors }"  required 
+		[readonly]="primarKeyReadOnlyArr.isANIMATION_IDreadOnly" [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANIMATION_ID_Hint','Please enter Animation Id.')"		(click)="ON_CLICK_ANIMATION_ID($event)"
+ (valueChange)="onValueChange_ANIMATION_ID($event)"    class="MEDIUM"  adaptiveMode="auto" 
+		 (filterChange)="starServices.handleFilterCode(this, $event)" 
+		[valuePrimitive]="true"  [kendoDropDownFilter]="{ operator: 'contains' }">
+		 <ng-template kendoDropDownListNoDataTemplate>
+		 <div> 
+		 	<button *ngIf="filterCode" kendoButton (click)="starServices.addNewCode(this, 'ANIMATION_ID')"> 
+		 		{{starServices.getNLS([],'ADD_NEW_ITEM','Add new item')}} 
+		 	</button> 
+		 </div> 
+		 </ng-template> 
+		</kendo-combobox>
+	</kendo-formfield>
+
+	<div class="form-field"  [ngClass]="(labelEXPRESSION_RANGETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleEXPRESSION_RANGE >
+		<kendo-label *ngIf="(!labelEXPRESSION_RANGETop && !isPhonePortrait) && labelEXPRESSION_RANGEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.EXPRESSION_RANGE','Expression range')"></kendo-label>
+		<label *ngIf="(labelEXPRESSION_RANGETop || isPhonePortrait) && labelEXPRESSION_RANGEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.EXPRESSION_RANGE','Expression range')}}</label>
+		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_EXPRESSION_RANGE($event)"
+ (change)="onChange_EXPRESSION_RANGE($event)" 
+>
+			<ng-container *ngFor="let item of lkpArrEXPRESSION_RANGE" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "     adaptiveMode="auto" >
+				<kendo-radiobutton value={{item.CODE}} 
+		 		 [formControlName]="'EXPRESSION_RANGE'"
+					#EXPRESSION_RANGE ></kendo-radiobutton> 
+				<kendo-label  [for]="EXPRESSION_RANGE " 
+					text={{item.CODETEXT_LANG}}></kendo-label>
+			  </li>
+			</ng-container>
+		</ul>
+	</div>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelROTATION_DEGREE_AT_MINIMUMTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleROTATION_DEGREE_AT_MINIMUM >
+		<kendo-label *ngIf="(!labelROTATION_DEGREE_AT_MINIMUMTop && !isPhonePortrait) && labelROTATION_DEGREE_AT_MINIMUMVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ROTATION_DEGREE_AT_MINIMUM','Rotation Degree At Minimum')"></kendo-label>
+		<label *ngIf="(labelROTATION_DEGREE_AT_MINIMUMTop || isPhonePortrait) && labelROTATION_DEGREE_AT_MINIMUMVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ROTATION_DEGREE_AT_MINIMUM','Rotation Degree At Minimum')}}</label>
+		<input   formControlName="ROTATION_DEGREE_AT_MINIMUM"
+ kendoTextBox  #ROTATION_DEGREE_AT_MINIMUM  [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ROTATION_DEGREE_AT_MINIMUM_Hint','Please enter Rotation Degree At Minimum.')"
+		(click)="ON_CLICK_ROTATION_DEGREE_AT_MINIMUM($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_ROTATION_DEGREE_AT_MINIMUM($event)"    class="MEDIUM"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelROTATION_DEGREE_AT_MAXIMUMTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleROTATION_DEGREE_AT_MAXIMUM >
+		<kendo-label *ngIf="(!labelROTATION_DEGREE_AT_MAXIMUMTop && !isPhonePortrait) && labelROTATION_DEGREE_AT_MAXIMUMVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ROTATION_DEGREE_AT_MAXIMUM','Rotation Degree At Maximum')"></kendo-label>
+		<label *ngIf="(labelROTATION_DEGREE_AT_MAXIMUMTop || isPhonePortrait) && labelROTATION_DEGREE_AT_MAXIMUMVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ROTATION_DEGREE_AT_MAXIMUM','Rotation Degree At Maximum')}}</label>
+		<input   formControlName="ROTATION_DEGREE_AT_MAXIMUM"
+ kendoTextBox  #ROTATION_DEGREE_AT_MAXIMUM  [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ROTATION_DEGREE_AT_MAXIMUM_Hint','Please enter Rotation Degree At Maximum.')"
+		(click)="ON_CLICK_ROTATION_DEGREE_AT_MAXIMUM($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_ROTATION_DEGREE_AT_MAXIMUM($event)"    class="MEDIUM"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelUSE_CONSTANT_MINTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleUSE_CONSTANT_MIN >
+		<kendo-label *ngIf="(!labelUSE_CONSTANT_MINTop && !isPhonePortrait) && labelUSE_CONSTANT_MINVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.USE_CONSTANT_MIN','Use Constant Min')"></kendo-label>
+		<label *ngIf="(labelUSE_CONSTANT_MINTop || isPhonePortrait) && labelUSE_CONSTANT_MINVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.USE_CONSTANT_MIN','Use Constant Min')}}</label>
+		<input   formControlName="USE_CONSTANT_MIN"
+ kendoTextBox  #USE_CONSTANT_MIN  [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.USE_CONSTANT_MIN_Hint','Please enter Use Constant Min.')"
+		(click)="ON_CLICK_USE_CONSTANT_MIN($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_USE_CONSTANT_MIN($event)"    class="LOW"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelUSE_CONSTANT_MAXTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleUSE_CONSTANT_MAX >
+		<kendo-label *ngIf="(!labelUSE_CONSTANT_MAXTop && !isPhonePortrait) && labelUSE_CONSTANT_MAXVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.USE_CONSTANT_MAX','Use Constant Max')"></kendo-label>
+		<label *ngIf="(labelUSE_CONSTANT_MAXTop || isPhonePortrait) && labelUSE_CONSTANT_MAXVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.USE_CONSTANT_MAX','Use Constant Max')}}</label>
+		<input   formControlName="USE_CONSTANT_MAX"
+ kendoTextBox  #USE_CONSTANT_MAX  [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.USE_CONSTANT_MAX_Hint','Please enter Use Constant Max.')"
+		(click)="ON_CLICK_USE_CONSTANT_MAX($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_USE_CONSTANT_MAX($event)"    class="LOW"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelREAD_FROM_TAG_MINTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleREAD_FROM_TAG_MIN >
+		<kendo-label *ngIf="(!labelREAD_FROM_TAG_MINTop && !isPhonePortrait) && labelREAD_FROM_TAG_MINVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.READ_FROM_TAG_MIN','Read From Tag Min')"></kendo-label>
+		<label *ngIf="(labelREAD_FROM_TAG_MINTop || isPhonePortrait) && labelREAD_FROM_TAG_MINVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.READ_FROM_TAG_MIN','Read From Tag Min')}}</label>
+		<input   formControlName="READ_FROM_TAG_MIN"
+ kendoTextBox  #READ_FROM_TAG_MIN  [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.READ_FROM_TAG_MIN_Hint','Please enter Read From Tag Min.')"
+		(click)="ON_CLICK_READ_FROM_TAG_MIN($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_READ_FROM_TAG_MIN($event)"    class="LOW"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<div class="form-field"  [ngClass]="(labelREAD_FROM_TAG_MAXTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleREAD_FROM_TAG_MAX >
+		<button  (valueChange)="onValueChange_READ_FROM_TAG_MAX($event)"    class="LOW"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.READ_FROM_TAG_MAX_Hint','Please enter Read From Tag Max.')" 
+ [icon]="''" 		(click)="ON_CLICK_READ_FROM_TAG_MAX($event)"
+ >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.READ_FROM_TAG_MAX','Read From Tag Max')}}</button>
+	</div>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<div class="form-field"  [ngClass]="(labelCENTER_OF_ROTATIONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCENTER_OF_ROTATION >
+		<kendo-label *ngIf="(!labelCENTER_OF_ROTATIONTop && !isPhonePortrait) && labelCENTER_OF_ROTATIONVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.CENTER_OF_ROTATION','Center Of Rotation')"></kendo-label>
+		<label *ngIf="(labelCENTER_OF_ROTATIONTop || isPhonePortrait) && labelCENTER_OF_ROTATIONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.CENTER_OF_ROTATION','Center Of Rotation')}}</label>
+		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_CENTER_OF_ROTATION($event)"
+ (change)="onChange_CENTER_OF_ROTATION($event)" 
+>
+			<ng-container *ngFor="let item of lkpArrCENTER_OF_ROTATION" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "   class="MEDIUM"  adaptiveMode="auto" >
+				<kendo-radiobutton value={{item.CODE}} 
+		 		 [formControlName]="'CENTER_OF_ROTATION'"
+					#CENTER_OF_ROTATION ></kendo-radiobutton> 
+				<kendo-label  [for]="CENTER_OF_ROTATION " 
+					text={{item.CODETEXT_LANG}}></kendo-label>
+			  </li>
+			</ng-container>
+		</ul>
+	</div>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelCENTER_OF_ROTATION_VALUETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCENTER_OF_ROTATION_VALUE >
+		<kendo-label *ngIf="(!labelCENTER_OF_ROTATION_VALUETop && !isPhonePortrait) && labelCENTER_OF_ROTATION_VALUEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.CENTER_OF_ROTATION_VALUE','Center Of Rotation Value')"></kendo-label>
+		<label *ngIf="(labelCENTER_OF_ROTATION_VALUETop || isPhonePortrait) && labelCENTER_OF_ROTATION_VALUEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.CENTER_OF_ROTATION_VALUE','Center Of Rotation Value')}}</label>
+		<input   formControlName="CENTER_OF_ROTATION_VALUE"
+ kendoTextBox  #CENTER_OF_ROTATION_VALUE  [placeholder]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.CENTER_OF_ROTATION_VALUE_Hint','Please enter Center Of Rotation Value.')"
+		(click)="ON_CLICK_CENTER_OF_ROTATION_VALUE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_CENTER_OF_ROTATION_VALUE($event)"    class="MEDIUM"  adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<div class="form-field"  [ngClass]="(labelANCHOR_WIDTHTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANCHOR_WIDTH >
+		<kendo-label *ngIf="(!labelANCHOR_WIDTHTop && !isPhonePortrait) && labelANCHOR_WIDTHVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANCHOR_WIDTH','Anchor Width')"></kendo-label>
+		<label *ngIf="(labelANCHOR_WIDTHTop || isPhonePortrait) && labelANCHOR_WIDTHVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANCHOR_WIDTH','Anchor Width')}}</label>
+		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_ANCHOR_WIDTH($event)"
+ (change)="onChange_ANCHOR_WIDTH($event)" 
+>
+			<ng-container *ngFor="let item of lkpArrANCHOR_WIDTH" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "   class="MEDIUM"  adaptiveMode="auto" >
+				<kendo-radiobutton value={{item.CODE}} 
+		 		 [formControlName]="'ANCHOR_WIDTH'"
+					#ANCHOR_WIDTH ></kendo-radiobutton> 
+				<kendo-label  [for]="ANCHOR_WIDTH " 
+					text={{item.CODETEXT_LANG}}></kendo-label>
+			  </li>
+			</ng-container>
+		</ul>
+	</div>
+
+	<div class="form-field"  [ngClass]="(labelANCHOR_HEIGHTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANCHOR_HEIGHT >
+		<kendo-label *ngIf="(!labelANCHOR_HEIGHTTop && !isPhonePortrait) && labelANCHOR_HEIGHTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANCHOR_HEIGHT','Anchor Height')"></kendo-label>
+		<label *ngIf="(labelANCHOR_HEIGHTTop || isPhonePortrait) && labelANCHOR_HEIGHTVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.ANCHOR_HEIGHT','Anchor Height')}}</label>
+		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_ANCHOR_HEIGHT($event)"
+ (change)="onChange_ANCHOR_HEIGHT($event)" 
+>
+			<ng-container *ngFor="let item of lkpArrANCHOR_HEIGHT" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "   class="MEDIUM"  adaptiveMode="auto" >
+				<kendo-radiobutton value={{item.CODE}} 
+		 		 [formControlName]="'ANCHOR_HEIGHT'"
+					#ANCHOR_HEIGHT ></kendo-radiobutton> 
+				<kendo-label  [for]="ANCHOR_HEIGHT " 
+					text={{item.CODETEXT_LANG}}></kendo-label>
+			  </li>
+			</ng-container>
+		</ul>
+	</div>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<div class="form-field"  [ngClass]="(labelFILL_DIRECTIONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFILL_DIRECTION >
+		<kendo-label *ngIf="(!labelFILL_DIRECTIONTop && !isPhonePortrait) && labelFILL_DIRECTIONVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.FILL_DIRECTION','Fill Direction')"></kendo-label>
+		<label *ngIf="(labelFILL_DIRECTIONTop || isPhonePortrait) && labelFILL_DIRECTIONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.FILL_DIRECTION','Fill Direction')}}</label>
+		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_FILL_DIRECTION($event)"
+ (change)="onChange_FILL_DIRECTION($event)" 
+>
+			<ng-container *ngFor="let item of lkpArrFILL_DIRECTION" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "   class="MEDIUM"  adaptiveMode="auto" >
+				<kendo-radiobutton value={{item.CODE}} 
+		 		 [formControlName]="'FILL_DIRECTION'"
+					#FILL_DIRECTION ></kendo-radiobutton> 
+				<kendo-label  [for]="FILL_DIRECTION " 
+					text={{item.CODETEXT_LANG}}></kendo-label>
+			  </li>
+			</ng-container>
+		</ul>
+	</div>
+
+	<div class="form-field"  [ngClass]="(labelBROWSE_WEBTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBROWSE_WEB >
+		<button  (valueChange)="onValueChange_BROWSE_WEB($event)"    class="HIGH"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.BROWSE_WEB_Hint','Please enter Browse Web.')" 
+ [icon]="'globe'" 		(click)="ON_CLICK_BROWSE_WEB($event)"
+ >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.BROWSE_WEB','Browse Web')}}</button>
+	</div>
+
+	<div class="form-field"  [ngClass]="(labelBROWSE_FILETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBROWSE_FILE >
+		<button  (valueChange)="onValueChange_BROWSE_FILE($event)"    class="HIGH"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.BROWSE_FILE_Hint','Please enter Browse File.')" 
+ [icon]="'folder-open'" 		(click)="ON_CLICK_BROWSE_FILE($event)"
+ >{{starServices.getNLS([],'SCD_ARD_ANIMATION_RANGE.scdanimationRangeScdArdAnimationRange.BROWSE_FILE','Browse File')}}</button>
+	</div>
+</div>
+
+    </fieldset>
+    </form>
+    </div>
+    <app-dsp-upload (saveCompletedOutput)="this.starServices.att_img_saveFormCompletedHandler($event,this)"
+			[setComponentConfig_Input]="DSP_UPLOADConfig">
+		</app-dsp-upload>
+
+      <app-dsp-webcam (saveCompletedOutput)="this.starServices.att_img_saveFormCompletedHandler($event,this)"
+			[setComponentConfig_Input]="DSP_WEBCAMConfig">
+		</app-dsp-webcam>
+
+</kendo-pdf-export>
+</div>
+
+<div [hidden]="!showCodeDetails">
+	<kendo-dialog 
+	(close)="showCodeDetails=false;setlookupArrDef();" resizable="true" [minWidth]="800" [width]="700" [height]="500"
+	  title="Add Code">
+	  <app-som-tabs-codes-grid 
+	  [detail_Input]="grid_som_tabs_codes"  
+	  [setComponentConfig_Input]="SOM_TABS_CODESConfig">
+	</app-som-tabs-codes-grid>
+  
+	</kendo-dialog>
+  </div>
+  
+
+
+
+

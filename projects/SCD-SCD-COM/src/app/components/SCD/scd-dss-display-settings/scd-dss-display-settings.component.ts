@@ -25,10 +25,11 @@ import { scddisplaySettingScdDssDisplaySettings , componentConfigDef} from '@mod
 'WIDTH' : new FormControl(dataItem.WIDTH  , ) ,
 'HEIGHT' : new FormControl(dataItem.HEIGHT  , ) ,
 'ALLOW_MULTIPLE_RUNNING_COPIES' : new FormControl(dataItem.ALLOW_MULTIPLE_RUNNING_COPIES  , ) ,
-'WHEN_RESIZED' : new FormControl(dataItem.WHEN_RESIZED  , ) ,
-'ALLOW_DISPLAY_TO_BE_RESIZED' : new FormControl(dataItem.ALLOW_DISPLAY_TO_BE_RESIZED  , ) ,
 'CACHE_AFTER_DISPLAYING' : new FormControl(dataItem.CACHE_AFTER_DISPLAYING  , ) ,
 'ALWAYS_UPDATING' : new FormControl(dataItem.ALWAYS_UPDATING  , ) ,
+'ALLOW_DISPLAY_TO_BE_RESIZED' : new FormControl(dataItem.ALLOW_DISPLAY_TO_BE_RESIZED  , ) ,
+'WHEN_RESIZED' : new FormControl(dataItem.WHEN_RESIZED  , ) ,
+'TITLE_BAR' : new FormControl(dataItem.TITLE_BAR  , ) ,
 'DIAGRAM_DATA' : new FormControl(dataItem.DIAGRAM_DATA  , ) ,
 'STARTUP' : new FormControl(dataItem.STARTUP  , ) ,
 'BEEP_ON_PRESS' : new FormControl(dataItem.BEEP_ON_PRESS  , ) ,
@@ -51,7 +52,6 @@ import { scddisplaySettingScdDssDisplaySettings , componentConfigDef} from '@mod
 'X_POS' : new FormControl(dataItem.X_POS  , ) ,
 'Y_POS' : new FormControl(dataItem.Y_POS  , ) ,
 'ALLOW_TITLE_BAR' : new FormControl(dataItem.ALLOW_TITLE_BAR  , ) ,
-'TITLE_BAR' : new FormControl(dataItem.TITLE_BAR  , ) ,
 'SYSTEM_MENU' : new FormControl(dataItem.SYSTEM_MENU  , ) ,
 'MINIMIZE_BUTTON' : new FormControl(dataItem.MINIMIZE_BUTTON  , ) ,
 'SECURITY_CODE' : new FormControl(dataItem.SECURITY_CODE  , ) ,
@@ -148,20 +148,22 @@ public labelHEIGHTTop=false;
 public labelHEIGHTVisible=true;
 public labelALLOW_MULTIPLE_RUNNING_COPIESTop=false;
 public labelALLOW_MULTIPLE_RUNNING_COPIESVisible=true;
-public labelWHEN_RESIZEDTop=false;
-public labelWHEN_RESIZEDVisible=true;
-public labelALLOW_DISPLAY_TO_BE_RESIZEDTop=false;
-public labelALLOW_DISPLAY_TO_BE_RESIZEDVisible=true;
 public labelCACHE_AFTER_DISPLAYINGTop=false;
 public labelCACHE_AFTER_DISPLAYINGVisible=true;
 public labelALWAYS_UPDATINGTop=false;
 public labelALWAYS_UPDATINGVisible=true;
+public labelALLOW_DISPLAY_TO_BE_RESIZEDTop=false;
+public labelALLOW_DISPLAY_TO_BE_RESIZEDVisible=true;
+public labelWHEN_RESIZEDTop=false;
+public labelWHEN_RESIZEDVisible=true;
+public labelTITLE_BARTop=false;
+public labelTITLE_BARVisible=true;
+public labelINSERT_VARIABLETop=false;
+public labelINSERT_VARIABLEVisible=true;
 public labelDIAGRAM_DATATop=false;
 public labelDIAGRAM_DATAVisible=true;
 public labelSCREEN_STATISTICSTop=false;
 public labelSCREEN_STATISTICSVisible=true;
-public labelSET_AS_DEFAULTTop=false;
-public labelSET_AS_DEFAULTVisible=true;
 public labelSTARTUPTop=false;
 public labelSTARTUPVisible=true;
 public labelSTARTUP_COMMANDSTop=false;
@@ -174,26 +176,36 @@ public labelSHUTDOWN_COMMANDSTop=false;
 public labelSHUTDOWN_COMMANDSVisible=true;
 public labelHIGHLIGHT_WHEN_CURSOR_PASSES_OVER_ITTop=false;
 public labelHIGHLIGHT_WHEN_CURSOR_PASSES_OVER_ITVisible=true;
+public labelLABEL_INPUT_FIELDS_COLORSTop=false;
+public labelLABEL_INPUT_FIELDS_COLORSVisible=true;
 public labelHIGHLIGHT_COLORTop=false;
 public labelHIGHLIGHT_COLORVisible=true;
+public labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDTop=false;
+public labelLABEL_WHEN_FIELD_IS_NOT_SELECTEDVisible=true;
 public labelWHEN_FIELD_IS_NOT_SELECTED_TEXTTop=false;
 public labelWHEN_FIELD_IS_NOT_SELECTED_TEXTVisible=true;
 public labelWHEN_FIELD_IS_NOT_SELECTED_FILLTop=false;
 public labelWHEN_FIELD_IS_NOT_SELECTED_FILLVisible=true;
 public labelDISABLE_HIGHLIGHT_WHEN_OBJECT_HAS_FOCUSTop=false;
 public labelDISABLE_HIGHLIGHT_WHEN_OBJECT_HAS_FOCUSVisible=true;
+public labelLABEL_WHEN_FIELD_IS_SELECTEDTop=false;
+public labelLABEL_WHEN_FIELD_IS_SELECTEDVisible=true;
 public labelWHEN_FIELD_IS_SELECTED_TEXTTop=false;
 public labelWHEN_FIELD_IS_SELECTED_TEXTVisible=true;
 public labelWHEN_FIELD_IS_SELECTED_FILLTop=false;
 public labelWHEN_FIELD_IS_SELECTED_FILLVisible=true;
 public labelHIGHLIGHT_COLOR_FOCUSTop=false;
 public labelHIGHLIGHT_COLOR_FOCUSVisible=true;
+public labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDTop=false;
+public labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTEDVisible=true;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTTop=false;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXTVisible=true;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLTop=false;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILLVisible=true;
 public labelDISPLAY_ON_SCREEN_KEYBOARD_WHOLE_DISPLAYTop=false;
 public labelDISPLAY_ON_SCREEN_KEYBOARD_WHOLE_DISPLAYVisible=true;
+public labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDTop=false;
+public labelLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTEDVisible=true;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTTop=false;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXTVisible=true;
 public labelWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILLTop=false;
@@ -208,8 +220,6 @@ public labelY_POSTop=false;
 public labelY_POSVisible=true;
 public labelALLOW_TITLE_BARTop=false;
 public labelALLOW_TITLE_BARVisible=true;
-public labelTITLE_BARTop=false;
-public labelTITLE_BARVisible=true;
 public labelSYSTEM_MENUTop=false;
 public labelSYSTEM_MENUVisible=true;
 public labelMINIMIZE_BUTTONTop=false;
@@ -234,6 +244,8 @@ public labelTRACK_SCREEN_FOR_NAVIGATIONTop=false;
 public labelTRACK_SCREEN_FOR_NAVIGATIONVisible=true;
 public labelNAVIGATION_HISTORY_SCREEN_NAMETop=false;
 public labelNAVIGATION_HISTORY_SCREEN_NAMEVisible=true;
+public labelSET_AS_DEFAULTTop=false;
+public labelSET_AS_DEFAULTVisible=true;
 
 public visibleDISPLAY_SETTING_ID = false;
 public visibleDISPLAY_ID = false;
@@ -244,29 +256,35 @@ public visibleDISPLAY_SIZE = true;
 public visibleWIDTH = true;
 public visibleHEIGHT = true;
 public visibleALLOW_MULTIPLE_RUNNING_COPIES = true;
-public visibleWHEN_RESIZED = true;
-public visibleALLOW_DISPLAY_TO_BE_RESIZED = true;
 public visibleCACHE_AFTER_DISPLAYING = true;
 public visibleALWAYS_UPDATING = true;
+public visibleALLOW_DISPLAY_TO_BE_RESIZED = true;
+public visibleWHEN_RESIZED = true;
+public visibleTITLE_BAR = true;
+public visibleINSERT_VARIABLE = true;
 public visibleDIAGRAM_DATA = false;
 public visibleSCREEN_STATISTICS = true;
-public visibleSET_AS_DEFAULT = true;
 public visibleSTARTUP = true;
 public visibleSTARTUP_COMMANDS = true;
 public visibleBEEP_ON_PRESS = true;
 public visibleSHUTDOWN = true;
 public visibleSHUTDOWN_COMMANDS = true;
 public visibleHIGHLIGHT_WHEN_CURSOR_PASSES_OVER_IT = true;
+public visibleLABEL_INPUT_FIELDS_COLORS = true;
 public visibleHIGHLIGHT_COLOR = true;
+public visibleLABEL_WHEN_FIELD_IS_NOT_SELECTED = true;
 public visibleWHEN_FIELD_IS_NOT_SELECTED_TEXT = true;
 public visibleWHEN_FIELD_IS_NOT_SELECTED_FILL = true;
 public visibleDISABLE_HIGHLIGHT_WHEN_OBJECT_HAS_FOCUS = true;
+public visibleLABEL_WHEN_FIELD_IS_SELECTED = true;
 public visibleWHEN_FIELD_IS_SELECTED_TEXT = true;
 public visibleWHEN_FIELD_IS_SELECTED_FILL = true;
 public visibleHIGHLIGHT_COLOR_FOCUS = true;
+public visibleLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED = true;
 public visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT = true;
 public visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL = true;
 public visibleDISPLAY_ON_SCREEN_KEYBOARD_WHOLE_DISPLAY = true;
+public visibleLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED = true;
 public visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT = true;
 public visibleWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL = true;
 public visibleALLOW_BUTTON_ACTION_ON_ERROR = true;
@@ -274,7 +292,6 @@ public visiblePOSITION = true;
 public visibleX_POS = true;
 public visibleY_POS = true;
 public visibleALLOW_TITLE_BAR = true;
-public visibleTITLE_BAR = true;
 public visibleSYSTEM_MENU = true;
 public visibleMINIMIZE_BUTTON = true;
 public visibleSECURITY_CODE = true;
@@ -287,6 +304,7 @@ public visibleSHOW_LAST_ACQUIRED_VALUE = true;
 public visibleMAXIMUM_TAG_UPDATE_RATE = true;
 public visibleTRACK_SCREEN_FOR_NAVIGATION = true;
 public visibleNAVIGATION_HISTORY_SCREEN_NAME = true;
+public visibleSET_AS_DEFAULT = true;
 
 public disableDISPLAY_SETTING_ID = false;
 public disableDISPLAY_ID = false;
@@ -297,29 +315,35 @@ public disableDISPLAY_SIZE = false;
 public disableWIDTH = false;
 public disableHEIGHT = false;
 public disableALLOW_MULTIPLE_RUNNING_COPIES = false;
-public disableWHEN_RESIZED = false;
-public disableALLOW_DISPLAY_TO_BE_RESIZED = false;
 public disableCACHE_AFTER_DISPLAYING = false;
 public disableALWAYS_UPDATING = false;
+public disableALLOW_DISPLAY_TO_BE_RESIZED = false;
+public disableWHEN_RESIZED = false;
+public disableTITLE_BAR = false;
+public disableINSERT_VARIABLE = false;
 public disableDIAGRAM_DATA = false;
 public disableSCREEN_STATISTICS = false;
-public disableSET_AS_DEFAULT = false;
 public disableSTARTUP = false;
 public disableSTARTUP_COMMANDS = false;
 public disableBEEP_ON_PRESS = false;
 public disableSHUTDOWN = false;
 public disableSHUTDOWN_COMMANDS = false;
 public disableHIGHLIGHT_WHEN_CURSOR_PASSES_OVER_IT = false;
+public disableLABEL_INPUT_FIELDS_COLORS = false;
 public disableHIGHLIGHT_COLOR = false;
+public disableLABEL_WHEN_FIELD_IS_NOT_SELECTED = false;
 public disableWHEN_FIELD_IS_NOT_SELECTED_TEXT = false;
 public disableWHEN_FIELD_IS_NOT_SELECTED_FILL = false;
 public disableDISABLE_HIGHLIGHT_WHEN_OBJECT_HAS_FOCUS = false;
+public disableLABEL_WHEN_FIELD_IS_SELECTED = false;
 public disableWHEN_FIELD_IS_SELECTED_TEXT = false;
 public disableWHEN_FIELD_IS_SELECTED_FILL = false;
 public disableHIGHLIGHT_COLOR_FOCUS = false;
+public disableLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED = false;
 public disableWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT = false;
 public disableWHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_FILL = false;
 public disableDISPLAY_ON_SCREEN_KEYBOARD_WHOLE_DISPLAY = false;
+public disableLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED = false;
 public disableWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT = false;
 public disableWHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_FILL = false;
 public disableALLOW_BUTTON_ACTION_ON_ERROR = false;
@@ -327,7 +351,6 @@ public disablePOSITION = false;
 public disableX_POS = false;
 public disableY_POS = false;
 public disableALLOW_TITLE_BAR = false;
-public disableTITLE_BAR = false;
 public disableSYSTEM_MENU = false;
 public disableMINIMIZE_BUTTON = false;
 public disableSECURITY_CODE = false;
@@ -340,11 +363,18 @@ public disableSHOW_LAST_ACQUIRED_VALUE = false;
 public disableMAXIMUM_TAG_UPDATE_RATE = false;
 public disableTRACK_SCREEN_FOR_NAVIGATION = false;
 public disableNAVIGATION_HISTORY_SCREEN_NAME = false;
+public disableSET_AS_DEFAULT = false;
 
+public variableINSERT_VARIABLE;
 public variableSCREEN_STATISTICS;
-public variableSET_AS_DEFAULT;
 public variableSTARTUP_COMMANDS;
 public variableSHUTDOWN_COMMANDS;
+public variableLABEL_INPUT_FIELDS_COLORS;
+public variableLABEL_WHEN_FIELD_IS_NOT_SELECTED;
+public variableLABEL_WHEN_FIELD_IS_SELECTED;
+public variableLABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED;
+public variableLABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED;
+public variableSET_AS_DEFAULT;
 
   
   //@Input()  
@@ -414,7 +444,7 @@ public variableSHUTDOWN_COMMANDS;
     this.onChanges();
     this.setlookupArrDef();
     this.form.reset(this.formInitialValues);
-    this.onNew(this.form);
+    //this.onNew(this.form); //Causes children to lose events. If needed add it in WHEN_NEW_FORM_INSTANCE
 
  // Subscribing the event.
     this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
@@ -769,10 +799,12 @@ this.lookupArrDef =[	{"statment":"SELECT DISPLAY_ID CODE, DISPLAY_NAME CODETEXT_
 			"lkpArrName":"lkpArrDISPLAY_TYPE"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"DISPLAY_SIZE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrDISPLAY_SIZE"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"WHEN_RESIZED\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
-			"lkpArrName":"lkpArrWHEN_RESIZED"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"CACHE_AFTER_DISPLAYING\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrCACHE_AFTER_DISPLAYING"},
+	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"WHEN_RESIZED\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+			"lkpArrName":"lkpArrWHEN_RESIZED"},
+	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"INSERT_VARIABLES\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+			"lkpArrName":"lkpArrINSERT_VARIABLE"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"POSITION\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrPOSITION"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"SECURITY_CODE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
@@ -789,9 +821,11 @@ public lkpArrDISPLAY_TYPE = [];
 
 public lkpArrDISPLAY_SIZE = [];
 
+public lkpArrCACHE_AFTER_DISPLAYING = [];
+
 public lkpArrWHEN_RESIZED = [];
 
-public lkpArrCACHE_AFTER_DISPLAYING = [];
+public lkpArrINSERT_VARIABLE = [];
 
 public lkpArrPOSITION = [];
 
@@ -814,13 +848,18 @@ var rec = this.lkpArrDISPLAY_SIZE.find((x:any) => x.CODE === CODE);
 return rec;
 }
 
+public lkpArrGetCACHE_AFTER_DISPLAYING(CODE: any): any {
+var rec = this.lkpArrCACHE_AFTER_DISPLAYING.find((x:any) => x.CODE === CODE);
+return rec;
+}
+
 public lkpArrGetWHEN_RESIZED(CODE: any): any {
 var rec = this.lkpArrWHEN_RESIZED.find((x:any) => x.CODE === CODE);
 return rec;
 }
 
-public lkpArrGetCACHE_AFTER_DISPLAYING(CODE: any): any {
-var rec = this.lkpArrCACHE_AFTER_DISPLAYING.find((x:any) => x.CODE === CODE);
+public lkpArrGetINSERT_VARIABLE(CODE: any): any {
+var rec = this.lkpArrINSERT_VARIABLE.find((x:any) => x.CODE === CODE);
 return rec;
 }
 
@@ -846,6 +885,8 @@ this.form.get('WIDTH').valueChanges.subscribe(val => {
 });
 this.form.get('HEIGHT').valueChanges.subscribe(val => {
 });
+this.form.get('TITLE_BAR').valueChanges.subscribe(val => {
+});
 this.form.get('DIAGRAM_DATA').valueChanges.subscribe(val => {
 });
 this.form.get('STARTUP').valueChanges.subscribe(val => {
@@ -855,8 +896,6 @@ this.form.get('SHUTDOWN').valueChanges.subscribe(val => {
 this.form.get('X_POS').valueChanges.subscribe(val => {
 });
 this.form.get('Y_POS').valueChanges.subscribe(val => {
-});
-this.form.get('TITLE_BAR').valueChanges.subscribe(val => {
 });
 this.form.get('NAVIGATION_HISTORY_SCREEN_NAME').valueChanges.subscribe(val => {
 });
@@ -890,6 +929,15 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdDisplaySettingScdDssDisplaySettingsFormtabs ComponentConfig:", {...ComponentConfig});
@@ -979,17 +1027,6 @@ public printScreen(){
   async WHEN_NEW_FORM_INSTANCE(){
     	if (!this.isChild){
 		this.executeQuery(this.form.value);
-    
-    this.FormStepsArr.forEach(item => {
-     (item as any).visible = false;
-    });
-
-    const nextTab = 2;
-    this.FormStepsArr[nextTab].visible = true;
-    setTimeout(() => {
-      this.tabstrip.selectTab(nextTab);
-    });
-    
 	}
 
     
@@ -1232,46 +1269,6 @@ async WHEN_VALIDATE_ITEM_ALLOW_MULTIPLE_RUNNING_COPIES(value) {
 
 }
 
-async WHEN_VALIDATE_ITEM_WHEN_RESIZED(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['WHEN_RESIZED'] != "undefined" ) 
-      this.form.controls['WHEN_RESIZED'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['WHEN_RESIZED'] != "undefined" ) 
-     this.form.get('WHEN_RESIZED').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_WHEN_RESIZED(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALLOW_DISPLAY_TO_BE_RESIZED(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['ALLOW_DISPLAY_TO_BE_RESIZED'] != "undefined" ) 
-      this.form.controls['ALLOW_DISPLAY_TO_BE_RESIZED'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['ALLOW_DISPLAY_TO_BE_RESIZED'] != "undefined" ) 
-     this.form.get('ALLOW_DISPLAY_TO_BE_RESIZED').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALLOW_DISPLAY_TO_BE_RESIZED(event){
-
-}
-
 async WHEN_VALIDATE_ITEM_CACHE_AFTER_DISPLAYING(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1312,6 +1309,86 @@ async WHEN_VALIDATE_ITEM_ALWAYS_UPDATING(value) {
 
 }
 
+async WHEN_VALIDATE_ITEM_ALLOW_DISPLAY_TO_BE_RESIZED(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['ALLOW_DISPLAY_TO_BE_RESIZED'] != "undefined" ) 
+      this.form.controls['ALLOW_DISPLAY_TO_BE_RESIZED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['ALLOW_DISPLAY_TO_BE_RESIZED'] != "undefined" ) 
+     this.form.get('ALLOW_DISPLAY_TO_BE_RESIZED').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_ALLOW_DISPLAY_TO_BE_RESIZED(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_WHEN_RESIZED(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['WHEN_RESIZED'] != "undefined" ) 
+      this.form.controls['WHEN_RESIZED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['WHEN_RESIZED'] != "undefined" ) 
+     this.form.get('WHEN_RESIZED').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_WHEN_RESIZED(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_TITLE_BAR(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['TITLE_BAR'] != "undefined" ) 
+      this.form.controls['TITLE_BAR'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['TITLE_BAR'] != "undefined" ) 
+     this.form.get('TITLE_BAR').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_TITLE_BAR(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_INSERT_VARIABLE(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['INSERT_VARIABLE'] != "undefined" ) 
+      this.form.controls['INSERT_VARIABLE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['INSERT_VARIABLE'] != "undefined" ) 
+     this.form.get('INSERT_VARIABLE').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_INSERT_VARIABLE(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_DIAGRAM_DATA(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1349,26 +1426,6 @@ async WHEN_VALIDATE_ITEM_SCREEN_STATISTICS(value) {
  }
 
  async ON_CLICK_SCREEN_STATISTICS(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_SET_AS_DEFAULT(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['SET_AS_DEFAULT'] != "undefined" ) 
-      this.form.controls['SET_AS_DEFAULT'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['SET_AS_DEFAULT'] != "undefined" ) 
-     this.form.get('SET_AS_DEFAULT').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_SET_AS_DEFAULT(event){
 
 }
 
@@ -1492,6 +1549,26 @@ async WHEN_VALIDATE_ITEM_HIGHLIGHT_WHEN_CURSOR_PASSES_OVER_IT(value) {
 
 }
 
+async WHEN_VALIDATE_ITEM_LABEL_INPUT_FIELDS_COLORS(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['LABEL_INPUT_FIELDS_COLORS'] != "undefined" ) 
+      this.form.controls['LABEL_INPUT_FIELDS_COLORS'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['LABEL_INPUT_FIELDS_COLORS'] != "undefined" ) 
+     this.form.get('LABEL_INPUT_FIELDS_COLORS').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_LABEL_INPUT_FIELDS_COLORS(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_HIGHLIGHT_COLOR(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1509,6 +1586,26 @@ async WHEN_VALIDATE_ITEM_HIGHLIGHT_COLOR(value) {
  }
 
  async ON_CLICK_HIGHLIGHT_COLOR(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_NOT_SELECTED(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_NOT_SELECTED'] != "undefined" ) 
+      this.form.controls['LABEL_WHEN_FIELD_IS_NOT_SELECTED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_NOT_SELECTED'] != "undefined" ) 
+     this.form.get('LABEL_WHEN_FIELD_IS_NOT_SELECTED').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_LABEL_WHEN_FIELD_IS_NOT_SELECTED(event){
 
 }
 
@@ -1572,6 +1669,26 @@ async WHEN_VALIDATE_ITEM_DISABLE_HIGHLIGHT_WHEN_OBJECT_HAS_FOCUS(value) {
 
 }
 
+async WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_SELECTED(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_SELECTED'] != "undefined" ) 
+      this.form.controls['LABEL_WHEN_FIELD_IS_SELECTED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_SELECTED'] != "undefined" ) 
+     this.form.get('LABEL_WHEN_FIELD_IS_SELECTED').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_LABEL_WHEN_FIELD_IS_SELECTED(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_WHEN_FIELD_IS_SELECTED_TEXT(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1632,6 +1749,26 @@ async WHEN_VALIDATE_ITEM_HIGHLIGHT_COLOR_FOCUS(value) {
 
 }
 
+async WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED'] != "undefined" ) 
+      this.form.controls['LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED'] != "undefined" ) 
+     this.form.get('LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_WHEN_FIELD_IS_IN_ERROR_AND_IS_NOT_SELECTED_TEXT(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1689,6 +1826,26 @@ async WHEN_VALIDATE_ITEM_DISPLAY_ON_SCREEN_KEYBOARD_WHOLE_DISPLAY(value) {
  }
 
  async ON_CLICK_DISPLAY_ON_SCREEN_KEYBOARD_WHOLE_DISPLAY(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED'] != "undefined" ) 
+      this.form.controls['LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED'] != "undefined" ) 
+     this.form.get('LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED(event){
 
 }
 
@@ -1829,26 +1986,6 @@ async WHEN_VALIDATE_ITEM_ALLOW_TITLE_BAR(value) {
  }
 
  async ON_CLICK_ALLOW_TITLE_BAR(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_TITLE_BAR(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['TITLE_BAR'] != "undefined" ) 
-      this.form.controls['TITLE_BAR'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['TITLE_BAR'] != "undefined" ) 
-     this.form.get('TITLE_BAR').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_TITLE_BAR(event){
 
 }
 
@@ -2091,6 +2228,26 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  async ON_CLICK_NAVIGATION_HISTORY_SCREEN_NAME(event){
 
 }
+
+async WHEN_VALIDATE_ITEM_SET_AS_DEFAULT(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['SET_AS_DEFAULT'] != "undefined" ) 
+      this.form.controls['SET_AS_DEFAULT'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['SET_AS_DEFAULT'] != "undefined" ) 
+     this.form.get('SET_AS_DEFAULT').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_SET_AS_DEFAULT(event){
+
+}
  
  async onChange_DISPLAY_SETTING_ID(event:any) { 
  var value = event.target.value; 
@@ -2170,24 +2327,6 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
- async onChange_WHEN_RESIZED(event:any) { 
- var value = event.target.value; 
- if ((value == null) || (value == '')) 	
- 	return;  
-    this.FORM_TRIGGER_FAILURE = false;	
- await   this.WHEN_VALIDATE_ITEM_WHEN_RESIZED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
- } 
- async onChange_ALLOW_DISPLAY_TO_BE_RESIZED(event:any) { 
- var value = event.target.value; 
- if ((value == null) || (value == '')) 	
- 	return;  
-    this.FORM_TRIGGER_FAILURE = false;	
- await   this.WHEN_VALIDATE_ITEM_ALLOW_DISPLAY_TO_BE_RESIZED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
- } 
  async onChange_CACHE_AFTER_DISPLAYING(event:any) { 
  var value = event.target.value; 
  if ((value == null) || (value == '')) 	
@@ -2206,6 +2345,39 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
+ async onChange_ALLOW_DISPLAY_TO_BE_RESIZED(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_ALLOW_DISPLAY_TO_BE_RESIZED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+ } 
+ async onChange_WHEN_RESIZED(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_WHEN_RESIZED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+ } 
+ async onChange_TITLE_BAR(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_TITLE_BAR(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+ } 
+ async onValueChange_INSERT_VARIABLE(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_INSERT_VARIABLE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
  async onChange_DIAGRAM_DATA(event:any) { 
  var value = event.target.value; 
  if ((value == null) || (value == '')) 	
@@ -2218,12 +2390,6 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  async onValueChange_SCREEN_STATISTICS(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_SCREEN_STATISTICS(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  } 
- async onValueChange_SET_AS_DEFAULT(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_SET_AS_DEFAULT(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   } 
@@ -2275,9 +2441,21 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
+ async onValueChange_LABEL_INPUT_FIELDS_COLORS(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_LABEL_INPUT_FIELDS_COLORS(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
  async onValueChange_HIGHLIGHT_COLOR(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_HIGHLIGHT_COLOR(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
+ async onValueChange_LABEL_WHEN_FIELD_IS_NOT_SELECTED(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_NOT_SELECTED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   } 
@@ -2302,6 +2480,12 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
+ async onValueChange_LABEL_WHEN_FIELD_IS_SELECTED(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_SELECTED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
  async onValueChange_WHEN_FIELD_IS_SELECTED_TEXT(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_WHEN_FIELD_IS_SELECTED_TEXT(value); if ( this.FORM_TRIGGER_FAILURE) return; 
@@ -2317,6 +2501,12 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  async onValueChange_HIGHLIGHT_COLOR_FOCUS(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_HIGHLIGHT_COLOR_FOCUS(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
+ async onValueChange_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_NOT_SELECTED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   } 
@@ -2341,6 +2531,12 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
+ async onValueChange_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_LABEL_WHEN_FIELD_IS_IN_ERROR_AND_SELECTED(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
  async onValueChange_WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_WHEN_FIELD_IS_IN_ERROR_AND_IS_SELECTED_TEXT(value); if ( this.FORM_TRIGGER_FAILURE) return; 
@@ -2395,15 +2591,6 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  	return;  
     this.FORM_TRIGGER_FAILURE = false;	
  await   this.WHEN_VALIDATE_ITEM_ALLOW_TITLE_BAR(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
- } 
- async onChange_TITLE_BAR(event:any) { 
- var value = event.target.value; 
- if ((value == null) || (value == '')) 	
- 	return;  
-    this.FORM_TRIGGER_FAILURE = false;	
- await   this.WHEN_VALIDATE_ITEM_TITLE_BAR(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
@@ -2505,7 +2692,13 @@ async WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value) {
  await   this.WHEN_VALIDATE_ITEM_NAVIGATION_HISTORY_SCREEN_NAME(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
- }
+ } 
+ async onValueChange_SET_AS_DEFAULT(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_SET_AS_DEFAULT(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  }
 
 // For Adding new CODE
   public  grid_som_tabs_codes={};
