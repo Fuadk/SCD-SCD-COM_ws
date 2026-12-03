@@ -145,6 +145,10 @@ export class ScadaIntegrationService {
 
     return Array.from(serverNames);
   }
+  /** The Tag update rate of the display, in seconds. */
+  setUpdateRate(seconds: number): void {
+    this.scadaService.setUpdateRate(seconds);
+  }
 
   // ============= Alarm access =============
 
@@ -230,7 +234,7 @@ export class ScadaIntegrationService {
             const oldValue = oldRaw[key];
             const newValue = newRaw[key];
 
-            if (JSON.stringify(oldValue) !== JSON.stringify(newValue)) {
+            if (oldValue !== newValue && JSON.stringify(oldValue) !== JSON.stringify(newValue)) {
               changes.push({
                 type: 'tag',
                 tagName: key,

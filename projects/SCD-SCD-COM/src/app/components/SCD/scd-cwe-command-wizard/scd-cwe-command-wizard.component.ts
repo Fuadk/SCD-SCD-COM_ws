@@ -799,7 +799,7 @@ public disablePDF_FILE_PATH = false;
     this.onChanges();
     this.setlookupArrDef();
     this.form.reset(this.formInitialValues);
-    this.onNew(this.form);
+    //this.onNew(this.form); //Causes children to lose events. If needed add it in WHEN_NEW_FORM_INSTANCE
 
  // Subscribing the event.
     this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
@@ -838,11 +838,9 @@ public disablePDF_FILE_PATH = false;
   if (this.componentConfig_output) {
     this.componentConfig_output.eventFrom = this.compSelector;
     
-    
     console.log('onCloseWindowDebug:Emitting componentConfig_output:', this.componentConfig_output);
     this.setComponentConfig_Output.emit(this.componentConfig_output);
   }
-
 }
   public ngOnDestroy(): void {
     // Unsubscribe the event once not needed.
@@ -1646,6 +1644,15 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdCommandWizrdScdCweCommandWizardFormtabs ComponentConfig:", {...ComponentConfig});
@@ -3355,7 +3362,7 @@ async WHEN_VALIDATE_ITEM_THEN_ACTION_BUTTON(value) {
  }
 
  async ON_CLICK_THEN_ACTION_BUTTON(event){
-
+this.openCommandPicker('THEN_ACTION');
 }
 
 async WHEN_VALIDATE_ITEM_ELSE_ACTION(value) {
@@ -3375,7 +3382,7 @@ async WHEN_VALIDATE_ITEM_ELSE_ACTION(value) {
  }
 
  async ON_CLICK_ELSE_ACTION(event){
-
+this.openCommandPicker('ELSE_ACTION');
 }
 
 async WHEN_VALIDATE_ITEM_ELSE_ACTION_BUTTON(value) {
@@ -5433,9 +5440,7 @@ public ON_CLICK_OK(event){
         }
         this.componentConfig_output.masterParams = masterParams;    
         this.emitcomponentConfig_output();
-        
 	}
-
 	@Output() cancelClicked = new EventEmitter<void>();  // Add this line
 	public ON_CLICK_CANCEL(event){
     this.cancelClicked.emit();
@@ -6146,6 +6151,41 @@ public ON_CLICK_OK(event){
   private readonly PLACEHOLDER_WHEN_EMPTY = ["DerivedOn", "DerivedOff", "EventOn", "EventOff"];
 
   
+  //New
+  // ---- The "..." command picker of the Define and IF screens ----
+
+  /** The field the picked command goes to, while the command picker is open. */
+  public pickerTarget: "" | "DEFINE_COMMAND" | "THEN_ACTION" | "ELSE_ACTION" = "";
+
+  /** Opens the list of commands with their Wizard screens, to build the command of a field. */
+  public openCommandPicker(target: "DEFINE_COMMAND" | "THEN_ACTION" | "ELSE_ACTION"): void {
+    this.stopRecordingKeys();
+    this.pickerTarget = target;
+    //this.cdr.detectChanges();
+  }
+
+  public closeCommandPicker(): void {
+    this.pickerTarget = "";
+    //this.cdr.detectChanges();
+  }
+
+  /**
+   * Ok in the Wizard screen of the picker: the command goes into the field. Define takes one command, so it replaces
+   * the text; an IF action can run several, so the command is added after the ones already there.
+   */
+  public onCommandPicked(config: any): void {
+    const text = config?.masterParams?.data;
+    const target = this.pickerTarget;
+    if (!target || typeof text !== "string" || !text.trim()) {
+      return;
+    }
+    const control = this.form.get(target);
+    const before = String(control?.value ?? "").trim();
+    control?.setValue(target !== "DEFINE_COMMAND" && before ? `${before};${text}` : text);
+    this.closeCommandPicker();
+    this.refreshCommand();
+    //this.cdr.detectChanges();
+  }
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;

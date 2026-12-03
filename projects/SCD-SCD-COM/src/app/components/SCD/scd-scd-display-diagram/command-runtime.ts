@@ -427,8 +427,16 @@ export class CommandRuntime {
       this.apps.push(this.apps.splice(i, 1)[0]);
       return `AppActivate ${p}`;
     },
-    ddeexecute: (rest) => { this.diagnostics.push(`DDEExecute ${rest}`); return `DDEExecute ${rest} sent`; },
-    openrslogix5000: (rest) => { this.apps.push(`RSLogix 5000 ${rest}`.trim()); return `OpenRSLogix5000 ${rest}`.trim(); },
+    ddeexecute: (rest) => {
+      const c = this.require(rest, "The application, topic and command");
+      this.diagnostics.push(`DDEExecute ${c}`);
+      return `DDEExecute ${c} sent`;
+    },
+    openrslogix5000: (rest) => {
+      const c = this.require(rest, "The project, program and routine");
+      this.apps.push(`RSLogix 5000 ${c}`);
+      return `OpenRSLogix5000 ${c}`;
+    },
 
     // ----- displays
     display: (rest) => {

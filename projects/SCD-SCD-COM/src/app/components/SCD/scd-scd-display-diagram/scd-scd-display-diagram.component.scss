@@ -404,6 +404,7 @@
 
 .target-box {
   position: relative;
+  background: var(--display-bg, #fafafa);
 
   &.insert-shape-active {
     // Ensure the Kendo diagram & all its SVG children use our cursor
@@ -418,7 +419,7 @@
 }
 
 .target-box.grid-visible {
-  background-color: #fafafa !important;
+  background-color: var(--display-bg, #fafafa) !important;
   background-image:
     linear-gradient(to right, rgba(100, 110, 125, 0.20) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(100, 110, 125, 0.20) 1px, transparent 1px) !important;

@@ -353,6 +353,7 @@ public disableDISPLAY_DATA = false;
   }
   public Comp_Config!: componentConfigDef;
    async ngOnInit() {
+    this.scadaIntegration.setUpdateRate(this.displaySettings.tagUpdateRate);
      this.Comp_Config = new componentConfigDef();
       this.Comp_Config.isChild = true;
 
@@ -435,6 +436,32 @@ public disableDISPLAY_DATA = false;
     }
   });
 
+  }
+  /** The newest value of every tag as it arrived; the shapes get it at the Tag update rate of the display. */
+  private latestTags: Record<string, any> = {};
+  private lastTagUpdate = 0;
+  private tagUpdateTimer: any = null;
+
+  /** Updates the shapes now when the update rate allows it, and otherwise as soon as it does. */
+  private scheduleTagUpdate(): void {
+    if (this.tagUpdateTimer !== null) {
+      return;
+    }
+    const wait = this.displaySettings.tagUpdateRate * 1000 - (performance.now() - this.lastTagUpdate);
+    // A few milliseconds early is on time: data that comes once a second must not wait for the next one.
+    if (wait <= Math.min(100, this.displaySettings.tagUpdateRate * 100)) {
+      this.flushLiveTags();
+    } else {
+      this.tagUpdateTimer = setTimeout(() => this.flushLiveTags(), wait);
+    }
+  }
+
+  private flushLiveTags(): void {
+    clearTimeout(this.tagUpdateTimer);
+    this.tagUpdateTimer = null;
+    this.lastTagUpdate = performance.now();
+    Object.assign(this.liveTags, this.latestTags);
+    this.applyLiveTags();
   }
   private emitComponentConfig(): void {
   if (this.componentConfig) {
@@ -704,6 +731,7 @@ public disableDISPLAY_DATA = false;
     this.scadaSubscriptions.forEach(subscription => subscription.unsubscribe());
     this.scadaSubscriptions = [];
     clearInterval(this.liveKeepAlive);
+    clearTimeout(this.tagUpdateTimer);
     if (typeof document !== "undefined") {
       document.removeEventListener("keydown", this.polyKeyHandler, true);
       document.removeEventListener("keydown", this.editorKeyHandler, true);
@@ -1543,7 +1571,7 @@ if (
       // Mouse enters button
       // -------------------------
       if (type === 'mouseEnter') {
-        if ( !this.isDbYes(dataItem.disabled) && this.isDbYes(dataItem.allowHover) ) {
+        if ( !this.isDbYes(dataItem.disabled) && this.isDbYes(dataItem.allowHover) && this.displaySettings.hoverHighlight ) {
           dataItem.buttonState = 'hover';
           this.refreshCustomShape(shape);
         }
@@ -2432,7 +2460,19 @@ public visualTemplate = (options: any): Group => {
     if (style.fillColor && style.fillColor !== dataItem.editorStyle?.fillColor) {
       extra.animColor = style.fillColor;
     }
-    return { ...dataItem, ...extra, editorStyle: style };
+    return this.keepRuntimeValues(dataItem, { ...dataItem, ...extra, editorStyle: style });
+  }
+  /**
+   * The live value and the other run-time values of a shape are hidden (not saved with the diagram), so a copy of
+   * its data does not get them by itself.
+   */
+  private keepRuntimeValues(from: any, to: any): any {
+    for (const key of ["__live", "__hover", "__pressed", "__focus", "__value", "__selected"]) {
+      if (from?.[key] !== undefined) {
+        Object.defineProperty(to, key, { value: from[key], enumerable: false, writable: true, configurable: true });
+      }
+    }
+    return to;
   }
   /**
    * Dashes laid along a polyline and shifted by `phase`, so redrawing with a
@@ -2599,6 +2639,7 @@ public visualTemplate = (options: any): Group => {
   public toggleAnimationRun(): void {
     this.animationRunning = !this.animationRunning;
     this.closeInputEdit("");
+    setTimeout(() => this.refreshFieldSelection());
     this.animState = new WeakMap();
     if (this.animationRunning) {
       for (const shape of (this.diagram?.diagramShapes || []) as any[]) {
@@ -3032,6 +3073,10 @@ public onStagePointerDown(event: PointerEvent): void {
     if (this.animationRunning && event.button === 0) {
       const hit = this.shapeAtPointer(event);
       const hitKind = hit ? this.shapeDataItem(hit)?.libraryKind : undefined;
+      // The keypad and push buttons beep in keypadPress; every other interactive shape beeps here.
+      if (hit && !this.KEYPAD_KEYS[hitKind] && !this.PUSH_KINDS.includes(hitKind) && this.isInteractive(this.shapeDataItem(hit))) {
+        this.pressBeep(this.shapeDataItem(hit));
+      }
       if (hit && (this.KEYPAD_KEYS[hitKind] || this.PUSH_KINDS.includes(hitKind)) && !this.isDbYes(this.shapeDataItem(hit)?.disabled)) {
         this.keepInputFocus = !!this.inputEdit;
         this.keypadPress(hit);
@@ -3070,7 +3115,13 @@ public onStagePointerDown(event: PointerEvent): void {
     if (!this.diagram) {
       return;
     }
+    this.updateHighlight(event);
     const over = this.shapeAtPointer(event);
+    // Kendo sends no new mouseEnter when the cursor comes back to the shape it was on last, so give the look here.
+    const overData: any = over ? this.shapeDataItem(over) : null;
+    if (overData?.libraryKind && !String(overData.visual ?? "").startsWith("button") && !this.isDbYes(overData.disabled)) {
+      this.setRuntimeFlag(over, "__hover", true);
+    }
     for (const shape of this.diagram.diagramShapes as any[]) {
       if (shape !== over && (this.shapeDataItem(shape) as any)?.__hover) {
         this.setRuntimeFlag(shape, "__hover", false);
@@ -3183,9 +3234,7 @@ public onStagePointerDown(event: PointerEvent): void {
         this.redrawAnimated(other);
       }
     }
-    if (d.audio) {
-      this.beep();
-    }
+    this.pressBeep(d);
     (d as any).__focus = true;
     this.keypadStep(shape, focusEl, true);
     this.redrawAnimated(shape);
@@ -3462,6 +3511,7 @@ public onStagePointerDown(event: PointerEvent): void {
       maxLength: Math.max(1, Math.round(Number(d.fieldLength) || 12))
     };
     this.inputEditOpenedAt = performance.now();
+    this.refreshFieldSelection();
     this.statusMessage = `${this.libraryShapeTitle(d.libraryKind)}: type ${numeric ? "a number" : "text"}, then press Enter to accept or Esc to cancel.`;
     setTimeout(() => {
       const box = this.inputEditorRef?.nativeElement;
@@ -3522,6 +3572,9 @@ public onStagePointerDown(event: PointerEvent): void {
 
   private closeInputEdit(note: string): void {
     const edit = this.inputEdit;
+    if (edit) {
+      this.refreshFieldSelection();
+    }
     this.inputEdit = null;
     if (edit && note) {
       this.statusMessage = `${this.libraryShapeTitle(edit.d.libraryKind)} ${note}.`;
@@ -3536,6 +3589,10 @@ public onStagePointerDown(event: PointerEvent): void {
   private async writeLiveTag(name: string, numeric: boolean, value: string): Promise<void> {
     const found = this.liveTagKeyOf(name);
     if (!found || /^alarm:/i.test(name)) {
+      if (!found && !/^alarm:/i.test(name) && Object.keys(this.liveTags).length) {
+        this.setWriteError(name, true);
+        this.noteOpc(`Tag ${name} is not on the server, so nothing was written to it.`);
+      }
       return;
     }
     const server = found.slice(0, found.indexOf(":"));
@@ -3543,16 +3600,18 @@ public onStagePointerDown(event: PointerEvent): void {
     if (!numeric) {
       // Text goes to the server as it is typed; the backend writes it when the tag is a text tag.
       const sent = await this.scadaIntegration.writeTag(server, tag, value);
+      this.setWriteError(name, !sent.success);
       if (!sent.success) {
         this.noteOpc(`Could not write ${found}: ${sent.error ?? "unknown error"}.`);
         return;
       }
-      this.liveTags[found] = value;
+      this.liveTags[found] = this.latestTags[found] = value;
       this.applyLiveTags();
       this.noteOpc(`${found} written: ${value}.`);
       setTimeout(() => {
-        const now = String(this.liveTags[found] ?? "");
+        const now = String(this.latestTags[found] ?? "");
         if (now !== value) {
+          this.setWriteError(name, true);
           this.noteOpc(`The server did not keep "${value}" for ${found} (it shows "${now}"). Is the tag writable?`);
         }
       }, 3500);
@@ -3560,18 +3619,20 @@ public onStagePointerDown(event: PointerEvent): void {
     }
     const number = Number(value);
     const result = await this.scadaIntegration.writeTag(server, tag, number);
+    this.setWriteError(name, !result.success);
     if (!result.success) {
       this.noteOpc(`Could not write ${found}: ${result.error ?? "unknown error"}.`);
       return;
     }
-    this.liveTags[found] = number;
+    this.liveTags[found] = this.latestTags[found] = number;
     this.lastWritten[found] = number;
     this.applyLiveTags();
     this.noteOpc(`${found} written: ${number}.`);
     setTimeout(() => {
-      const now = Number(this.liveTags[found]);
+      const now = Number(this.latestTags[found]);
       // Only the latest write is checked, and only when the server shows another value than it.
       if (this.lastWritten[found] === number && Number.isFinite(now) && Math.abs(now - number) > 1e-9) {
+        this.setWriteError(name, true);
         this.noteOpc(`The server did not keep ${number} for ${found} (it shows ${now}). Is the tag writable?`);
       }
     }, 3500);
@@ -4614,7 +4675,8 @@ public onStagePointerDown(event: PointerEvent): void {
       }
 
       const label = new TextBlock({
-        text: `${Math.round(ratio * 100)}% full`,
+        text: String(dataItem.connValue ?? "").trim() && !Number.isFinite((dataItem as any).__live?.value)
+          ? "No tag value" : `${Math.round(ratio * 100)}% full`,
         x: x + width / 2,
         y: y + 6,
         fill: "#ffffff"
@@ -4837,7 +4899,7 @@ public onStagePointerDown(event: PointerEvent): void {
         if (this.animationRunning && (d as any).__focus) {
           group.append(new Rectangle({
             x: x + 1, y: y + 1, width: Math.max(1, w - 2), height: Math.max(1, h - 2), cornerRadius: radius,
-            stroke: { color: this.normalizeColor(d.highlightColor, "#aaff00"), width: 2 }, fill: { color: "transparent" }
+            stroke: { color: this.highlightColorOf(d), width: 2 }, fill: { color: "transparent" }
           }));
         }
         return true;
@@ -4947,16 +5009,29 @@ public onStagePointerDown(event: PointerEvent): void {
       areaX += bw; areaY += bw; areaW = Math.max(1, w - 2 * bw); areaH = Math.max(1, h - 2 * bw);
       ink = this.normalizeColor(d.foreColor, "#ffffff");
     } else if (isInput) {
+      // The colors come from the display settings, by state. A fill color given to the shape itself
+      // (Shape look, or an animation) is kept while the field is not selected and not in error.
+      const colors = this.fieldColors(d);
+      const fill = colors.state === "normal" && d.editorStyle?.fillColor
+        ? this.normalizeColor(fillColor, "#ffffff") : colors.fill;
+      ink = colors.text;
       group.append(new Rectangle({
         x, y, width: w, height: h, stroke: { color: "transparent", width: 0 },
-        fill: { color: this.dbKey(d.expressionTrueState) === "disable" ? "#e0e0e0" : this.normalizeColor(fillColor, "#ffffff") }
+        fill: { color: this.dbKey(d.expressionTrueState) === "disable" ? "#e0e0e0" : fill }
       }));
       this.drawDbBorder(group, x, y, w, h, 0, "Sunken", 2, "#c0c0c0");
       areaX += 2; areaY += 2; areaW = Math.max(1, w - 4); areaH = Math.max(1, h - 4);
     } else {
-      // A display only draws its text; a faint frame keeps its box selectable.
-      const frameRect = new Rectangle({ x, y, width: w, height: h, stroke: { color: "transparent", width: 0 }, fill: { color: "transparent" } });
-      frameRect.options.opacity = 0.001;
+      // A display only draws its text, unless its state or the chosen "not selected" fill gives it a fill color;
+      // otherwise a faint frame keeps its box selectable.
+      const colors = this.fieldColors(d);
+      ink = colors.text;
+      const filled = colors.state !== "normal" || colors.fill.toLowerCase() !== this.DEFAULT_DISPLAY_SETTINGS.fieldFillColor;
+      const frameRect = new Rectangle({ x, y, width: w, height: h, stroke: { color: "transparent", width: 0 },
+        fill: { color: filled ? colors.fill : "transparent" } });
+      if (!filled) {
+        frameRect.options.opacity = 0.001;
+      }
       group.append(frameRect);
     }
     const justify = this.dbKey(d.justification);
@@ -5759,16 +5834,270 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
       blink: !!dataItem.blink
     };
   }
+  // ---- Display settings: they apply to the whole display and are remembered in the browser ----
+  private readonly DISPLAY_SETTINGS_KEY = "svgedit3.displaySettings";
+  /** The choices of "Tag update rate", in seconds. */
+  public readonly tagUpdateRates = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 60, 120];
+  private readonly DEFAULT_DISPLAY_SETTINGS = {
+    backgroundColor: "#fafafa",
+    tagUpdateRate: 1,
+    beepOnPress: true,
+    hoverHighlight: true,
+    highlightColor: "#aaff00",
+    fieldTextColor: "#000000", fieldFillColor: "#ffffff",
+    selectedTextColor: "#000000", selectedFillColor: "#fff3b0",
+    errorTextColor: "#ffffff", errorFillColor: "#c00000",
+    errorSelectedTextColor: "#c00000", errorSelectedFillColor: "#ffe0e0"
+  };
+  public displaySettings: any = this.readDisplaySettings();
+
+  /** The saved settings; anything missing or not valid takes its default. */
+  private readDisplaySettings(): any {
+    const settings: any = { ...this.DEFAULT_DISPLAY_SETTINGS };
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.DISPLAY_SETTINGS_KEY) ?? "null");
+      for (const key of Object.keys(settings)) {
+        if (saved && this.isDisplaySetting(key, saved[key])) {
+          settings[key] = saved[key];
+        }
+      }
+    } catch {
+      // nothing saved, or storage is not available
+    }
+    return settings;
+  }
+
+  private isDisplaySetting(key: string, value: any): boolean {
+    if (key === "tagUpdateRate") {
+      return this.tagUpdateRates.includes(value);
+    }
+    if (key === "beepOnPress" || key === "hoverHighlight") {
+      return typeof value === "boolean";
+    }
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+  }
+
+  public setDisplaySetting(key: string, value: any): void {
+    if (!this.isDisplaySetting(key, value)) {
+      return;
+    }
+    this.displaySettings[key] = value;
+    this.saveDisplaySettings();
+    this.useDisplaySettings(key);
+    this.statusMessage = "Display setting saved.";
+  }
+
+  public resetDisplaySettings(): void {
+    this.displaySettings = { ...this.DEFAULT_DISPLAY_SETTINGS };
+    this.saveDisplaySettings();
+    this.useDisplaySettings("tagUpdateRate");
+    this.statusMessage = "Display settings are back to their defaults.";
+  }
+
+  private saveDisplaySettings(): void {
+    try {
+      localStorage.setItem(this.DISPLAY_SETTINGS_KEY, JSON.stringify(this.displaySettings));
+    } catch {
+      // the settings just are not remembered
+    }
+  }
+
+  /** Makes a changed setting visible at once. */
+  private useDisplaySettings(key: string): void {
+    if (key === "tagUpdateRate") {
+      this.scadaIntegration.setUpdateRate(this.displaySettings.tagUpdateRate);
+      this.flushLiveTags();
+    }
+    this.clearHighlight();
+    for (const shape of (this.diagram?.diagramShapes || []) as any[]) {
+      const kind = this.shapeDataItem(shape)?.libraryKind;
+      if (this.FIELD_COLOR_KINDS.includes(kind) || this.PUSH_KINDS.includes(kind) || this.KEYPAD_KEYS[kind]) {
+        this.redrawAnimated(shape);
+      }
+    }
+  }
+
+  /** A shape the operator can press or type into. */
+  private isInteractive(d: any): boolean {
+    if (!d || this.isDbYes(d.disabled)) {
+      return false;
+    }
+    const kind = String(d.libraryKind ?? "");
+    if (this.KEYPAD_KEYS[kind] || this.PUSH_KINDS.includes(kind) || kind === "button" || kind === "controlList"
+        || String(d.visual ?? "").startsWith("button")) {
+      return true;
+    }
+    if (this.INPUT_KINDS.includes(kind)) {
+      return this.dbKey(d.expressionTrueState) !== "disable";
+    }
+    if (this.LIST_KINDS.includes(kind) && /^alarms$/i.test(String(d.connValue ?? "").trim())) {
+      return true;
+    }
+    return !!d.animation?.clickToggle;
+  }
+
+  /** "Beep on press" of the display; a shape with its own Audio box off stays silent. */
+  private pressBeep(d: any): void {
+    if (this.displaySettings.beepOnPress && d?.audio !== false) {
+      this.beep();
+    }
+  }
+
+  /** A shape with its own highlight color keeps it; the others use the Highlight color of the display. */
+  private highlightColorOf(d: any): string {
+    const own = String(d?.highlightColor ?? "").trim().toLowerCase();
+    return own && own !== this.DEFAULT_DISPLAY_SETTINGS.highlightColor
+      ? this.normalizeColor(own, this.displaySettings.highlightColor) : this.displaySettings.highlightColor;
+  }
+
+  /** The border line around the interactive shape the cursor is over. */
+  public highlightBox: { left: number; top: number; width: number; height: number; angle: number; color: string } | null = null;
+
+  public clearHighlight(): void {
+    this.highlightBox = null;
+  }
+
+  /** The cursor left the diagram: no shape is under it any more. */
+  public onStagePointerLeave(): void {
+    this.clearHighlight();
+    for (const shape of (this.diagram?.diagramShapes || []) as any[]) {
+      if ((this.shapeDataItem(shape) as any)?.__hover) {
+        this.setRuntimeFlag(shape, "__hover", false);
+      }
+    }
+  }
+
+  private updateHighlight(event: PointerEvent): void {
+    const stage = event.currentTarget as HTMLElement | null;
+    // While editing, a pressed mouse button means a shape is being moved or resized: no border then.
+    const dragging = !this.animationRunning && event.buttons !== 0;
+    const shape = this.displaySettings.hoverHighlight && !dragging && !this.freehandMode && !this.polyMode
+      ? this.shapeAtPointer(event) : null;
+    const d = shape ? this.shapeDataItem(shape) : null;
+    if (!stage || !shape || !this.isInteractive(d)) {
+      this.highlightBox = null;
+      return;
+    }
+    const b = shape.bounds();
+    const topLeft = this.diagram!.modelToDocument(b.topLeft());
+    const bottomRight = this.diagram!.modelToDocument(b.bottomRight());
+    const rect = stage.getBoundingClientRect();
+    this.highlightBox = {
+      left: topLeft.x - (rect.left + window.scrollX) - 2, top: topLeft.y - (rect.top + window.scrollY) - 2,
+      width: bottomRight.x - topLeft.x + 4, height: bottomRight.y - topLeft.y + 4,
+      angle: this.readRotation(shape) || 0, color: this.highlightColorOf(d)
+    };
+  }
+
+  /** The tags a write to the server failed for (by the name typed in the Value tag box, in lower case). */
+  private writeErrors: Record<string, boolean> = {};
+
+  private setWriteError(name: string, failed: boolean): void {
+    const key = name.trim().toLowerCase();
+    if (!!this.writeErrors[key] === failed) {
+      return;
+    }
+    if (failed) {
+      this.writeErrors[key] = true;
+    } else {
+      delete this.writeErrors[key];
+    }
+    for (const { shape } of this.inputShapes()) {
+      this.redrawAnimated(shape);
+    }
+  }
+
+  /**
+   * An input field is in error when its Value tag cannot be read (not on the server, or no server), when a number
+   * field is connected to a tag that is not a number, or when the last write to the tag failed.
+   */
+  private inputInError(d: any): boolean {
+    const name = String(d?.connValue ?? "").trim();
+    if (!name) {
+      return false;
+    }
+    // Only an input writes, so only an input shows that a write failed.
+    if (this.INPUT_KINDS.includes(d.libraryKind) && this.writeErrors[name.toLowerCase()]) {
+      return true;
+    }
+    const tag = this.liveTagRaw(name);
+    if (!tag.found) {
+      // A tag made by a Button command lives only in the simulated client; that one is not an error.
+      return !this.runtime.tag(name, false);
+    }
+    return ["numericInput", "numericDisplay"].includes(d.libraryKind) && !Number.isFinite(Number(tag.raw));
+  }
+
+  /** Text and fill color of a Numeric / String Input or Display in the state it is in. */
+  private fieldColors(d: any): { state: "normal" | "selected" | "error" | "errorSelected"; text: string; fill: string } {
+    const s = this.displaySettings;
+    const error = this.inputInError(d);
+    const selected = !!d.__selected;
+    if (error) {
+      return selected ? { state: "errorSelected", text: s.errorSelectedTextColor, fill: s.errorSelectedFillColor }
+        : { state: "error", text: s.errorTextColor, fill: s.errorFillColor };
+    }
+    return selected ? { state: "selected", text: s.selectedTextColor, fill: s.selectedFillColor }
+      : { state: "normal", text: s.fieldTextColor, fill: s.fieldFillColor };
+  }
+
+  /**
+   * Marks the fields that are selected and redraws the ones that changed. While editing, that is the selection of
+   * the diagram. While the animation runs, an input is selected while it is typed into, a display when clicked.
+   */
+  private refreshFieldSelection(): void {
+    if (!this.diagram) {
+      return;
+    }
+    const chosen = new Set((this.diagram.selection || []).map((item: any) => String(item.id)));
+    const typedInto = this.inputEdit ? String(this.inputEdit.shape.id) : null;
+    for (const shape of this.diagram.diagramShapes as any[]) {
+      const d: any = this.shapeDataItem(shape);
+      if (!d || !this.FIELD_COLOR_KINDS.includes(d.libraryKind)) {
+        continue;
+      }
+      const id = String(shape.id);
+      const selected = this.animationRunning && this.INPUT_KINDS.includes(d.libraryKind) ? id === typedInto : chosen.has(id);
+      if (!!d.__selected !== selected) {
+        Object.defineProperty(d, "__selected", { value: selected, enumerable: false, writable: true, configurable: true });
+        this.redrawAnimated(shape);
+      }
+    }
+  }
+
+  private readonly FIELD_COLOR_KINDS = ["numericInput", "stringInput", "numericDisplay", "stringDisplay"];
+
+  /** Colors of the text box of the input being typed into: it is the selected field. */
+  public get inputEditorColors(): { text: string; fill: string } {
+    const edit = this.inputEdit;
+    const s = this.displaySettings;
+    let error = false;
+    if (edit) {
+      const d: any = this.shapeDataItem(edit.shape) ?? edit.d;
+      error = this.inputInError(d);
+      const typed = edit.text.trim();
+      if (edit.numeric && typed !== "") {
+        // Not a number, or outside Minimum / Maximum.
+        const n = Number(typed);
+        const outside = (limit: any, wrong: (l: number) => boolean): boolean =>
+          String(limit ?? "").trim() !== "" && Number.isFinite(Number(limit)) && wrong(Number(limit));
+        error = error || !Number.isFinite(n) || outside(d.connMin, l => n < l) || outside(d.connMax, l => n > l);
+      }
+    }
+    return error ? { text: s.errorSelectedTextColor, fill: s.errorSelectedFillColor }
+      : { text: s.selectedTextColor, fill: s.selectedFillColor };
+  }
   // The toolbar is shown one tab at a time (like the ribbon of Word or a CAD program).
   public readonly toolbarPageTitles = [
-    "Edit and add shapes", "Values and animation", "Shape look", "Text and Tag Label", "Buttons", "Graphs and lists"
+    "Edit and add shapes", "Values and animation", "Shape look", "Text and Tag Label", "Buttons", "Graphs and lists",
+    "Display settings"
   ];
   public toolbarPage = this.readToolbarPage();
 
-  private  readToolbarPage(): number {
+  private readToolbarPage(): number {
     try {
       const saved = Number(localStorage.getItem("svgedit3.toolbarPage"));
-      return Number.isFinite(saved) && saved >= 1 && saved <= 6 ? Math.round(saved) : 1;
+      return Number.isFinite(saved) && saved >= 1 && saved <= 7 ? Math.round(saved) : 1;
     } catch {
       return 1;
     }
@@ -10103,13 +10432,7 @@ console.log("populateshapeAttributes:options:",{...options})
       return dataItem;
     }
     const merged = { ...defaults, ...dataItem, dbShape: true };
-    if ((dataItem as any).__focus) {
-      Object.defineProperty(merged, "__focus", { value: true, enumerable: false, writable: true, configurable: true });
-    }
-    if ((dataItem as any).__live) {
-      Object.defineProperty(merged, "__live", { value: (dataItem as any).__live, enumerable: false, writable: true, configurable: true });
-    }
-    return merged;
+    return this.keepRuntimeValues(dataItem, merged);
   }
 
   /** Run-time look of a shape: hover and pressed only while animation runs, disabled any time. */
@@ -10123,7 +10446,7 @@ console.log("populateshapeAttributes:options:",{...options})
     if ((dataItem as any).__pressed) {
       return "pressed";
     }
-    if ((dataItem as any).__hover) {
+    if ((dataItem as any).__hover && (this.displaySettings.hoverHighlight || !this.isInteractive(dataItem))) {
       return "hover";
     }
     return "normal";
@@ -11165,6 +11488,7 @@ private persistEditorStyle(shape: any, style:ShapeEditorStyle): void {
     if (!this.diagram) {
       return;
     }
+    this.refreshFieldSelection();
 
     const selection = this.diagram.selection || [];
     const shapes = this.selectedShapes();

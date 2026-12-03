@@ -95,6 +95,15 @@ export class SCADAService {
 
     this.socket.on('connect', () => {
       console.log('opcua:🔌 WebSocket connected');
+      // A restarted backend is told the update rate again.
+      this.sendUpdateRate();
+    });
+
+    // Changed tags are pushed by the backend each time it reads them, which can be faster than the HTTP polling.
+    this.socket.on('tag-updates', (updates: any) => {
+      this.ngZone.run(() => {
+        this.tagValues.next({ ...(this.tagValues.getValue() as any), ...updates });
+      });
     });
 
     this.socket.on('alarm-updates', (alarms: Alarm[]) => {
@@ -111,6 +120,21 @@ export class SCADAService {
     this.socket.on('disconnect', () => {
       console.log('opcua:🔌 WebSocket disconnected');
     });
+  }
+  // ============= Tag update rate =============
+
+  private updateRateSeconds = 1;
+
+  /** Asks the backend to read the tags at this rate (it reads no slower than every 2 seconds). */
+  setUpdateRate(seconds: number): void {
+    this.updateRateSeconds = seconds;
+    this.sendUpdateRate();
+  }
+
+  private sendUpdateRate(): void {
+    this.http.post(`${this.OPCUA_SERVER_BASE}/polling`, { interval: Math.round(this.updateRateSeconds * 1000) })
+      // An older backend does not know this address: the diagram still limits how often the shapes are updated.
+      .subscribe({ error: () => { } });
   }
 
   // ============= Polling Control Methods =============
