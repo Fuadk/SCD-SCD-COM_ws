@@ -1,7 +1,7 @@
     <div>   
-        <legend class="k-form-legend" class="screen-legend">{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.component_title","") }}</legend> 
-        <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-        <app-scd-adg-animations style="width : 226px ;"
+        <legend *ngIf="!visibleOK_BTNS" class="k-form-legend" class="screen-legend">{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.component_title","") }}</legend> 
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrapScreen' ">
+        <app-scd-adg-animations style="width : 500px ;" [hidden]="hide_comp_1" 
                       (readCompletedOutput)="readCompletedHandler($event)"
                       (clearCompletedOutput)="clearCompletedHandler($event)"
                       (saveCompletedOutput)="saveCompletedHandler($event)"
@@ -10,177 +10,137 @@
                       [setComponentConfig_Input]="SCD_ANIMATIONGrid_0Config">
         </app-scd-adg-animations >
 
-        <kendo-tabstrip  [keepTabContent]="true" [tabAlignment]="alignment">
 
-       <kendo-tabstrip-tab [selected]="2 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID2","Visibility  ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-aef-animation-expression [detail_Input]="form_1_SCD_ANIMATION_EXPRESSION"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 2)"
+        <app-scd-aef-animation-expression  [hidden]="hide_comp_2" [detail_Input]="form_1_SCD_ANIMATION_EXPRESSION"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,2)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ANIMATION_EXPRESSIONForm_1Config">
         </app-scd-aef-animation-expression >
 
-</ng-template>
 
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="3 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill  ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-aef-animation-expression [detail_Input]="form_2_SCD_ANIMATION_EXPRESSION"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 3)"
+
+        <app-scd-aef-animation-expression  [hidden]="hide_comp_3" [detail_Input]="form_2_SCD_ANIMATION_EXPRESSION"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,3)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ANIMATION_EXPRESSIONForm_2Config">
         </app-scd-aef-animation-expression >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="4 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","rotation ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_3_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 4)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_4" [detail_Input]="formtabs_3_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,4)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_3Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="5 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID5","width ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_4_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 5)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_5" [detail_Input]="formtabs_4_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,5)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_4Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="6 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID6","height") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_5_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 6)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_6" [detail_Input]="formtabs_5_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,6)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_5Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="7 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID7","Touch ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-atf-animation-touch [detail_Input]="form_6_SCD_ANIMATION_TOUCH"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 7)"
-                      (saveCompletedOutput)="saveCompletedHandler2($event)"
-                      (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ANIMATION_TOUCHForm_6Config">
-        </app-scd-atf-animation-touch >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="8 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID8","Color") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-color-def [detail_Input]="formtabs_7_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 8)"
+
+        <app-scd-anim-color-def  [hidden]="hide_comp_7" [detail_Input]="formtabs_6_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,7)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARMFormtabs_7Config">
+                      [setComponentConfig_Input]="SCD_ALARMFormtabs_6Config">
         </app-scd-anim-color-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="9 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID9","hyper link ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-aef-animation-expression [detail_Input]="form_8_SCD_ANIMATION_EXPRESSION"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 9)"
+
+
+        <app-scd-atf-animation-touch  [hidden]="hide_comp_8" [detail_Input]="form_7_SCD_ANIMATION_TOUCH"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,8)"
+                      (saveCompletedOutput)="saveCompletedHandler2($event)"
+                      (setComponentConfig_Output)="onComponentConfig_Output($event)"
+                      [setComponentConfig_Input]="SCD_ANIMATION_TOUCHForm_7Config">
+        </app-scd-atf-animation-touch >
+
+
+
+        <app-scd-aef-animation-expression  [hidden]="hide_comp_9" [detail_Input]="form_8_SCD_ANIMATION_EXPRESSION"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,9)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ANIMATION_EXPRESSIONForm_8Config">
         </app-scd-aef-animation-expression >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="10 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID10","horizontal position ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_9_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 10)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_10" [detail_Input]="formtabs_9_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,10)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_9Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="11 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID11","vertical position ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_10_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 11)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_11" [detail_Input]="formtabs_10_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,11)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_10Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="12 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID12","horizontal slider ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_11_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 12)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_12" [detail_Input]="formtabs_11_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,12)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_11Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-       <kendo-tabstrip-tab [selected]="13 == selectedTab " >
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID13","vertical slider ") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-anim-range-def [detail_Input]="formtabs_12_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 13)"
+
+
+        <app-scd-anim-range-def  [hidden]="hide_comp_13" [detail_Input]="formtabs_12_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event,13)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
                       [setComponentConfig_Input]="SCD_ALARMFormtabs_12Config">
         </app-scd-anim-range-def >
 
-</ng-template>
-</kendo-tabstrip-tab>
-   </kendo-tabstrip> 
-   </div>
+</div>
+
     </div>   
+<div style="display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; margin-top: 8px;">
+		<button adaptiveMode="auto" class="k-button " kendoButton title="starServices.getNLS([],'OK','Ok')"
+			iconClass="fas fa-save" *ngIf=visibleOK_BTNS
+			(click)="ON_CLICK_OK($event)">{{starServices.getNLS([],'OK','Ok')}}</button>
+
+		<button adaptiveMode="auto" class="k-button " kendoButton title="starServices.getNLS([],'CANCEL','Cancel')"
+			iconClass="fas fa-ban" *ngIf=visibleOK_BTNS
+			(click)="ON_CLICK_CANCEL($event)">{{starServices.getNLS([],'CANCEL','Cancel')}}</button>
+
+		<button adaptiveMode="auto" class="k-button " kendoButton title="starServices.getNLS([],'HELP','Help')"
+			iconClass="fas fa-question" *ngIf=visibleOK_BTNS
+			(click)="ON_CLICK_HELP($event)">{{starServices.getNLS([],'HELP','Help')}}</button>
+	</div>
+	
+	<kendo-window [hidden]="!helpOpened" class="form-borders" [themeColor]="'primary'" [top]="0" [left]="0" title=""
+		state="maximized" (close)="helpOpened=false">
+		<app-dsp-upload [setComponentConfig_Input]="help_1Config">
+		</app-dsp-upload>
+		<button kendoButton [icon]="'close'" (click)="helpOpened=!helpOpened">
+			{{this.starServices.getNLS([],"CLOSE","Close")}}</button>
+	</kendo-window>
+
+	
+	

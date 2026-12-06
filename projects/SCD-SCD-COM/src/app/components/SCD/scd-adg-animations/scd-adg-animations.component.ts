@@ -21,7 +21,8 @@ import {   scdanimationScdAdgAnimations , componentConfigDef } from '@modeldir/m
  const createFormGroup = (dataItem:any) => new FormGroup({
 'ANIMATION_ID' : new FormControl(dataItem.ANIMATION_ID  , ) ,
 'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
-'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  , ) 
+'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) ,
+'ENABLED' : new FormControl(dataItem.ENABLED  , ) 
 });
 
 
@@ -69,13 +70,14 @@ export class ScdAnimationScdAdgAnimationsGridComponent implements OnInit,OnDestr
   public isChild: boolean = false;
   public isMaster: boolean = false;
   
-  		public  isANIMATION_IDEnable : boolean = true; 
+  			public  isANIMATION_IDEnable : boolean = true; 
 public  isSHAPE_IDEnable : boolean = true; 
+public  isANIMATION_TYPEEnable : boolean = true; 
 
   
   public  isFilterable : boolean = false;
   public  isColumnMenu : boolean = false;
-  public  gridHeight = "200";
+  public  gridHeight = "";
 
   public masterKeyArr = [];
   public masterKeyNameArr = [];
@@ -99,7 +101,7 @@ public  isSHAPE_IDEnable : boolean = true;
   public OrderByClause = "";
 
   public formattedWhere:any = null;
-  public primarKeyReadOnlyArr = {isANIMATION_IDreadOnly : false , isSHAPE_IDreadOnly : false};  
+  public primarKeyReadOnlyArr = {isANIMATION_IDreadOnly : false , isSHAPE_IDreadOnly : false , isANIMATION_TYPEreadOnly : false};  
   public paramConfig;
   public createFormGroupGrid = createFormGroup;
 
@@ -110,9 +112,10 @@ public  isSHAPE_IDEnable : boolean = true;
   public children = ["any"];
   public masterParams:any;
 public isPhonePortrait = false;
-public visibleANIMATION_ID = true;
-public visibleSHAPE_ID = true;
+public visibleANIMATION_ID = false;
+public visibleSHAPE_ID = false;
 public visibleANIMATION_TYPE = true;
+public visibleENABLED = true;
 
 public compSelector = 'app-scd-adg-animations';
 
@@ -133,7 +136,7 @@ public compSelector = 'app-scd-adg-animations';
       this.componentConfig.queryable  = true;
       this.componentConfig.insertable = true;
       this.componentConfig.removeable = true;
-      this.componentConfig.updateable = true;       
+      this.componentConfig.updateable = false;       
       this.componentConfig.showToolBar = true;
       this.componentConfig.enabled = true;
       this.title = this.componentConfig.title ? this.componentConfig.title :this.starServices.getNLS([],"SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.component_title","Animations");
@@ -430,8 +433,8 @@ public compSelector = 'app-scd-adg-animations';
       data: this.masterKeyArr
     }
 
-       let masterKeyArr = [data['SHAPE_ID'],data['ANIMATION_ID']];
-      let masterKeyNameArr = ['SHAPE_ID','ANIMATION_ID'];
+       let masterKeyArr = [data['SHAPE_ID'],data['ANIMATION_TYPE'],data['ANIMATION_ID']];
+      let masterKeyNameArr = ['SHAPE_ID','ANIMATION_TYPE','ANIMATION_ID'];
       //for (let i = 0; i < masterKeyNameArr.length; i++) {
       //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
       //}
@@ -446,8 +449,9 @@ public compSelector = 'app-scd-adg-animations';
 
   }
    async  executeQuery (grid : GridComponent){
-    if (this.formGroup)
-       this.PRE_QUERY(this.formGroup.value);
+    this.PRE_QUERY(this.formGroup?.value ?? {});
+   if (this.FORM_TRIGGER_FAILURE == true)
+         return;
     if ( (this.WhereClause != "") && (this.isSearch != true) )
     {
       this.formattedWhere = this.WhereClause;
@@ -608,26 +612,9 @@ public saveCurrent() {
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT SHAPE_ID CODE, SHAPE_TYPE CODETEXT_LANG  FROM SCD_SHAPE  order by CODETEXT_LANG ",
-			"lkpArrName":"lkpArrSHAPE_ID"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"ANIMATION_TYPE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
-			"lkpArrName":"lkpArrANIMATION_TYPE"}];
+this.lookupArrDef =[];
  if (this.lookupArrDef.length > 0)
    this.starServices.fetchLookups(this, this.lookupArrDef);
-}
-
-public lkpArrSHAPE_ID = [];
-
-public lkpArrANIMATION_TYPE = [];
-
-public lkpArrGetSHAPE_ID(CODE: any): any {
-var rec = this.lkpArrSHAPE_ID.find((x:any) => x.CODE === CODE);
-return rec;
-}
-
-public lkpArrGetANIMATION_TYPE(CODE: any): any {
-var rec = this.lkpArrANIMATION_TYPE.find((x:any) => x.CODE === CODE);
-return rec;
 }
 
 
@@ -731,13 +718,36 @@ async WHEN_OUTPUT(ComponentConfig){
 public hiddenColumns: string[] = [];
 public disabledColumns: string[] = [];
 async WHEN_NOTIFY(ComponentConfig){
-    
+    if (ComponentConfig.masterParams != null) {
+    console.log("WHEN_NOTIFY:ComponentConfig.masterParams:", ComponentConfig.masterParams.data.action)
+    this.shapeType = ComponentConfig.masterParams.data.SHAPE_TYPE;
+
+    if (ComponentConfig.masterParams.data.action == "open" && this.SHAPE_ID == null) {
+
+        let masterParams = ComponentConfig.masterParams;
+        console.log("Text masterParams:", masterParams)
+        setTimeout(() => {
+            this.isSearch = true;
+            let form: any = {};
+            form.SHAPE_ID = masterParams.data.SHAPE_ID;
+            this.SHAPE_ID = masterParams.data.SHAPE_ID
+            console.log("User masterParams:",
+             masterParams.data.DIAGRAM_ID, masterParams, form,  "this.isSearch:", this.isSearch)
+            this.executeQuery(form);
+        }, 300);
+
+    }
+
+}
 }
 async WHEN_NEW_FORM_INSTANCE(){
-   	if (!this.isChild){
-this.executeQuery(this.grid);
-	}
-
+   // 	if (!this.isChild){
+// this.executeQuery(this.grid);
+// 	}
+const config = new componentConfigDef();
+ let hideComponents = [2];
+ config.hideComponents =hideComponents;
+  this.setComponentConfig_Output.emit(config);
 
 }
 async KEY_COMMIT(){
@@ -745,7 +755,43 @@ async KEY_COMMIT(){
 
 }
   async ON_CLICK(formGroup:any, P_INDEX:any){
-     
+     let typesArr =[{
+    animationType:"Visibility",
+    tab:2},
+    {animationType:"Fill",
+    tab:3},
+    {animationType:"Rotation",
+    tab:4},
+    {animationType:"Width",
+    tab:5},
+    {animationType:"Height",
+    tab:6},
+    {animationType:"Color",
+    tab:7},
+    {animationType:"Touch",
+    tab:8},
+    {animationType:"Hyperlink",
+    tab:9},    
+    {animationType:"Vertical Slider",
+    tab:10},
+    {animationType:"Horizontal Slider",
+    tab:11},            
+    {animationType:"Vertical Position",
+    tab:12},
+    {animationType:"Horizontal Position",
+    tab:13},
+  ]
+  
+  console.log("ON_CLICK:formGroup:", formGroup, "P_INDEX:", P_INDEX);
+  let animationType = formGroup['ANIMATION_TYPE'];
+  let tab = typesArr.find(x => x.animationType === animationType)?.tab;
+  console.log("ON_CLICK:animationType:", animationType,  "tab:", tab);
+  const config = new componentConfigDef();
+  let hideComponents = [];
+  hideComponents.push( tab);
+  console.log("ON_CLICK:animationType:", animationType,  "tab:", tab,"hideComponents:", hideComponents);
+    config.hideComponents =hideComponents;
+  this.setComponentConfig_Output.emit(config);
 
 }
    async PRE_INSERT(formGroup:any, P_INDEX:any){
@@ -843,17 +889,41 @@ async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(formGroup) {
  async ON_CLICK_ANIMATION_TYPE(event){
 
 }
+
+async WHEN_VALIDATE_ITEM_ENABLED(formGroup) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.formGroup.controls['ENABLED'] != "undefined" ) 
+      this.formGroup.controls['ENABLED'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.formGroup.controls['ENABLED'] != "undefined" ) 
+     this.formGroup.get('ENABLED').updateValueAndValidity();
+ this.formGroup.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_ENABLED(event){
+
+}
  
  async onBlur_ANIMATION_ID() { 
   await this.WHEN_VALIDATE_ITEM_ANIMATION_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
- async valueChangeSHAPE_ID(value: any) { 
- await this.WHEN_VALIDATE_ITEM_SHAPE_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ async onBlur_SHAPE_ID() { 
+  await this.WHEN_VALIDATE_ITEM_SHAPE_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
- async valueChangeANIMATION_TYPE(value: any) { 
- await this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ async onBlur_ANIMATION_TYPE() { 
+  await this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ } 
+ async onBlur_ENABLED() { 
+  await this.WHEN_VALIDATE_ITEM_ENABLED(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  }
-
+public SHAPE_ID = null;
+public shapeType = null;
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;

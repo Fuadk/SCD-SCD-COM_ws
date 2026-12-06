@@ -46,8 +46,10 @@ export class ScdAnimRangeDefComponent implements OnInit {
   public form_1_SCD_ANIMATION_RANGE : scdanimationRangeScdArdAnimationRange;
   public  SCD_ANIMATION_EXPRESSIONForm_0Config : componentConfigDef;
   public  hide_comp_1 = false
+  public  comp_title_1 = "Animation Expression";
   public  SCD_ANIMATION_RANGEForm_1Config : componentConfigDef;
   public  hide_comp_2 = false
+  public  comp_title_2 = "Animation Range";
   public PDFfileName = this.title + ".PDF";
   public routineAuth = "ScdAnimRangeDef";
 
@@ -56,7 +58,7 @@ export class ScdAnimRangeDefComponent implements OnInit {
   }
   private componentConfigChangeEvent!: Subscription;
   public compSelector = 'app-scd-anim-range-def';
-  public masterKeyNameArr = ["ANIMATION_EXPRESSION_ID","ANIMATION_ID"];
+  public masterKeyNameArr = ["ANIMATION_EXPRESSION_ID","ANIMATION_TYPE","SHAPE_ID"];
 
   public masterINSERT = 'INSERT_SCD_ANIMATION_EXPRESSION';
   public masterDataSource = 'SCD_ANIMATION_EXPRESSION';
@@ -105,6 +107,7 @@ export class ScdAnimRangeDefComponent implements OnInit {
    this.SCD_ANIMATION_RANGEForm_1Config.isChild = true;
    this.SCD_ANIMATION_RANGEForm_1Config.masterSelector = 'app-scd-anim-range-def';
    this.SCD_ANIMATION_RANGEForm_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ANIMATION_RANGEForm_1Config.screenTitle = this.comp_title_2; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ANIMATION_RANGEForm_1Config.navigable = false;
      //this.SCD_ANIMATION_RANGEForm_1Config.insertable = true;
@@ -116,8 +119,8 @@ export class ScdAnimRangeDefComponent implements OnInit {
      if (typeof this.componentConfigChangeEvent !== 'undefined') this.componentConfigChangeEvent.unsubscribe();
   }
   public readCompletedHandler( form_SCD_ANIMATION_EXPRESSION) {
-    let masterKeyArr = [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_ID];
-    let masterKeyNameArr = ["ANIMATION_EXPRESSION_ID","ANIMATION_ID"];
+    let masterKeyArr = [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_TYPE,form_SCD_ANIMATION_EXPRESSION.SHAPE_ID];
+    let masterKeyNameArr = ["ANIMATION_EXPRESSION_ID","ANIMATION_TYPE","SHAPE_ID"];
      if (this.isSearchScreen == true) 
 	  {
     	this.SCD_ANIMATION_RANGEForm_1Config = new componentConfigDef();
@@ -129,8 +132,8 @@ export class ScdAnimRangeDefComponent implements OnInit {
     //   this.form_1_SCD_ANIMATION_RANGE[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ANIMATION_RANGEForm_1Config = new componentConfigDef();
-    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyArr =  [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_ID];
-    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyNameArr =  ["ANIMATION_EXPRESSION_ID","ANIMATION_ID"];
+    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyArr =  [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_TYPE,form_SCD_ANIMATION_EXPRESSION.SHAPE_ID];
+    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyNameArr =  ["ANIMATION_EXPRESSION_ID","ANIMATION_TYPE","SHAPE_ID"];
     this.SCD_ANIMATION_RANGEForm_1Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ANIMATION_RANGEForm_1Config.queryable = false;
@@ -142,7 +145,7 @@ export class ScdAnimRangeDefComponent implements OnInit {
      //await this.starServices.sleep(200);
     this.SCD_ANIMATION_RANGEForm_1Config = new componentConfigDef();
   }
-  public keyNameArr = ["ANIMATION_EXPRESSION_ID","ANIMATION_ID"];
+  public keyNameArr = ["ANIMATION_EXPRESSION_ID","ANIMATION_TYPE","SHAPE_ID"];
 
   public callreadSavedMaster( ) {
     let masterTable = 'SCD_ANIMATION_EXPRESSION' 
@@ -165,12 +168,12 @@ export class ScdAnimRangeDefComponent implements OnInit {
    }
  } 
   public saveCompletedHandler( form_SCD_ANIMATION_EXPRESSION) {
- let key:any = [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_ID]; 
+ let key:any = [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_TYPE,form_SCD_ANIMATION_EXPRESSION.SHAPE_ID]; 
  if ( key != '') { 
     this.SCD_ANIMATION_RANGEForm_1Config = new componentConfigDef();
     this.SCD_ANIMATION_RANGEForm_1Config.masterSaved = form_SCD_ANIMATION_EXPRESSION;
-    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyArr =  [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_ID];
-    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyNameArr =  ["ANIMATION_EXPRESSION_ID","ANIMATION_ID"];
+    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyArr =  [form_SCD_ANIMATION_EXPRESSION.ANIMATION_EXPRESSION_ID,form_SCD_ANIMATION_EXPRESSION.ANIMATION_TYPE,form_SCD_ANIMATION_EXPRESSION.SHAPE_ID];
+    this.SCD_ANIMATION_RANGEForm_1Config.masterKeyNameArr =  ["ANIMATION_EXPRESSION_ID","ANIMATION_TYPE","SHAPE_ID"];
   
     this.saveTriggerOutput.emit(form_SCD_ANIMATION_EXPRESSION);
   } 
@@ -198,19 +201,27 @@ export class ScdAnimRangeDefComponent implements OnInit {
     this.formValidationChangedOutput.emit(formValidation)
   }
   public onComponentConfig_Output(ComponentConfig)
-  {
-  if (typeof ComponentConfig !== 'undefined'){
-    this.setComponentConfig_Output.emit(ComponentConfig);
-    if (ComponentConfig.hideComponents != null) { 
-      for (let i=0; i < ComponentConfig.hideComponents.length;i++){
-        let comp = ComponentConfig.hideComponents[i];
-        let comp_name = 'hide_comp_' + comp;
-        this[comp_name] = !this[comp_name];
-      }
-    }
-  }
-}
-  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
+
+	{
+		if (typeof ComponentConfig !== 'undefined') {
+			this.setComponentConfig_Output.emit(ComponentConfig);
+			if (ComponentConfig.hideComponents != null) {
+				for (let i = 2; i < 20; i++) {
+					let comp_name = 'hide_comp_' + i;
+					if (typeof this[comp_name] !== 'undefined') {
+						this[comp_name] = true;
+					}
+				}
+				for (let i = 0; i < ComponentConfig.hideComponents.length; i++) {
+					let comp = ComponentConfig.hideComponents[i];
+					this.selectedTab = comp;
+					let comp_name = 'hide_comp_' + comp;
+					this[comp_name] = false;
+				}
+			}
+		}
+	}
+	  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
     this.handleComponentConfig(ComponentConfig);
     } 
     public setSteps(object){
@@ -257,6 +268,10 @@ export class ScdAnimRangeDefComponent implements OnInit {
        if (ComponentConfig.showToolBar != null) {
               this.SCD_ANIMATION_EXPRESSIONForm_0Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ANIMATION_RANGEForm_1Config.showToolBar = ComponentConfig.showToolBar;
+       }
+       if (ComponentConfig.screenTitle != null) {
+              this.SCD_ANIMATION_EXPRESSIONForm_0Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ANIMATION_RANGEForm_1Config.screenTitle = ComponentConfig.screenTitle;
        }
        if (ComponentConfig.masterSelector != null) {
               this.SCD_ANIMATION_EXPRESSIONForm_0Config.masterSelector = ComponentConfig.masterSelector;

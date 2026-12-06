@@ -19,12 +19,12 @@ import {   scdanimationColorSlotScdAcsgAnimationColorSlots , componentConfigDef 
 
 // must invalidate table KEY by adding Validators.required otherwise add new as detail in master/detail screen won't work
  const createFormGroup = (dataItem:any) => new FormGroup({
+'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
 'ANIMATION_COLOR_SLOT_ID' : new FormControl(dataItem.ANIMATION_COLOR_SLOT_ID  , ) ,
 'SLOT_VALUE' : new FormControl(dataItem.SLOT_VALUE  , ) ,
 'SLOT_VALUE_LINE' : new FormControl(dataItem.SLOT_VALUE_LINE  , ) ,
 'SLOT_VALUE_LINE_BLINK' : new FormControl(dataItem.SLOT_VALUE_LINE_BLINK  , ) ,
 'SLOT_VALUE_LINE_BLINK_COLOR' : new FormControl(dataItem.SLOT_VALUE_LINE_BLINK_COLOR  , ) ,
-'ANIMATION_ID' : new FormControl(dataItem.ANIMATION_ID  ,   Validators.required ) ,
 'SLOT_VALUE_FILL' : new FormControl(dataItem.SLOT_VALUE_FILL  , ) ,
 'SLOT_VALUE_FILL_BLINK' : new FormControl(dataItem.SLOT_VALUE_FILL_BLINK  , ) ,
 'SLOT_VALUE_FILL_BLINK_COLOR' : new FormControl(dataItem.SLOT_VALUE_FILL_BLINK_COLOR  , ) ,
@@ -76,8 +76,8 @@ export class ScdAnimationColorSlotScdAcsgAnimationColorSlotsGridComponent implem
   public isChild: boolean = false;
   public isMaster: boolean = false;
   
-  		public  isANIMATION_COLOR_SLOT_IDEnable : boolean = true; 
-public  isANIMATION_IDEnable : boolean = true; 
+  		public  isSHAPE_IDEnable : boolean = true; 
+public  isANIMATION_COLOR_SLOT_IDEnable : boolean = true; 
 
   
   public  isFilterable : boolean = false;
@@ -87,7 +87,7 @@ public  isANIMATION_IDEnable : boolean = true;
   public masterKeyArr = [];
   public masterKeyNameArr = [];
   private masterKey ="";
-  private masterKeyName ="ANIMATION_ID";
+  private masterKeyName ="SHAPE_ID";
   private insertCMD = "INSERT_SCD_ANIMATION_COLOR_SLOT";
   private updateCMD = "UPDATE_SCD_ANIMATION_COLOR_SLOT";
   private deleteCMD =   "DELETE_SCD_ANIMATION_COLOR_SLOT";
@@ -106,7 +106,7 @@ public  isANIMATION_IDEnable : boolean = true;
   public OrderByClause = "";
 
   public formattedWhere:any = null;
-  public primarKeyReadOnlyArr = {isANIMATION_COLOR_SLOT_IDreadOnly : false , isANIMATION_IDreadOnly : false};  
+  public primarKeyReadOnlyArr = {isSHAPE_IDreadOnly : false , isANIMATION_COLOR_SLOT_IDreadOnly : false};  
   public paramConfig;
   public createFormGroupGrid = createFormGroup;
 
@@ -117,12 +117,12 @@ public  isANIMATION_IDEnable : boolean = true;
   public children = ["any"];
   public masterParams:any;
 public isPhonePortrait = false;
+public visibleSHAPE_ID = true;
 public visibleANIMATION_COLOR_SLOT_ID = true;
 public visibleSLOT_VALUE = true;
 public visibleSLOT_VALUE_LINE = true;
 public visibleSLOT_VALUE_LINE_BLINK = true;
 public visibleSLOT_VALUE_LINE_BLINK_COLOR = true;
-public visibleANIMATION_ID = false;
 public visibleSLOT_VALUE_FILL = true;
 public visibleSLOT_VALUE_FILL_BLINK = true;
 public visibleSLOT_VALUE_FILL_BLINK_COLOR = true;
@@ -268,9 +268,9 @@ public compSelector = 'app-scd-acsg-animation-color-slots';
       this.isChild = true;
     }
     /*
-    if ( (grid.ANIMATION_ID != "") &&   (typeof grid.ANIMATION_ID != "undefined"))
+    if ( (grid.SHAPE_ID != "") &&   (typeof grid.SHAPE_ID != "undefined"))
     {
-      this.masterKey = grid.ANIMATION_ID;
+      this.masterKey = grid.SHAPE_ID;
       
       this.isSearch = true;
       this.executeQuery(grid);
@@ -379,8 +379,8 @@ public compSelector = 'app-scd-acsg-animation-color-slots';
         data: this.formGroup.value
       }
 
-      let masterKeyArr = [this.formGroup.value['ANIMATION_ID']];
-      let masterKeyNameArr = ['ANIMATION_ID'];
+      let masterKeyArr = [this.formGroup.value['SHAPE_ID']];
+      let masterKeyNameArr = ['SHAPE_ID'];
       //for (let i = 0; i < masterKeyNameArr.length; i++) {
       //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
       //}
@@ -426,8 +426,8 @@ public compSelector = 'app-scd-acsg-animation-color-slots';
         data: GridData.data[0]
       }
 
-      let masterKeyArr = [GridData.data[0]['ANIMATION_ID']];
-      let masterKeyNameArr = ['ANIMATION_ID'];
+      let masterKeyArr = [GridData.data[0]['SHAPE_ID']];
+      let masterKeyNameArr = ['SHAPE_ID'];
       //for (let i = 0; i < masterKeyNameArr.length; i++) {
       //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
       //}
@@ -447,8 +447,8 @@ public compSelector = 'app-scd-acsg-animation-color-slots';
       data: this.masterKeyArr
     }
 
-       let masterKeyArr = [data['ANIMATION_ID'],data['ANIMATION_COLOR_SLOT_ID']];
-      let masterKeyNameArr = ['ANIMATION_ID','ANIMATION_COLOR_SLOT_ID'];
+       let masterKeyArr = [data['SHAPE_ID'],data['ANIMATION_COLOR_SLOT_ID']];
+      let masterKeyNameArr = ['SHAPE_ID','ANIMATION_COLOR_SLOT_ID'];
       //for (let i = 0; i < masterKeyNameArr.length; i++) {
       //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
       //}
@@ -463,8 +463,9 @@ public compSelector = 'app-scd-acsg-animation-color-slots';
 
   }
    async  executeQuery (grid : GridComponent){
-    if (this.formGroup)
-       this.PRE_QUERY(this.formGroup.value);
+    this.PRE_QUERY(this.formGroup?.value ?? {});
+   if (this.FORM_TRIGGER_FAILURE == true)
+         return;
     if ( (this.WhereClause != "") && (this.isSearch != true) )
     {
       this.formattedWhere = this.WhereClause;
@@ -625,22 +626,13 @@ public saveCurrent() {
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FROM SOM_TABS_CODES WHERE CODENAME ='ANIMATION_ID' and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG",
-			"lkpArrName":"lkpArrANIMATION_ID"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"SLOT_VALUE_FILL_STYLE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"SLOT_VALUE_FILL_STYLE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrSLOT_VALUE_FILL_STYLE"}];
  if (this.lookupArrDef.length > 0)
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
 
-public lkpArrANIMATION_ID = [];
-
 public lkpArrSLOT_VALUE_FILL_STYLE = [];
-
-public lkpArrGetANIMATION_ID(CODE: any): any {
-var rec = this.lkpArrANIMATION_ID.find((x:any) => x.CODE === CODE);
-return rec;
-}
 
 public lkpArrGetSLOT_VALUE_FILL_STYLE(CODE: any): any {
 var rec = this.lkpArrSLOT_VALUE_FILL_STYLE.find((x:any) => x.CODE === CODE);
@@ -748,12 +740,22 @@ async WHEN_OUTPUT(ComponentConfig){
 public hiddenColumns: string[] = [];
 public disabledColumns: string[] = [];
 async WHEN_NOTIFY(ComponentConfig){
-    
+    if (ComponentConfig.title != null && this.animationType == "") {
+    console.log("WWHEN_NOTIFY:ComponentConfig:COLOR:1:", 
+    ComponentConfig.title, "this.title:", this.title)
+    this.animationType = ComponentConfig.title;
+}
+if (ComponentConfig.screenTitle != null) {
+    console.log("WHEN_NOTIFY:ComponentConfig:COLOR:2:", 
+    ComponentConfig.screenTitle, "this.title:", this.title)
+    this.animationType = ComponentConfig.screenTitle;
+}
+
 }
 async WHEN_NEW_FORM_INSTANCE(){
-   	if (!this.isChild){
-this.executeQuery(this.grid);
-	}
+   // 	if (!this.isChild){
+// this.executeQuery(this.grid);
+// 	}
 
 
 }
@@ -788,7 +790,30 @@ async POST_UPDATE(formGroup:any, P_INDEX:any){
    
 }
 async PRE_QUERY(formGroup:any){
- 
+ console.log("WHEN_NOTIFY:PRE_QUERY:animation:existingIndex:COLOR:",this.masterKeyNameArr);
+const existingIndex = this.masterKeyNameArr.findIndex(w => w === "ANIMATION_TYPE");
+console.log("WHEN_NOTIFY:PRE_QUERY:animation:existingIndex:COLOR:", existingIndex);
+if (existingIndex !== -1) {
+
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:formGroup:",
+        this.animationType, this.masterKeyArr, this.masterKeyNameArr, formGroup);
+    let animationType = this.masterKeyArr[existingIndex];
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:COLOR", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    if (animationType != this.animationType) {
+        this.FORM_TRIGGER_FAILURE = true;
+        console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:COLOR:Found Not:", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    }
+    else{
+        this.FORM_TRIGGER_FAILURE = false;
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:COLOR:Found:", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    }
+}
 }
 async POST_QUERY(formGroup:any, P_INDEX:any){
  
@@ -800,6 +825,26 @@ async POST_QUERY(formGroup:any, P_INDEX:any){
 
 
 
+
+async WHEN_VALIDATE_ITEM_SHAPE_ID(formGroup) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.formGroup.controls['SHAPE_ID'] != "undefined" ) 
+      this.formGroup.controls['SHAPE_ID'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.formGroup.controls['SHAPE_ID'] != "undefined" ) 
+     this.formGroup.get('SHAPE_ID').updateValueAndValidity();
+ this.formGroup.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_SHAPE_ID(event){
+
+}
 
 async WHEN_VALIDATE_ITEM_ANIMATION_COLOR_SLOT_ID(formGroup) {
 
@@ -898,26 +943,6 @@ async WHEN_VALIDATE_ITEM_SLOT_VALUE_LINE_BLINK_COLOR(formGroup) {
  }
 
  async ON_CLICK_SLOT_VALUE_LINE_BLINK_COLOR(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ANIMATION_ID(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ANIMATION_ID'] != "undefined" ) 
-      this.formGroup.controls['ANIMATION_ID'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ANIMATION_ID'] != "undefined" ) 
-     this.formGroup.get('ANIMATION_ID').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ANIMATION_ID(event){
 
 }
 
@@ -1061,6 +1086,9 @@ async WHEN_VALIDATE_ITEM_BTN_ADD_SLOT(formGroup) {
 
 }
  
+ async onBlur_SHAPE_ID() { 
+  await this.WHEN_VALIDATE_ITEM_SHAPE_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ } 
  async onBlur_ANIMATION_COLOR_SLOT_ID() { 
   await this.WHEN_VALIDATE_ITEM_ANIMATION_COLOR_SLOT_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
@@ -1075,9 +1103,6 @@ async WHEN_VALIDATE_ITEM_BTN_ADD_SLOT(formGroup) {
  } 
  async valueChangeSLOT_VALUE_LINE_BLINK_COLOR(value: any) { 
  await this.WHEN_VALIDATE_ITEM_SLOT_VALUE_LINE_BLINK_COLOR(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeANIMATION_ID(value: any) { 
- await this.WHEN_VALIDATE_ITEM_ANIMATION_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
  async valueChangeSLOT_VALUE_FILL(value: any) { 
  await this.WHEN_VALIDATE_ITEM_SLOT_VALUE_FILL(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
@@ -1100,7 +1125,7 @@ async WHEN_VALIDATE_ITEM_BTN_ADD_SLOT(formGroup) {
  async valueChangeBTN_ADD_SLOT(value: any) { 
  await this.WHEN_VALIDATE_ITEM_BTN_ADD_SLOT(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  }
-
+public animationType = "";
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;

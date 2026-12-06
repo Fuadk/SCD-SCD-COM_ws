@@ -4050,6 +4050,7 @@ import { ScdAnimationTouchScdAtfAnimationTouchFormComponent } from '../component
 import { ScdAnimColorDefComponent } from '../components/SCD/scd-anim-color-def/scd-anim-color-def.component';
 import { ScdAnimRangeDefComponent } from '../components/SCD/scd-anim-range-def/scd-anim-range-def.component';
 import { ScdAnimationPropertiesComponent } from '../components/SCD/scd-animation-properties/scd-animation-properties.component';
+
 //point1
 
 export const PanelbarRoutes: Routes = [
@@ -8186,6 +8187,7 @@ export const PanelbarRoutes: Routes = [
 	{ path: 'scd_anim_color_def', component: ScdAnimColorDefComponent },
 	{ path: 'scd_anim_range_def', component: ScdAnimRangeDefComponent },
 	{ path: 'scd_animation_properties', component: ScdAnimationPropertiesComponent },
+	
   //point2
 
 ];

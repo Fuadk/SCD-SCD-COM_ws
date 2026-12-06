@@ -17,7 +17,7 @@ import { scdanimationTouchScdAtfAnimationTouch , componentConfigDef} from '@mode
 
  const createFormGroup = (dataItem:any) => new FormGroup({
 'ANIMATION_TOUCH_ID' : new FormControl(dataItem.ANIMATION_TOUCH_ID  , ) ,
-'ANIMATION_ID' : new FormControl(dataItem.ANIMATION_ID  ,   Validators.required ) ,
+'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
 'PRESS_ACTION' : new FormControl(dataItem.PRESS_ACTION  , ) ,
 'PRESS_ACTION_BUTTON' : new FormControl(dataItem.PRESS_ACTION_BUTTON  , ) ,
 'REPEAT_ACTION' : new FormControl(dataItem.REPEAT_ACTION  , ) ,
@@ -65,7 +65,7 @@ export class ScdAnimationTouchScdAtfAnimationTouchFormComponent {
   public isChild: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
-  public  isANIMATION_IDEnable : boolean = true;
+  public  isSHAPE_IDEnable : boolean = true;
 
   public FORM_TRIGGER_FAILURE:any;
   public NOTFOUND:any;
@@ -76,12 +76,12 @@ export class ScdAnimationTouchScdAtfAnimationTouchFormComponent {
   public action = "";
   private Body:any =[];
   public isNew!: boolean;
-  public primarKeyReadOnlyArr = {isANIMATION_TOUCH_IDreadOnly : false , isANIMATION_IDreadOnly : false};  
+  public primarKeyReadOnlyArr = {isANIMATION_TOUCH_IDreadOnly : false , isSHAPE_IDreadOnly : false};  
   public paramConfig;
   private masterKeyArr = [];
   private masterKeyNameArr = [];
   public  masterKey="";
-  public masterKeyName ="ANIMATION_ID";
+  public masterKeyName ="SHAPE_ID";
   public WhereClause = "";
   public OrderByClause = "";
   
@@ -96,8 +96,8 @@ export class ScdAnimationTouchScdAtfAnimationTouchFormComponent {
   public FormStepsArr = [] ;
 public labelANIMATION_TOUCH_IDTop=false;
 public labelANIMATION_TOUCH_IDVisible=true;
-public labelANIMATION_IDTop=false;
-public labelANIMATION_IDVisible=true;
+public labelSHAPE_IDTop=false;
+public labelSHAPE_IDVisible=true;
 public labelPRESS_ACTIONTop=false;
 public labelPRESS_ACTIONVisible=true;
 public labelPRESS_ACTION_BUTTONTop=false;
@@ -124,7 +124,7 @@ public labelREPEAT_RATETop=false;
 public labelREPEAT_RATEVisible=true;
 
 public visibleANIMATION_TOUCH_ID = false;
-public visibleANIMATION_ID = true;
+public visibleSHAPE_ID = true;
 public visiblePRESS_ACTION = true;
 public visiblePRESS_ACTION_BUTTON = true;
 public visibleREPEAT_ACTION = true;
@@ -139,7 +139,7 @@ public visibleTEST_TOUCH = false;
 public visibleREPEAT_RATE = true;
 
 public disableANIMATION_TOUCH_ID = false;
-public disableANIMATION_ID = false;
+public disableSHAPE_ID = false;
 public disablePRESS_ACTION = false;
 public disablePRESS_ACTION_BUTTON = false;
 public disableREPEAT_ACTION = false;
@@ -285,10 +285,10 @@ public variableTEST_TOUCH;
         this.isChild = true;
       }
       /*
-    if (this.paramConfig.DEBUG_FLAG) console.log('detail_Input ScdAnimationTouchScdAtfAnimationTouchForm form.ANIMATION_ID :' + form.ANIMATION_ID);
-    if ( (form.ANIMATION_ID != "") &&   (typeof form.ANIMATION_ID != "undefined"))
+    if (this.paramConfig.DEBUG_FLAG) console.log('detail_Input ScdAnimationTouchScdAtfAnimationTouchForm form.SHAPE_ID :' + form.SHAPE_ID);
+    if ( (form.SHAPE_ID != "") &&   (typeof form.SHAPE_ID != "undefined"))
     {
-      this.masterKey = form.ANIMATION_ID;
+      this.masterKey = form.SHAPE_ID;
       
       this.isSearch = true;
       this.executeQuery(form);
@@ -309,7 +309,7 @@ public variableTEST_TOUCH;
     */
   }
   @Input() public set executeQueryInput( form: any) {
-    if ( (typeof form != "undefined") &&   (typeof form.ANIMATION_ID != "undefined") &&   (form.ANIMATION_ID != ""))
+    if ( (typeof form != "undefined") &&   (typeof form.SHAPE_ID != "undefined") &&   (form.SHAPE_ID != ""))
     {
       
       this.isSearch = true;
@@ -400,9 +400,13 @@ public variableTEST_TOUCH;
     //  (item as any).visible = true;
     //});
     let nextTab = 1;
-    this.tabstrip.selectTab(nextTab);
-      this.starServices.callltransformForTreeView(this);
+    if (typeof this.tabstrip != "undefined"){
+       this.tabstrip.selectTab(nextTab);
+    }
+    this.starServices.callltransformForTreeView(this);
+
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
+
       
    }
 
@@ -573,22 +577,13 @@ public variableTEST_TOUCH;
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FROM SOM_TABS_CODES WHERE CODENAME ='ANIMATION_ID' and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG",
-			"lkpArrName":"lkpArrANIMATION_ID"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"TOUCH_STYLE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"TOUCH_STYLE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrTOUCH_STYLE"}];
  if (this.lookupArrDef.length > 0)
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
 
-public lkpArrANIMATION_ID = [];
-
 public lkpArrTOUCH_STYLE = [];
-
-public lkpArrGetANIMATION_ID(CODE: any): any {
-var rec = this.lkpArrANIMATION_ID.find((x:any) => x.CODE === CODE);
-return rec;
-}
 
 public lkpArrGetTOUCH_STYLE(CODE: any): any {
 var rec = this.lkpArrTOUCH_STYLE.find((x:any) => x.CODE === CODE);
@@ -597,6 +592,8 @@ return rec;
 
 onChanges(): void {
 this.form.get('ANIMATION_TOUCH_ID').valueChanges.subscribe(val => {
+});
+this.form.get('SHAPE_ID').valueChanges.subscribe(val => {
 });
 this.form.get('PRESS_ACTION').valueChanges.subscribe(val => {
 });
@@ -729,12 +726,17 @@ async WHEN_OUTPUT(ComponentConfig){
 
   }
   async WHEN_NOTIFY(ComponentConfig){
-    
+    if (ComponentConfig.title != null && this.animationType == "") {
+    console.log("WWHEN_NOTIFY:ComponentConfig:TOUCH:1:", 
+    ComponentConfig.title, "this.title:", this.title)
+    this.animationType = ComponentConfig.title;
+}
+
   }
   async WHEN_NEW_FORM_INSTANCE(){
-    	if (!this.isChild){
-		this.executeQuery(this.form.value);
-	}
+    	// if (!this.isChild){
+	// 	this.executeQuery(this.form.value);
+	// }
 
     
   }
@@ -778,7 +780,29 @@ async WHEN_OUTPUT(ComponentConfig){
    
   }
   async  PRE_QUERY (formGroup){
-    
+    const existingIndex = this.masterKeyNameArr.findIndex(w => w === "ANIMATION_TYPE");
+console.log("WHEN_NOTIFY:PRE_QUERY:animation:existingIndex:", existingIndex);
+if (existingIndex !== -1) {
+
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:formGroup:",
+        this.animationType, this.masterKeyArr, this.masterKeyNameArr, formGroup);
+    let animationType = this.masterKeyArr[existingIndex];
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:TOUCH", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    if (animationType != this.animationType) {
+        this.FORM_TRIGGER_FAILURE = true;
+        console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:TOUCH:Found Not:", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    }
+    else{
+        this.FORM_TRIGGER_FAILURE = false;
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:TOUCH:Found:", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    }
+}
    
   }
   async  POST_QUERY(formGroup){
@@ -816,23 +840,23 @@ async WHEN_VALIDATE_ITEM_ANIMATION_TOUCH_ID(value) {
 
 }
 
-async WHEN_VALIDATE_ITEM_ANIMATION_ID(value) {
+async WHEN_VALIDATE_ITEM_SHAPE_ID(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['ANIMATION_ID'] != "undefined" ) 
-      this.form.controls['ANIMATION_ID'].setErrors({invalid: true}); 
+ if (typeof this.form.controls['SHAPE_ID'] != "undefined" ) 
+      this.form.controls['SHAPE_ID'].setErrors({invalid: true}); 
  // Code goes here 
  
 
  if ( this.FORM_TRIGGER_FAILURE == true) 
  return; 
  
- if (typeof this.form.controls['ANIMATION_ID'] != "undefined" ) 
-     this.form.get('ANIMATION_ID').updateValueAndValidity();
+ if (typeof this.form.controls['SHAPE_ID'] != "undefined" ) 
+     this.form.get('SHAPE_ID').updateValueAndValidity();
  this.form.updateValueAndValidity(); 
  }
 
- async ON_CLICK_ANIMATION_ID(event){
+ async ON_CLICK_SHAPE_ID(event){
 
 }
 
@@ -1085,12 +1109,15 @@ async WHEN_VALIDATE_ITEM_REPEAT_RATE(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
- async onValueChange_ANIMATION_ID(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_ANIMATION_ID(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ async onChange_SHAPE_ID(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_SHAPE_ID(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
-  } 
+ } 
  async onValueChange_PRESS_ACTION(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_PRESS_ACTION(value); if ( this.FORM_TRIGGER_FAILURE) return; 
@@ -1172,7 +1199,7 @@ async WHEN_VALIDATE_ITEM_REPEAT_RATE(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  }
-
+public animationType ="";
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;

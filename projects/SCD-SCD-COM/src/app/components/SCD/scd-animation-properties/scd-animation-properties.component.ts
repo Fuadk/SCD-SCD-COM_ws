@@ -1,5 +1,5 @@
 import { Component, OnInit, Output,Input, EventEmitter, HostListener } from '@angular/core';
-import {  scdanimationScdAdgAnimations  ,scdanimationExpressionScdAefAnimationExpression    ,scdalarmScdAnimRangeDef      ,scdanimationTouchScdAtfAnimationTouch  ,scdalarmScdAnimColorDef            , componentConfigDef} from '@modeldir/model';
+import {  scdanimationScdAdgAnimations  ,scdanimationExpressionScdAefAnimationExpression    ,scdalarmScdAnimRangeDef      ,scdalarmScdAnimColorDef  ,scdanimationTouchScdAtfAnimationTouch            , componentConfigDef} from '@modeldir/model';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subscription } from 'rxjs';
 import { starServices } from 'starlib';
@@ -48,8 +48,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   public formtabs_3_SCD_ALARM : scdalarmScdAnimRangeDef;
   public formtabs_4_SCD_ALARM : scdalarmScdAnimRangeDef;
   public formtabs_5_SCD_ALARM : scdalarmScdAnimRangeDef;
-  public form_6_SCD_ANIMATION_TOUCH : scdanimationTouchScdAtfAnimationTouch;
-  public formtabs_7_SCD_ALARM : scdalarmScdAnimColorDef;
+  public formtabs_6_SCD_ALARM : scdalarmScdAnimColorDef;
+  public form_7_SCD_ANIMATION_TOUCH : scdanimationTouchScdAtfAnimationTouch;
   public form_8_SCD_ANIMATION_EXPRESSION : scdanimationExpressionScdAefAnimationExpression;
   public formtabs_9_SCD_ALARM : scdalarmScdAnimRangeDef;
   public formtabs_10_SCD_ALARM : scdalarmScdAnimRangeDef;
@@ -57,30 +57,43 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   public formtabs_12_SCD_ALARM : scdalarmScdAnimRangeDef;
   public  SCD_ANIMATIONGrid_0Config : componentConfigDef;
   public  hide_comp_1 = false
+  public  comp_title_1 = "Animations";
   public  SCD_ANIMATION_EXPRESSIONForm_1Config : componentConfigDef;
   public  hide_comp_2 = false
+  public  comp_title_2 = "Visibility";
   public  SCD_ANIMATION_EXPRESSIONForm_2Config : componentConfigDef;
   public  hide_comp_3 = false
+  public  comp_title_3 = "Fill";
   public  SCD_ALARMFormtabs_3Config : componentConfigDef;
   public  hide_comp_4 = false
+  public  comp_title_4 = "Rotation";
   public  SCD_ALARMFormtabs_4Config : componentConfigDef;
   public  hide_comp_5 = false
+  public  comp_title_5 = "Width";
   public  SCD_ALARMFormtabs_5Config : componentConfigDef;
   public  hide_comp_6 = false
-  public  SCD_ANIMATION_TOUCHForm_6Config : componentConfigDef;
+  public  comp_title_6 = "Height";
+  public  SCD_ALARMFormtabs_6Config : componentConfigDef;
   public  hide_comp_7 = false
-  public  SCD_ALARMFormtabs_7Config : componentConfigDef;
+  public  comp_title_7 = "Color";
+  public  SCD_ANIMATION_TOUCHForm_7Config : componentConfigDef;
   public  hide_comp_8 = false
+  public  comp_title_8 = "Touch";
   public  SCD_ANIMATION_EXPRESSIONForm_8Config : componentConfigDef;
   public  hide_comp_9 = false
+  public  comp_title_9 = "Hyperlink";
   public  SCD_ALARMFormtabs_9Config : componentConfigDef;
   public  hide_comp_10 = false
+  public  comp_title_10 = "Vertical Slider";
   public  SCD_ALARMFormtabs_10Config : componentConfigDef;
   public  hide_comp_11 = false
+  public  comp_title_11 = "Horizontal Slider";
   public  SCD_ALARMFormtabs_11Config : componentConfigDef;
   public  hide_comp_12 = false
+  public  comp_title_12 = "Vertical Position";
   public  SCD_ALARMFormtabs_12Config : componentConfigDef;
   public  hide_comp_13 = false
+  public  comp_title_13 = "Horizontal Position";
   public PDFfileName = this.title + ".PDF";
   public routineAuth = "ScdAnimationProperties";
 
@@ -89,7 +102,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   }
   private componentConfigChangeEvent!: Subscription;
   public compSelector = 'app-scd-animation-properties';
-  public masterKeyNameArr = ["ANIMATION_ID","SHAPE_ID"];
+  public masterKeyNameArr = ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
 
   public masterINSERT = 'INSERT_SCD_ANIMATION';
   public masterDataSource = 'SCD_ANIMATION';
@@ -134,120 +147,132 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      this.SCD_ANIMATIONGrid_0Config.insertable = false;
    }
    this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
-   this.SCD_ANIMATION_EXPRESSIONForm_1Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID2","Visibility  ");
+   this.SCD_ANIMATION_EXPRESSIONForm_1Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID2","Visibility");
    this.SCD_ANIMATION_EXPRESSIONForm_1Config.isChild = true;
    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ANIMATION_EXPRESSIONForm_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ANIMATION_EXPRESSIONForm_1Config.screenTitle = this.comp_title_2; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ANIMATION_EXPRESSIONForm_1Config.navigable = false;
      //this.SCD_ANIMATION_EXPRESSIONForm_1Config.insertable = true;
      //this.SCD_ANIMATION_EXPRESSIONForm_1Config.removeable = true;
    }
    this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill  ");
+   this.SCD_ANIMATION_EXPRESSIONForm_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill");
    this.SCD_ANIMATION_EXPRESSIONForm_2Config.isChild = true;
    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ANIMATION_EXPRESSIONForm_2Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ANIMATION_EXPRESSIONForm_2Config.screenTitle = this.comp_title_3; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ANIMATION_EXPRESSIONForm_2Config.navigable = false;
      //this.SCD_ANIMATION_EXPRESSIONForm_2Config.insertable = true;
      //this.SCD_ANIMATION_EXPRESSIONForm_2Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_3Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","rotation ");
+   this.SCD_ALARMFormtabs_3Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","Rotation");
    this.SCD_ALARMFormtabs_3Config.isChild = true;
    this.SCD_ALARMFormtabs_3Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_3Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_3Config.screenTitle = this.comp_title_4; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_3Config.navigable = false;
      //this.SCD_ALARMFormtabs_3Config.insertable = true;
      //this.SCD_ALARMFormtabs_3Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_4Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID5","width ");
+   this.SCD_ALARMFormtabs_4Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID5","Width");
    this.SCD_ALARMFormtabs_4Config.isChild = true;
    this.SCD_ALARMFormtabs_4Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_4Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_4Config.screenTitle = this.comp_title_5; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_4Config.navigable = false;
      //this.SCD_ALARMFormtabs_4Config.insertable = true;
      //this.SCD_ALARMFormtabs_4Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_5Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID6","height");
+   this.SCD_ALARMFormtabs_5Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID6","Height");
    this.SCD_ALARMFormtabs_5Config.isChild = true;
    this.SCD_ALARMFormtabs_5Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_5Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_5Config.screenTitle = this.comp_title_6; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_5Config.navigable = false;
      //this.SCD_ALARMFormtabs_5Config.insertable = true;
      //this.SCD_ALARMFormtabs_5Config.removeable = true;
    }
-   this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
-   this.SCD_ANIMATION_TOUCHForm_6Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID7","Touch ");
-   this.SCD_ANIMATION_TOUCHForm_6Config.isChild = true;
-   this.SCD_ANIMATION_TOUCHForm_6Config.masterSelector = 'app-scd-animation-properties';
-   this.SCD_ANIMATION_TOUCHForm_6Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
+   this.SCD_ALARMFormtabs_6Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID7","Color");
+   this.SCD_ALARMFormtabs_6Config.isChild = true;
+   this.SCD_ALARMFormtabs_6Config.masterSelector = 'app-scd-animation-properties';
+   this.SCD_ALARMFormtabs_6Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_6Config.screenTitle = this.comp_title_7; 
    if (typeof this['steps']  !== 'undefined') {
-     this.SCD_ANIMATION_TOUCHForm_6Config.navigable = false;
-     //this.SCD_ANIMATION_TOUCHForm_6Config.insertable = true;
-     //this.SCD_ANIMATION_TOUCHForm_6Config.removeable = true;
+     this.SCD_ALARMFormtabs_6Config.navigable = false;
+     //this.SCD_ALARMFormtabs_6Config.insertable = true;
+     //this.SCD_ALARMFormtabs_6Config.removeable = true;
    }
-   this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_7Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID8","Color");
-   this.SCD_ALARMFormtabs_7Config.isChild = true;
-   this.SCD_ALARMFormtabs_7Config.masterSelector = 'app-scd-animation-properties';
-   this.SCD_ALARMFormtabs_7Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
+   this.SCD_ANIMATION_TOUCHForm_7Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID8","Touch");
+   this.SCD_ANIMATION_TOUCHForm_7Config.isChild = true;
+   this.SCD_ANIMATION_TOUCHForm_7Config.masterSelector = 'app-scd-animation-properties';
+   this.SCD_ANIMATION_TOUCHForm_7Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ANIMATION_TOUCHForm_7Config.screenTitle = this.comp_title_8; 
    if (typeof this['steps']  !== 'undefined') {
-     this.SCD_ALARMFormtabs_7Config.navigable = false;
-     //this.SCD_ALARMFormtabs_7Config.insertable = true;
-     //this.SCD_ALARMFormtabs_7Config.removeable = true;
+     this.SCD_ANIMATION_TOUCHForm_7Config.navigable = false;
+     //this.SCD_ANIMATION_TOUCHForm_7Config.insertable = true;
+     //this.SCD_ANIMATION_TOUCHForm_7Config.removeable = true;
    }
    this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
-   this.SCD_ANIMATION_EXPRESSIONForm_8Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID9","hyper link ");
+   this.SCD_ANIMATION_EXPRESSIONForm_8Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID9","Hyperlink");
    this.SCD_ANIMATION_EXPRESSIONForm_8Config.isChild = true;
    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ANIMATION_EXPRESSIONForm_8Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ANIMATION_EXPRESSIONForm_8Config.screenTitle = this.comp_title_9; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ANIMATION_EXPRESSIONForm_8Config.navigable = false;
      //this.SCD_ANIMATION_EXPRESSIONForm_8Config.insertable = true;
      //this.SCD_ANIMATION_EXPRESSIONForm_8Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_9Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_9Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID10","horizontal position ");
+   this.SCD_ALARMFormtabs_9Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID10","Vertical Slider");
    this.SCD_ALARMFormtabs_9Config.isChild = true;
    this.SCD_ALARMFormtabs_9Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_9Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_9Config.screenTitle = this.comp_title_10; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_9Config.navigable = false;
      //this.SCD_ALARMFormtabs_9Config.insertable = true;
      //this.SCD_ALARMFormtabs_9Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_10Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_10Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID11","vertical position ");
+   this.SCD_ALARMFormtabs_10Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID11","Horizontal Slider");
    this.SCD_ALARMFormtabs_10Config.isChild = true;
    this.SCD_ALARMFormtabs_10Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_10Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_10Config.screenTitle = this.comp_title_11; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_10Config.navigable = false;
      //this.SCD_ALARMFormtabs_10Config.insertable = true;
      //this.SCD_ALARMFormtabs_10Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_11Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_11Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID12","horizontal slider ");
+   this.SCD_ALARMFormtabs_11Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID12","Vertical Position");
    this.SCD_ALARMFormtabs_11Config.isChild = true;
    this.SCD_ALARMFormtabs_11Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_11Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_11Config.screenTitle = this.comp_title_12; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_11Config.navigable = false;
      //this.SCD_ALARMFormtabs_11Config.insertable = true;
      //this.SCD_ALARMFormtabs_11Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_12Config = new componentConfigDef();
-   this.SCD_ALARMFormtabs_12Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID13","vertical slider ");
+   this.SCD_ALARMFormtabs_12Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID13","Horizontal Position");
    this.SCD_ALARMFormtabs_12Config.isChild = true;
    this.SCD_ALARMFormtabs_12Config.masterSelector = 'app-scd-animation-properties';
    this.SCD_ALARMFormtabs_12Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_12Config.screenTitle = this.comp_title_13; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_12Config.navigable = false;
      //this.SCD_ALARMFormtabs_12Config.insertable = true;
@@ -259,8 +284,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      if (typeof this.componentConfigChangeEvent !== 'undefined') this.componentConfigChangeEvent.unsubscribe();
   }
   public readCompletedHandler( form_SCD_ANIMATION) {
-    let masterKeyArr = [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    let masterKeyNameArr = ["ANIMATION_ID","SHAPE_ID"];
+    let masterKeyArr = [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    let masterKeyNameArr = ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
      if (this.isSearchScreen == true) 
 	  {
     	this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
@@ -273,10 +298,10 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     	this.SCD_ALARMFormtabs_4Config.formattedWhere  = form_SCD_ANIMATION;
     	this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
     	this.SCD_ALARMFormtabs_5Config.formattedWhere  = form_SCD_ANIMATION;
-    	this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
-    	this.SCD_ANIMATION_TOUCHForm_6Config.formattedWhere  = form_SCD_ANIMATION;
-    	this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
-    	this.SCD_ALARMFormtabs_7Config.formattedWhere  = form_SCD_ANIMATION;
+    	this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
+    	this.SCD_ALARMFormtabs_6Config.formattedWhere  = form_SCD_ANIMATION;
+    	this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
+    	this.SCD_ANIMATION_TOUCHForm_7Config.formattedWhere  = form_SCD_ANIMATION;
     	this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
     	this.SCD_ANIMATION_EXPRESSIONForm_8Config.formattedWhere  = form_SCD_ANIMATION;
     	this.SCD_ALARMFormtabs_9Config = new componentConfigDef();
@@ -294,8 +319,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.form_1_SCD_ANIMATION_EXPRESSION[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
-    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ANIMATION_EXPRESSIONForm_1Config.queryable = false;
@@ -307,8 +332,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.form_2_SCD_ANIMATION_EXPRESSION[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ANIMATION_EXPRESSIONForm_2Config.queryable = false;
@@ -320,8 +345,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_3_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_3Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_3Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_3Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_3Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_3Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_3Config.queryable = false;
@@ -333,8 +358,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_4_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_4Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_4Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_4Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_4Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_4Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_4Config.queryable = false;
@@ -346,47 +371,47 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_5_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_5Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_5Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_5Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_5Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_5Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_5Config.queryable = false;
      //this.SCD_ALARMFormtabs_5Config.removeable = true;
      //this.SCD_ALARMFormtabs_5Config.updateable = true;
    }
-    //this.form_6_SCD_ANIMATION_TOUCH = new scdanimationTouchScdAtfAnimationTouch();
+    //this.formtabs_6_SCD_ALARM = new scdalarmScdAnimColorDef();
     //for (let i = 0; i< masterKeyNameArr.length; i++){
-    //   this.form_6_SCD_ANIMATION_TOUCH[masterKeyNameArr[i]] = masterKeyArr[i];
+    //   this.formtabs_6_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
-    this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
-    this.SCD_ANIMATION_TOUCHForm_6Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_TOUCHForm_6Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
-    this.SCD_ANIMATION_TOUCHForm_6Config.masterReadCompleted = true;
+    this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
+    this.SCD_ALARMFormtabs_6Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_6Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
+    this.SCD_ALARMFormtabs_6Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
-     this.SCD_ANIMATION_TOUCHForm_6Config.queryable = false;
-     //this.SCD_ANIMATION_TOUCHForm_6Config.removeable = true;
-     //this.SCD_ANIMATION_TOUCHForm_6Config.updateable = true;
+     this.SCD_ALARMFormtabs_6Config.queryable = false;
+     //this.SCD_ALARMFormtabs_6Config.removeable = true;
+     //this.SCD_ALARMFormtabs_6Config.updateable = true;
    }
-    //this.formtabs_7_SCD_ALARM = new scdalarmScdAnimColorDef();
+    //this.form_7_SCD_ANIMATION_TOUCH = new scdanimationTouchScdAtfAnimationTouch();
     //for (let i = 0; i< masterKeyNameArr.length; i++){
-    //   this.formtabs_7_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
+    //   this.form_7_SCD_ANIMATION_TOUCH[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
-    this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_7Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_7Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
-    this.SCD_ALARMFormtabs_7Config.masterReadCompleted = true;
+    this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
+    this.SCD_ANIMATION_TOUCHForm_7Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_TOUCHForm_7Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
+    this.SCD_ANIMATION_TOUCHForm_7Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
-     this.SCD_ALARMFormtabs_7Config.queryable = false;
-     //this.SCD_ALARMFormtabs_7Config.removeable = true;
-     //this.SCD_ALARMFormtabs_7Config.updateable = true;
+     this.SCD_ANIMATION_TOUCHForm_7Config.queryable = false;
+     //this.SCD_ANIMATION_TOUCHForm_7Config.removeable = true;
+     //this.SCD_ANIMATION_TOUCHForm_7Config.updateable = true;
    }
     //this.form_8_SCD_ANIMATION_EXPRESSION = new scdanimationExpressionScdAefAnimationExpression();
     //for (let i = 0; i< masterKeyNameArr.length; i++){
     //   this.form_8_SCD_ANIMATION_EXPRESSION[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
-    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ANIMATION_EXPRESSIONForm_8Config.queryable = false;
@@ -398,8 +423,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_9_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_9Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_9Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_9Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_9Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_9Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_9Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_9Config.queryable = false;
@@ -411,8 +436,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_10_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_10Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_10Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_10Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_10Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_10Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_10Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_10Config.queryable = false;
@@ -424,8 +449,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_11_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_11Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_11Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_11Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_11Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_11Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_11Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_11Config.queryable = false;
@@ -437,8 +462,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     //   this.formtabs_12_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
     this.SCD_ALARMFormtabs_12Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_12Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_12Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_12Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_12Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
     this.SCD_ALARMFormtabs_12Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
      this.SCD_ALARMFormtabs_12Config.queryable = false;
@@ -458,9 +483,9 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      //await this.starServices.sleep(200);
     this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
      //await this.starServices.sleep(200);
-    this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
+    this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
      //await this.starServices.sleep(200);
-    this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
+    this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
      //await this.starServices.sleep(200);
     this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
      //await this.starServices.sleep(200);
@@ -472,7 +497,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      //await this.starServices.sleep(200);
     this.SCD_ALARMFormtabs_12Config = new componentConfigDef();
   }
-  public keyNameArr = ["ANIMATION_ID","SHAPE_ID"];
+  public keyNameArr = ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
 
   public callreadSavedMaster( ) {
     let masterTable = 'SCD_ANIMATION' 
@@ -510,12 +535,12 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   	this.SCD_ALARMFormtabs_5Config = componentConfig; 
    }
    if ( (pageNo + 1) == 7){
-  	this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef(); 
-  	this.SCD_ANIMATION_TOUCHForm_6Config = componentConfig; 
+  	this.SCD_ALARMFormtabs_6Config = new componentConfigDef(); 
+  	this.SCD_ALARMFormtabs_6Config = componentConfig; 
    }
    if ( (pageNo + 1) == 8){
-  	this.SCD_ALARMFormtabs_7Config = new componentConfigDef(); 
-  	this.SCD_ALARMFormtabs_7Config = componentConfig; 
+  	this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef(); 
+  	this.SCD_ANIMATION_TOUCHForm_7Config = componentConfig; 
    }
    if ( (pageNo + 1) == 9){
   	this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef(); 
@@ -539,67 +564,67 @@ export class ScdAnimationPropertiesComponent implements OnInit {
    }
  } 
   public saveCompletedHandler( form_SCD_ANIMATION) {
- let key:any = [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID]; 
+ let key:any = [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE]; 
  if ( key != '') { 
     this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
     this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
     this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_3Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_3Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_3Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_3Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_3Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_4Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_4Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_4Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_4Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_4Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_5Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_5Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_5Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_5Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_5Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
-    this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
-    this.SCD_ANIMATION_TOUCHForm_6Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ANIMATION_TOUCHForm_6Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_TOUCHForm_6Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
+    this.SCD_ALARMFormtabs_6Config.masterSaved = form_SCD_ANIMATION;
+    this.SCD_ALARMFormtabs_6Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_6Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
-    this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
-    this.SCD_ALARMFormtabs_7Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_7Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_7Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
+    this.SCD_ANIMATION_TOUCHForm_7Config.masterSaved = form_SCD_ANIMATION;
+    this.SCD_ANIMATION_TOUCHForm_7Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_TOUCHForm_7Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
     this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_9Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_9Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_9Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_9Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_9Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_9Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_10Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_10Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_10Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_10Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_10Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_10Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_11Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_11Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_11Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_11Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_11Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_11Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_12Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_12Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ALARMFormtabs_12Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID];
-    this.SCD_ALARMFormtabs_12Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID"];
+    this.SCD_ALARMFormtabs_12Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_12Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.saveTriggerOutput.emit(form_SCD_ANIMATION);
   } 
@@ -627,19 +652,27 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     this.formValidationChangedOutput.emit(formValidation)
   }
   public onComponentConfig_Output(ComponentConfig)
-  {
-  if (typeof ComponentConfig !== 'undefined'){
-    this.setComponentConfig_Output.emit(ComponentConfig);
-    if (ComponentConfig.hideComponents != null) { 
-      for (let i=0; i < ComponentConfig.hideComponents.length;i++){
-        let comp = ComponentConfig.hideComponents[i];
-        let comp_name = 'hide_comp_' + comp;
-        this[comp_name] = !this[comp_name];
-      }
-    }
-  }
-}
-  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
+
+	{
+		if (typeof ComponentConfig !== 'undefined') {
+			this.setComponentConfig_Output.emit(ComponentConfig);
+			if (ComponentConfig.hideComponents != null) {
+				for (let i = 2; i < 20; i++) {
+					let comp_name = 'hide_comp_' + i;
+					if (typeof this[comp_name] !== 'undefined') {
+						this[comp_name] = true;
+					}
+				}
+				for (let i = 0; i < ComponentConfig.hideComponents.length; i++) {
+					let comp = ComponentConfig.hideComponents[i];
+					this.selectedTab = comp;
+					let comp_name = 'hide_comp_' + comp;
+					this[comp_name] = false;
+				}
+			}
+		}
+	}
+	  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
     this.handleComponentConfig(ComponentConfig);
     } 
     public setSteps(object){
@@ -670,40 +703,40 @@ export class ScdAnimationPropertiesComponent implements OnInit {
              this.SCD_ANIMATIONGrid_0Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID1","Animations");
              this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
              this.SCD_ANIMATION_EXPRESSIONForm_1Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ANIMATION_EXPRESSIONForm_1Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID2","Visibility  ");
+             this.SCD_ANIMATION_EXPRESSIONForm_1Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID2","Visibility");
              this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
              this.SCD_ANIMATION_EXPRESSIONForm_2Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ANIMATION_EXPRESSIONForm_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill  ");
+             this.SCD_ANIMATION_EXPRESSIONForm_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill");
              this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_3Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_3Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","rotation ");
+             this.SCD_ALARMFormtabs_3Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","Rotation");
              this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_4Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_4Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID5","width ");
+             this.SCD_ALARMFormtabs_4Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID5","Width");
              this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_5Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_5Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID6","height");
-             this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
-             this.SCD_ANIMATION_TOUCHForm_6Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ANIMATION_TOUCHForm_6Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID7","Touch ");
-             this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
-             this.SCD_ALARMFormtabs_7Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_7Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID8","Color");
+             this.SCD_ALARMFormtabs_5Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID6","Height");
+             this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
+             this.SCD_ALARMFormtabs_6Config.languageChanged = ComponentConfig.languageChanged;
+             this.SCD_ALARMFormtabs_6Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID7","Color");
+             this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
+             this.SCD_ANIMATION_TOUCHForm_7Config.languageChanged = ComponentConfig.languageChanged;
+             this.SCD_ANIMATION_TOUCHForm_7Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID8","Touch");
              this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
              this.SCD_ANIMATION_EXPRESSIONForm_8Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ANIMATION_EXPRESSIONForm_8Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID9","hyper link ");
+             this.SCD_ANIMATION_EXPRESSIONForm_8Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID9","Hyperlink");
              this.SCD_ALARMFormtabs_9Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_9Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_9Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID10","horizontal position ");
+             this.SCD_ALARMFormtabs_9Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID10","Vertical Slider");
              this.SCD_ALARMFormtabs_10Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_10Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_10Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID11","vertical position ");
+             this.SCD_ALARMFormtabs_10Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID11","Horizontal Slider");
              this.SCD_ALARMFormtabs_11Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_11Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_11Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID12","horizontal slider ");
+             this.SCD_ALARMFormtabs_11Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID12","Vertical Position");
              this.SCD_ALARMFormtabs_12Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_12Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARMFormtabs_12Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID13","vertical slider ");
+             this.SCD_ALARMFormtabs_12Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID13","Horizontal Position");
            this.setSteps(this);
            }, 500);
        }
@@ -714,8 +747,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
-       this.SCD_ANIMATION_TOUCHForm_6Config = new componentConfigDef();
-       this.SCD_ALARMFormtabs_7Config = new componentConfigDef();
+       this.SCD_ALARMFormtabs_6Config = new componentConfigDef();
+       this.SCD_ANIMATION_TOUCHForm_7Config = new componentConfigDef();
        this.SCD_ANIMATION_EXPRESSIONForm_8Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_9Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_10Config = new componentConfigDef();
@@ -729,8 +762,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
               this.SCD_ALARMFormtabs_3Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_4Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_5Config.masterParams = ComponentConfig.masterParams;
-              this.SCD_ANIMATION_TOUCHForm_6Config.masterParams = ComponentConfig.masterParams;
-              this.SCD_ALARMFormtabs_7Config.masterParams = ComponentConfig.masterParams;
+              this.SCD_ALARMFormtabs_6Config.masterParams = ComponentConfig.masterParams;
+              this.SCD_ANIMATION_TOUCHForm_7Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_9Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_10Config.masterParams = ComponentConfig.masterParams;
@@ -745,13 +778,28 @@ export class ScdAnimationPropertiesComponent implements OnInit {
               this.SCD_ALARMFormtabs_3Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_4Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_5Config.showToolBar = ComponentConfig.showToolBar;
-              this.SCD_ANIMATION_TOUCHForm_6Config.showToolBar = ComponentConfig.showToolBar;
-              this.SCD_ALARMFormtabs_7Config.showToolBar = ComponentConfig.showToolBar;
+              this.SCD_ALARMFormtabs_6Config.showToolBar = ComponentConfig.showToolBar;
+              this.SCD_ANIMATION_TOUCHForm_7Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ANIMATION_EXPRESSIONForm_8Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_9Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_10Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_11Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_12Config.showToolBar = ComponentConfig.showToolBar;
+       }
+       if (ComponentConfig.screenTitle != null) {
+              this.SCD_ANIMATIONGrid_0Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ANIMATION_EXPRESSIONForm_1Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ANIMATION_EXPRESSIONForm_2Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_3Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_4Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_5Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_6Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ANIMATION_TOUCHForm_7Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ANIMATION_EXPRESSIONForm_8Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_9Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_10Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_11Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_12Config.screenTitle = ComponentConfig.screenTitle;
        }
        if (ComponentConfig.masterSelector != null) {
               this.SCD_ANIMATIONGrid_0Config.masterSelector = ComponentConfig.masterSelector;
@@ -760,8 +808,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
               this.SCD_ALARMFormtabs_3Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_4Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_5Config.masterSelector = ComponentConfig.masterSelector;
-              this.SCD_ANIMATION_TOUCHForm_6Config.masterSelector = ComponentConfig.masterSelector;
-              this.SCD_ALARMFormtabs_7Config.masterSelector = ComponentConfig.masterSelector;
+              this.SCD_ALARMFormtabs_6Config.masterSelector = ComponentConfig.masterSelector;
+              this.SCD_ANIMATION_TOUCHForm_7Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_9Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_10Config.masterSelector = ComponentConfig.masterSelector;
@@ -780,8 +828,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        this.SCD_ALARMFormtabs_3Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_4Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_5Config.newRec = ComponentConfig.newRec;
-       this.SCD_ANIMATION_TOUCHForm_6Config.newRec = ComponentConfig.newRec;
-       this.SCD_ALARMFormtabs_7Config.newRec = ComponentConfig.newRec;
+       this.SCD_ALARMFormtabs_6Config.newRec = ComponentConfig.newRec;
+       this.SCD_ANIMATION_TOUCHForm_7Config.newRec = ComponentConfig.newRec;
        this.SCD_ANIMATION_EXPRESSIONForm_8Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_9Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_10Config.newRec = ComponentConfig.newRec;
@@ -796,8 +844,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        this.SCD_ALARMFormtabs_3Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_4Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_5Config.clearScreen = ComponentConfig.clearScreen;
-       this.SCD_ANIMATION_TOUCHForm_6Config.clearScreen = ComponentConfig.clearScreen;
-       this.SCD_ALARMFormtabs_7Config.clearScreen = ComponentConfig.clearScreen;
+       this.SCD_ALARMFormtabs_6Config.clearScreen = ComponentConfig.clearScreen;
+       this.SCD_ANIMATION_TOUCHForm_7Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ANIMATION_EXPRESSIONForm_8Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_9Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_10Config.clearScreen = ComponentConfig.clearScreen;
@@ -844,17 +892,17 @@ export class ScdAnimationPropertiesComponent implements OnInit {
          {
              this.SCD_ALARMFormtabs_5Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
-         this.SCD_ANIMATION_TOUCHForm_6Config.masterKeyArr = ComponentConfig.masterKeyArr;
-         this.SCD_ANIMATION_TOUCHForm_6Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
+         this.SCD_ALARMFormtabs_6Config.masterKeyArr = ComponentConfig.masterKeyArr;
+         this.SCD_ALARMFormtabs_6Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
          if (ComponentConfig.masterReadCompleted != null) 
          {
-             this.SCD_ANIMATION_TOUCHForm_6Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
+             this.SCD_ALARMFormtabs_6Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
-         this.SCD_ALARMFormtabs_7Config.masterKeyArr = ComponentConfig.masterKeyArr;
-         this.SCD_ALARMFormtabs_7Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
+         this.SCD_ANIMATION_TOUCHForm_7Config.masterKeyArr = ComponentConfig.masterKeyArr;
+         this.SCD_ANIMATION_TOUCHForm_7Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
          if (ComponentConfig.masterReadCompleted != null) 
          {
-             this.SCD_ALARMFormtabs_7Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
+             this.SCD_ANIMATION_TOUCHForm_7Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
          this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyArr = ComponentConfig.masterKeyArr;
          this.SCD_ANIMATION_EXPRESSIONForm_8Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
@@ -930,20 +978,20 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     this.formtabs_5_SCD_ALARMOpened = true;  
   }
   
-  public form_6_SCD_ANIMATION_TOUCHOpened = false;
-  public  form_6_SCD_ANIMATION_TOUCHClose() { 
-    this.form_6_SCD_ANIMATION_TOUCHOpened = false;  
+  public formtabs_6_SCD_ALARMOpened = false;
+  public  formtabs_6_SCD_ALARMClose() { 
+    this.formtabs_6_SCD_ALARMOpened = false;  
   }
-  public  form_6_SCD_ANIMATION_TOUCHOpen() { 
-    this.form_6_SCD_ANIMATION_TOUCHOpened = true;  
+  public  formtabs_6_SCD_ALARMOpen() { 
+    this.formtabs_6_SCD_ALARMOpened = true;  
   }
   
-  public formtabs_7_SCD_ALARMOpened = false;
-  public  formtabs_7_SCD_ALARMClose() { 
-    this.formtabs_7_SCD_ALARMOpened = false;  
+  public form_7_SCD_ANIMATION_TOUCHOpened = false;
+  public  form_7_SCD_ANIMATION_TOUCHClose() { 
+    this.form_7_SCD_ANIMATION_TOUCHOpened = false;  
   }
-  public  formtabs_7_SCD_ALARMOpen() { 
-    this.formtabs_7_SCD_ALARMOpened = true;  
+  public  form_7_SCD_ANIMATION_TOUCHOpen() { 
+    this.form_7_SCD_ANIMATION_TOUCHOpened = true;  
   }
   
   public form_8_SCD_ANIMATION_EXPRESSIONOpened = false;
@@ -1021,6 +1069,6 @@ export class ScdAnimationPropertiesComponent implements OnInit {
 	public ON_CLICK_HELP(event){
     	this.helpOpened = true;
 	}
-	public visibleOK_BTNS = false;
+	public visibleOK_BTNS = true;
 	
   }

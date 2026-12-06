@@ -1740,10 +1740,10 @@ if (type === "shapeBoundsChange") {
 function formatChanges(changes) {
   let eventsArr = {};
 
-  console.log("=== formatChanges called ===");
-  console.log("typeof changes:", typeof changes);
-  console.log("Array.isArray(changes):", Array.isArray(changes));
-  console.log("changes?.length:", changes && changes.length);
+//   console.log("=== formatChanges called ===");
+//   console.log("typeof changes:", typeof changes);
+//   console.log("Array.isArray(changes):", Array.isArray(changes));
+//   console.log("changes?.length:", changes && changes.length);
 
   // Guard: if changes isn't an array, bail early with a clear message
   if (!Array.isArray(changes)) {
@@ -1757,7 +1757,7 @@ function formatChanges(changes) {
   }
 
   // Show the raw shape of the first element so you can see the real field names
-  console.log("First raw change object:", JSON.stringify(changes[0], null, 2));
+  //console.log("First raw change object:", JSON.stringify(changes[0], null, 2));
 
   function normalizeValue(v) {
     if (v === null || v === undefined) return v;
@@ -1773,17 +1773,17 @@ function formatChanges(changes) {
 
   for (let i = 0; i < changes.length; i++) {
     const change = changes[i];
-    console.log(`--- change[${i}] ---`);
-    console.log("  keys:", change && Object.keys(change));
-    console.log("  type:", change && change.type);
-    console.log("  tagName:", change && change.tagName);
-    console.log("  newValue:", change && change.newValue);
-    console.log("  oldValue:", change && change.oldValue);
+    // console.log(`--- change[${i}] ---`);
+    // console.log("  keys:", change && Object.keys(change));
+    // console.log("  type:", change && change.type);
+    // console.log("  tagName:", change && change.tagName);
+    // console.log("  newValue:", change && change.newValue);
+    // console.log("  oldValue:", change && change.oldValue);
 
     // Some simulator versions put type under different names — try a few
     const type = change && (change.type ?? change.changeType ?? change.kind);
     if (type !== "tag") {
-      console.log(`  SKIPPED (type "${type}" !== "tag")`);
+      //console.log(`  SKIPPED (type "${type}" !== "tag")`);
       continue;
     }
 
@@ -1807,18 +1807,18 @@ function formatChanges(changes) {
 
     change.value = normalizeValue(value);
     eventsArr[key] = change;
-    console.log(`  ADDED -> key="${key}", value=`, change.value);
+    //console.log(`  ADDED -> key="${key}", value=`, change.value);
   }
 
-  console.log("=== formatChanges result ===");
-  console.log("eventsArr keys:", Object.keys(eventsArr));
-  console.log("Final eventsArr:", eventsArr);
+//   console.log("=== formatChanges result ===");
+//   console.log("eventsArr keys:", Object.keys(eventsArr));
+//   console.log("Final eventsArr:", eventsArr);
   return eventsArr;
 }
     if (typeof this.diagram == "undefined") {
             return;
         }
-        if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :changes:", changes);
+        //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :changes:", changes);
         //console.log("opcua:on received data from scada :changes:", changes);
         let eventsArr = formatChanges(changes);
         // let Keys = Object.keys(this.expData);
@@ -1826,12 +1826,12 @@ function formatChanges(changes) {
          if (Object.keys(eventsArr).length != 0){
         for (let i = 0; i < this.expData.length; i++) {
           //let key = Keys[i];
-          if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :this.expData:", this.expData);
+          //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :this.expData:", this.expData);
           let expData = this.expData[i];
           let loaded = expData.loaded;
           if (typeof loaded != "undefined"){
             const { rule, variables } = loaded;
-            if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :expData:",  expData);
+            //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :expData:",  expData);
             //let expData = this.expData[i];
             let tagNames = expData.tagNames;
             let tagNamesScada = expData.tagNamesScada;
@@ -1849,7 +1849,7 @@ function formatChanges(changes) {
                 value = eventsArr[tagName].value;
               tags[tagNameScada] = value; 
             }
-            if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :tags:",  tags);
+            //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :tags:",  tags);
             const context: RuntimeContext = {
             tags,
             input: variables.usesPlaceholder ? 0 : undefined,
@@ -2013,7 +2013,7 @@ public serversMappReversed = {};
 public latestTime;
 private showTime(id) {
 	let curTime = Date.now();
-	console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
+	//console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
 	this.latestTime = curTime;
 }
 // For Adding new CODE
@@ -6822,6 +6822,12 @@ public shapeTables = [
       "SCD_ALARM_STATES",
       "SCD_ALARM_DISPLAY_FILTERS_CONDITIONS",
       "SCD_ALARM_DISPLAY_FILTERS",
+      "SCD_ANIMATION",
+      'SCD_ANIMATION_EXPRESSION',
+      'SCD_ANIMATION_RANGE',
+      'SCD_ANIMATION_TOUCH',
+      'SCD_ANIMATION_COLOR_SLOT',
+
     ];
 private formatShapesInfoResponse(response: any[]): Record<string, any[]> {
   const grouped: Record<string, any[]> = {};
@@ -8406,10 +8412,13 @@ private readonly shapeTablesMap: Record<string, string[]> = {
   'Summary':              ['SCD_ALARM_APPEARANCE','SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT','SCD_ALARM_BEHAVIOR'],
   'Log Viewer':           ['SCD_ALARM_GENERAL_LOG_VIEWER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
   'Status Explorer':      ['SCD_ALARM_GENERAL_STATUS_EXPLORER'],
+  'ANY':                  ['SCD_ANIMATION','SCD_ANIMATION_EXPRESSION','SCD_ANIMATION_RANGE','SCD_ANIMATION_TOUCH','SCD_ANIMATION_COLOR_SLOT'],
 };
 public getInsertTables(shapeType: string): string[] {
-  let shapeTypeTitle = this.tablesKeyByKind[shapeType] ?? this.libraryShapeTitle(shapeType)
-  const tables = this.shapeTablesMap[shapeType] ?? [];
+  let shapeTypeTitle = this.tablesKeyByKind[shapeType] ?? this.libraryShapeTitle(shapeType);
+  const specificTables = this.shapeTablesMap[shapeType] ?? [];
+  const anyTables = this.shapeTablesMap['ANY'] ?? [];
+  const tables = [...new Set([...specificTables, ...anyTables])];
   return tables.map(table => `INSERT_${table}`);
 }
    async insertSCDShapeTables(shapeID, shapeType) {

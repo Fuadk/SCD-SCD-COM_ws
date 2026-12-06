@@ -62,28 +62,42 @@
 		</ng-template>
 		</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SHAPE_ID" title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.SHAPE_ID','Shape Id') + ' *'}}" [width]="10"   *ngIf=visibleSHAPE_ID  [editable]=" !(disabledColumns.indexOf('SHAPE_ID') > -1)  && !primarKeyReadOnlyArr.isSHAPE_IDreadOnly  "
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SHAPE_ID"
+ *ngIf=visibleSHAPE_ID  [editable]=" !(disabledColumns.indexOf('SHAPE_ID') > -1)  && !primarKeyReadOnlyArr.isSHAPE_IDreadOnly  "
 
- [hidden]="hiddenColumns.indexOf('SHAPE_ID') > -1" >
-		<ng-template kendoGridCellTemplate let-dataItem><span    class="MEDIUM" > {{lkpArrGetSHAPE_ID(dataItem.SHAPE_ID)?.CODETEXT_LANG}}</span> </ng-template>
+ [hidden]="hiddenColumns.indexOf('SHAPE_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.SHAPE_ID','Shape Id') + ' *'}}"  [width]="10">
+		 <ng-template kendoGridCellTemplate let-dataItem><span    class="MEDIUM" >{{dataItem.SHAPE_ID}}</span></ng-template>
 		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
-		<kendo-dropdownlist  [data]="lkpArrSHAPE_ID"  textField="CODETEXT_LANG" valueField="CODE"
-		 (valueChange)="valueChangeSHAPE_ID($event)" 
-		[valuePrimitive]="true" [formControl]="formGroup.get('SHAPE_ID')">
-		</kendo-dropdownlist>
+		<input  (blur)="onBlur_SHAPE_ID()"    class="MEDIUM"  [formControl]="formGroup.get('SHAPE_ID')" [placeholder]="starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.SHAPE_ID_Hint','Please enter Shape Id.')" />
 		</ng-template>
-	</kendo-grid-column>
+		</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_TYPE" title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE','Animation Type')}}" [width]="20"   *ngIf=visibleANIMATION_TYPE  [editable]=" !(disabledColumns.indexOf('ANIMATION_TYPE') > -1)  "
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_TYPE"
+ *ngIf=visibleANIMATION_TYPE  [editable]=" !(disabledColumns.indexOf('ANIMATION_TYPE') > -1)  && !primarKeyReadOnlyArr.isANIMATION_TYPEreadOnly  "
 
- [hidden]="hiddenColumns.indexOf('ANIMATION_TYPE') > -1" >
-		<ng-template kendoGridCellTemplate let-dataItem><span    class="HIGHEST" > {{lkpArrGetANIMATION_TYPE(dataItem.ANIMATION_TYPE)?.CODETEXT_LANG}}</span> </ng-template>
+ [hidden]="hiddenColumns.indexOf('ANIMATION_TYPE') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE','Animation Type')}}"  [width]="150">
+		 <ng-template kendoGridCellTemplate let-dataItem><span    class="HIGHEST" >{{dataItem.ANIMATION_TYPE}}</span></ng-template>
 		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
-		<kendo-dropdownlist  [data]="lkpArrANIMATION_TYPE"  textField="CODETEXT_LANG" valueField="CODE"
-		 (valueChange)="valueChangeANIMATION_TYPE($event)" 
-		[valuePrimitive]="true" [formControl]="formGroup.get('ANIMATION_TYPE')">
-		</kendo-dropdownlist>
+		<input  (blur)="onBlur_ANIMATION_TYPE()"    class="HIGHEST"  [formControl]="formGroup.get('ANIMATION_TYPE')" [placeholder]="starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE_Hint','Please enter Animation Type.')" />
 		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ENABLED"
+ *ngIf=visibleENABLED      [editable]=" !(disabledColumns.indexOf('ENABLED') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ENABLED') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ENABLED','Enabled')}}"  [width]="50">
+		<ng-template kendoGridCellTemplate let-dataItem> <span     > 
+		 {{dataItem.ENABLED}} 
+ 		 </span>	</ng-template>
+		 <ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		 	<input kendoCheckBox type="checkbox" [formControl]="formGroup.get('ENABLED')" 
+		 	
+	 name="ENABLED"  ToggleValue  [true]= "'Y'" [false]= "'N'" 
+		 		 (click)="ON_CLICK_ENABLED($event)"
+		 		[placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_STATES.scdalarmStatesScdScdAlarmStates.ENABLED_Hint','Please enter ENABLED.')"
+		 		kendoTooltip
+		 		[title]="starServices.getNLS([],'SCD_SCD_ALARM_STATES.scdalarmStatesScdScdAlarmStates.ENABLED_Hint','Please enter ENABLED.')" />
+		 </ng-template>
 	</kendo-grid-column>
 
 

@@ -412,6 +412,7 @@ import { ScdAnimationTouchScdAtfAnimationTouchFormComponent } from '../component
 import { ScdAnimColorDefComponent } from '../components/SCD/scd-anim-color-def/scd-anim-color-def.component';
 import { ScdAnimRangeDefComponent } from '../components/SCD/scd-anim-range-def/scd-anim-range-def.component';
 import { ScdAnimationPropertiesComponent } from '../components/SCD/scd-animation-properties/scd-animation-properties.component';
+
 const scdRoutes: Routes = [
  
 
@@ -746,6 +747,7 @@ const scdRoutes: Routes = [
 		{ path: 'scd_anim_color_def', component: ScdAnimColorDefComponent },
 		{ path: 'scd_anim_range_def', component: ScdAnimRangeDefComponent },
 		{ path: 'scd_animation_properties', component: ScdAnimationPropertiesComponent },
+		
 ];
 
 
@@ -1084,6 +1086,7 @@ const scdRoutes: Routes = [
 		ScdAnimColorDefComponent,
 		ScdAnimRangeDefComponent,
 		ScdAnimationPropertiesComponent,
+		
   ],
   
   imports: [

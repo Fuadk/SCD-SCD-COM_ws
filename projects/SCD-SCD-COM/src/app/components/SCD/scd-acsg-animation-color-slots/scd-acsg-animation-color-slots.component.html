@@ -52,6 +52,16 @@
     </ng-template>
 
 
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SHAPE_ID"
+ *ngIf=visibleSHAPE_ID  [editable]=" !(disabledColumns.indexOf('SHAPE_ID') > -1)  && !primarKeyReadOnlyArr.isSHAPE_IDreadOnly  "
+
+ [hidden]="hiddenColumns.indexOf('SHAPE_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SHAPE_ID','Shape Id')}}"  [width]="50">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.SHAPE_ID}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_SHAPE_ID()"      [formControl]="formGroup.get('SHAPE_ID')" [placeholder]="starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SHAPE_ID_Hint','Please enter Shape Id.')" />
+		</ng-template>
+		</kendo-grid-column>
+
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_COLOR_SLOT_ID"
  *ngIf=visibleANIMATION_COLOR_SLOT_ID  [editable]=" !(disabledColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1)  && !primarKeyReadOnlyArr.isANIMATION_COLOR_SLOT_IDreadOnly  "
 
@@ -119,18 +129,6 @@
 		</kendo-colorpicker>
 		</ng-template>
 		</kendo-grid-column>
-
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_ID" title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_ID','Animation Id') + ' *'}}" [width]="100"   *ngIf=visibleANIMATION_ID  [editable]=" !(disabledColumns.indexOf('ANIMATION_ID') > -1)  && !primarKeyReadOnlyArr.isANIMATION_IDreadOnly  "
-
- [hidden]="hiddenColumns.indexOf('ANIMATION_ID') > -1" >
-		<ng-template kendoGridCellTemplate let-dataItem><span     > {{lkpArrGetANIMATION_ID(dataItem.ANIMATION_ID)?.CODETEXT_LANG}}</span> </ng-template>
-		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
-		<kendo-dropdownlist  [data]="lkpArrANIMATION_ID"  textField="CODETEXT_LANG" valueField="CODE"
-		 (valueChange)="valueChangeANIMATION_ID($event)" 
-		[valuePrimitive]="true" [formControl]="formGroup.get('ANIMATION_ID')">
-		</kendo-dropdownlist>
-		</ng-template>
-	</kendo-grid-column>
 
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_FILL"  [width]="100"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL','Fill Value')}}" *ngIf=visibleSLOT_VALUE_FILL    class="BASE"  
  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_FILL') > -1)  "

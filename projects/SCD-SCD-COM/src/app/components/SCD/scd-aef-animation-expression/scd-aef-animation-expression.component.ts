@@ -17,7 +17,8 @@ import { scdanimationExpressionScdAefAnimationExpression , componentConfigDef} f
 
  const createFormGroup = (dataItem:any) => new FormGroup({
 'ANIMATION_EXPRESSION_ID' : new FormControl(dataItem.ANIMATION_EXPRESSION_ID  , ) ,
-'ANIMATION_ID' : new FormControl(dataItem.ANIMATION_ID  ,   Validators.required ) ,
+'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) ,
+'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
 'EXPRESSION' : new FormControl(dataItem.EXPRESSION  , ) ,
 'EXPRESSION_BUTTON' : new FormControl(dataItem.EXPRESSION_BUTTON  , ) ,
 'TAG' : new FormControl(dataItem.TAG  , ) ,
@@ -61,7 +62,7 @@ export class ScdAnimationExpressionScdAefAnimationExpressionFormComponent {
   public isChild: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
-  public  isANIMATION_IDEnable : boolean = true;
+  public  isANIMATION_TYPEEnable : boolean = true;
 
   public FORM_TRIGGER_FAILURE:any;
   public NOTFOUND:any;
@@ -72,12 +73,12 @@ export class ScdAnimationExpressionScdAefAnimationExpressionFormComponent {
   public action = "";
   private Body:any =[];
   public isNew!: boolean;
-  public primarKeyReadOnlyArr = {isANIMATION_EXPRESSION_IDreadOnly : false , isANIMATION_IDreadOnly : false};  
+  public primarKeyReadOnlyArr = {isANIMATION_EXPRESSION_IDreadOnly : false , isANIMATION_TYPEreadOnly : false , isSHAPE_IDreadOnly : false};  
   public paramConfig;
   private masterKeyArr = [];
   private masterKeyNameArr = [];
   public  masterKey="";
-  public masterKeyName ="ANIMATION_ID";
+  public masterKeyName ="ANIMATION_TYPE";
   public WhereClause = "";
   public OrderByClause = "";
   
@@ -90,29 +91,32 @@ export class ScdAnimationExpressionScdAefAnimationExpressionFormComponent {
   public PK_AUTO = 'ANIMATION_EXPRESSION_ID';
   public customerFacing = false;
   public FormStepsArr = [] ;
-public labelANIMATION_EXPRESSION_IDTop=false;
+public labelANIMATION_EXPRESSION_IDTop=true;
 public labelANIMATION_EXPRESSION_IDVisible=true;
-public labelANIMATION_IDTop=false;
-public labelANIMATION_IDVisible=true;
-public labelEXPRESSIONTop=false;
+public labelANIMATION_TYPETop=true;
+public labelANIMATION_TYPEVisible=true;
+public labelSHAPE_IDTop=true;
+public labelSHAPE_IDVisible=true;
+public labelEXPRESSIONTop=true;
 public labelEXPRESSIONVisible=true;
-public labelEXPRESSION_BUTTONTop=false;
+public labelEXPRESSION_BUTTONTop=true;
 public labelEXPRESSION_BUTTONVisible=true;
-public labelTAGTop=false;
+public labelTAGTop=true;
 public labelTAGVisible=true;
-public labelEXPRESSION_STATETop=false;
+public labelEXPRESSION_STATETop=true;
 public labelEXPRESSION_STATEVisible=true;
-public labelBTN_CANCEL_EXPRESSIONTop=false;
+public labelBTN_CANCEL_EXPRESSIONTop=true;
 public labelBTN_CANCEL_EXPRESSIONVisible=true;
-public labelBTN_SAVE_EXPRESSIONTop=false;
+public labelBTN_SAVE_EXPRESSIONTop=true;
 public labelBTN_SAVE_EXPRESSIONVisible=true;
-public labelDEFAULT_COLORSTop=false;
+public labelDEFAULT_COLORSTop=true;
 public labelDEFAULT_COLORSVisible=true;
-public labelBLINK_RATETop=false;
+public labelBLINK_RATETop=true;
 public labelBLINK_RATEVisible=true;
 
 public visibleANIMATION_EXPRESSION_ID = false;
-public visibleANIMATION_ID = true;
+public visibleANIMATION_TYPE = true;
+public visibleSHAPE_ID = true;
 public visibleEXPRESSION = true;
 public visibleEXPRESSION_BUTTON = true;
 public visibleTAG = true;
@@ -123,7 +127,8 @@ public visibleDEFAULT_COLORS = true;
 public visibleBLINK_RATE = true;
 
 public disableANIMATION_EXPRESSION_ID = false;
-public disableANIMATION_ID = false;
+public disableANIMATION_TYPE = false;
+public disableSHAPE_ID = false;
 public disableEXPRESSION = false;
 public disableEXPRESSION_BUTTON = false;
 public disableTAG = false;
@@ -265,10 +270,10 @@ public variableBTN_SAVE_EXPRESSION;
         this.isChild = true;
       }
       /*
-    if (this.paramConfig.DEBUG_FLAG) console.log('detail_Input ScdAnimationExpressionScdAefAnimationExpressionForm form.ANIMATION_ID :' + form.ANIMATION_ID);
-    if ( (form.ANIMATION_ID != "") &&   (typeof form.ANIMATION_ID != "undefined"))
+    if (this.paramConfig.DEBUG_FLAG) console.log('detail_Input ScdAnimationExpressionScdAefAnimationExpressionForm form.ANIMATION_TYPE :' + form.ANIMATION_TYPE);
+    if ( (form.ANIMATION_TYPE != "") &&   (typeof form.ANIMATION_TYPE != "undefined"))
     {
-      this.masterKey = form.ANIMATION_ID;
+      this.masterKey = form.ANIMATION_TYPE;
       
       this.isSearch = true;
       this.executeQuery(form);
@@ -289,7 +294,7 @@ public variableBTN_SAVE_EXPRESSION;
     */
   }
   @Input() public set executeQueryInput( form: any) {
-    if ( (typeof form != "undefined") &&   (typeof form.ANIMATION_ID != "undefined") &&   (form.ANIMATION_ID != ""))
+    if ( (typeof form != "undefined") &&   (typeof form.ANIMATION_TYPE != "undefined") &&   (form.ANIMATION_TYPE != ""))
     {
       
       this.isSearch = true;
@@ -380,9 +385,13 @@ public variableBTN_SAVE_EXPRESSION;
     //  (item as any).visible = true;
     //});
     let nextTab = 1;
-    this.tabstrip.selectTab(nextTab);
-      this.starServices.callltransformForTreeView(this);
+    if (typeof this.tabstrip != "undefined"){
+       this.tabstrip.selectTab(nextTab);
+    }
+    this.starServices.callltransformForTreeView(this);
+
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
+
       
    }
 
@@ -553,9 +562,7 @@ public variableBTN_SAVE_EXPRESSION;
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FROM SOM_TABS_CODES WHERE CODENAME ='ANIMATION_ID' and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG",
-			"lkpArrName":"lkpArrANIMATION_ID"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"TAG\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"TAG\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrTAG"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"EXPRESSION_STATE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrEXPRESSION_STATE"}];
@@ -563,16 +570,9 @@ this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FRO
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
 
-public lkpArrANIMATION_ID = [];
-
 public lkpArrTAG = [];
 
 public lkpArrEXPRESSION_STATE = [];
-
-public lkpArrGetANIMATION_ID(CODE: any): any {
-var rec = this.lkpArrANIMATION_ID.find((x:any) => x.CODE === CODE);
-return rec;
-}
 
 public lkpArrGetTAG(CODE: any): any {
 var rec = this.lkpArrTAG.find((x:any) => x.CODE === CODE);
@@ -586,6 +586,10 @@ return rec;
 
 onChanges(): void {
 this.form.get('ANIMATION_EXPRESSION_ID').valueChanges.subscribe(val => {
+});
+this.form.get('ANIMATION_TYPE').valueChanges.subscribe(val => {
+});
+this.form.get('SHAPE_ID').valueChanges.subscribe(val => {
 });
 this.form.get('EXPRESSION').valueChanges.subscribe(val => {
 });
@@ -714,12 +718,29 @@ async WHEN_OUTPUT(ComponentConfig){
 
   }
   async WHEN_NOTIFY(ComponentConfig){
-    
+    if (ComponentConfig.title != null && this.animationType == "") {
+    console.log("WWHEN_NOTIFY:ComponentConfig:EXP:1:", 
+    ComponentConfig.title, "this.title:", this.title)
+    this.animationType = ComponentConfig.title;
+}
+if (ComponentConfig.screenTitle != null) {
+    console.log("WHEN_NOTIFY:ComponentConfig:EXP:2:", 
+    ComponentConfig.screenTitle, "this.title:", this.title)
+    this.animationType = ComponentConfig.screenTitle;
+}
+
+
   }
   async WHEN_NEW_FORM_INSTANCE(){
-    	if (!this.isChild){
-		this.executeQuery(this.form.value);
-	}
+    	// if (!this.isChild){
+	// 	this.executeQuery(this.form.value);
+	// }
+
+
+    console.log("WWHEN_NOTIFY:ComponentConfig:EXP:1:", 
+     "this.title:", this.title)
+    
+
 
     
   }
@@ -763,7 +784,29 @@ async WHEN_OUTPUT(ComponentConfig){
    
   }
   async  PRE_QUERY (formGroup){
-    
+    const existingIndex = this.masterKeyNameArr.findIndex(w => w === "ANIMATION_TYPE");
+console.log("WHEN_NOTIFY:PRE_QUERY:animation:existingIndex:", existingIndex);
+if (existingIndex !== -1) {
+
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:formGroup:",
+        this.animationType, this.masterKeyArr, this.masterKeyNameArr, formGroup);
+    let animationType = this.masterKeyArr[existingIndex];
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    if (animationType != this.animationType) {
+        this.FORM_TRIGGER_FAILURE = true;
+        console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP:Found Not:", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    }
+    else{
+        this.FORM_TRIGGER_FAILURE = false;
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP:Found:", 
+    animationType, this.animationType,
+        this.masterKeyArr, this.masterKeyNameArr)
+    }
+}
    
   }
   async  POST_QUERY(formGroup){
@@ -801,23 +844,43 @@ async WHEN_VALIDATE_ITEM_ANIMATION_EXPRESSION_ID(value) {
 
 }
 
-async WHEN_VALIDATE_ITEM_ANIMATION_ID(value) {
+async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['ANIMATION_ID'] != "undefined" ) 
-      this.form.controls['ANIMATION_ID'].setErrors({invalid: true}); 
+ if (typeof this.form.controls['ANIMATION_TYPE'] != "undefined" ) 
+      this.form.controls['ANIMATION_TYPE'].setErrors({invalid: true}); 
  // Code goes here 
  
 
  if ( this.FORM_TRIGGER_FAILURE == true) 
  return; 
  
- if (typeof this.form.controls['ANIMATION_ID'] != "undefined" ) 
-     this.form.get('ANIMATION_ID').updateValueAndValidity();
+ if (typeof this.form.controls['ANIMATION_TYPE'] != "undefined" ) 
+     this.form.get('ANIMATION_TYPE').updateValueAndValidity();
  this.form.updateValueAndValidity(); 
  }
 
- async ON_CLICK_ANIMATION_ID(event){
+ async ON_CLICK_ANIMATION_TYPE(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_SHAPE_ID(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['SHAPE_ID'] != "undefined" ) 
+      this.form.controls['SHAPE_ID'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['SHAPE_ID'] != "undefined" ) 
+     this.form.get('SHAPE_ID').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_SHAPE_ID(event){
 
 }
 
@@ -990,12 +1053,24 @@ async WHEN_VALIDATE_ITEM_BLINK_RATE(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
- async onValueChange_ANIMATION_ID(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_ANIMATION_ID(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ async onChange_ANIMATION_TYPE(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
-  } 
+ } 
+ async onChange_SHAPE_ID(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_SHAPE_ID(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+ } 
  async onValueChange_EXPRESSION(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_EXPRESSION(value); if ( this.FORM_TRIGGER_FAILURE) return; 
@@ -1050,7 +1125,7 @@ async WHEN_VALIDATE_ITEM_BLINK_RATE(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  }
-
+public animationType = "";
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;
