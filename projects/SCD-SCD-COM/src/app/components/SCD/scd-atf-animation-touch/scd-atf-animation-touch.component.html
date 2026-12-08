@@ -57,6 +57,17 @@
 [ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_SHAPE_ID($event)"      adaptiveMode="auto"  />
 	</kendo-formfield>
 
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelANIMATION_TYPETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANIMATION_TYPE >
+		<kendo-label *ngIf="(!labelANIMATION_TYPETop && !isPhonePortrait) && labelANIMATION_TYPEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.ANIMATION_TYPE','Animation Type')"></kendo-label>
+		<label *ngIf="(labelANIMATION_TYPETop || isPhonePortrait) && labelANIMATION_TYPEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.ANIMATION_TYPE','Animation Type')}}</label>
+		<input   formControlName="ANIMATION_TYPE"
+ kendoTextBox  #ANIMATION_TYPE
+		[ngClass]="{ 'ng-invalid-required  ng-touched': submitted && f.ANIMATION_TYPE.errors }"  required 
+		[readonly]="primarKeyReadOnlyArr.isANIMATION_TYPEreadOnly" [placeholder]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.ANIMATION_TYPE_Hint','Please enter Animation Type.')"
+		(click)="ON_CLICK_ANIMATION_TYPE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_ANIMATION_TYPE($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">

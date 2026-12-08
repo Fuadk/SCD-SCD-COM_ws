@@ -18,6 +18,7 @@ import { scdanimationTouchScdAtfAnimationTouch , componentConfigDef} from '@mode
  const createFormGroup = (dataItem:any) => new FormGroup({
 'ANIMATION_TOUCH_ID' : new FormControl(dataItem.ANIMATION_TOUCH_ID  , ) ,
 'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
+'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) ,
 'PRESS_ACTION' : new FormControl(dataItem.PRESS_ACTION  , ) ,
 'PRESS_ACTION_BUTTON' : new FormControl(dataItem.PRESS_ACTION_BUTTON  , ) ,
 'REPEAT_ACTION' : new FormControl(dataItem.REPEAT_ACTION  , ) ,
@@ -76,7 +77,7 @@ export class ScdAnimationTouchScdAtfAnimationTouchFormComponent {
   public action = "";
   private Body:any =[];
   public isNew!: boolean;
-  public primarKeyReadOnlyArr = {isANIMATION_TOUCH_IDreadOnly : false , isSHAPE_IDreadOnly : false};  
+  public primarKeyReadOnlyArr = {isANIMATION_TOUCH_IDreadOnly : false , isSHAPE_IDreadOnly : false , isANIMATION_TYPEreadOnly : false};  
   public paramConfig;
   private masterKeyArr = [];
   private masterKeyNameArr = [];
@@ -98,6 +99,8 @@ public labelANIMATION_TOUCH_IDTop=false;
 public labelANIMATION_TOUCH_IDVisible=true;
 public labelSHAPE_IDTop=false;
 public labelSHAPE_IDVisible=true;
+public labelANIMATION_TYPETop=false;
+public labelANIMATION_TYPEVisible=true;
 public labelPRESS_ACTIONTop=false;
 public labelPRESS_ACTIONVisible=true;
 public labelPRESS_ACTION_BUTTONTop=false;
@@ -125,6 +128,7 @@ public labelREPEAT_RATEVisible=true;
 
 public visibleANIMATION_TOUCH_ID = false;
 public visibleSHAPE_ID = true;
+public visibleANIMATION_TYPE = true;
 public visiblePRESS_ACTION = true;
 public visiblePRESS_ACTION_BUTTON = true;
 public visibleREPEAT_ACTION = true;
@@ -140,6 +144,7 @@ public visibleREPEAT_RATE = true;
 
 public disableANIMATION_TOUCH_ID = false;
 public disableSHAPE_ID = false;
+public disableANIMATION_TYPE = false;
 public disablePRESS_ACTION = false;
 public disablePRESS_ACTION_BUTTON = false;
 public disableREPEAT_ACTION = false;
@@ -595,6 +600,8 @@ this.form.get('ANIMATION_TOUCH_ID').valueChanges.subscribe(val => {
 });
 this.form.get('SHAPE_ID').valueChanges.subscribe(val => {
 });
+this.form.get('ANIMATION_TYPE').valueChanges.subscribe(val => {
+});
 this.form.get('PRESS_ACTION').valueChanges.subscribe(val => {
 });
 this.form.get('REPEAT_ACTION').valueChanges.subscribe(val => {
@@ -898,6 +905,26 @@ async WHEN_VALIDATE_ITEM_SHAPE_ID(value) {
 
 }
 
+async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['ANIMATION_TYPE'] != "undefined" ) 
+      this.form.controls['ANIMATION_TYPE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['ANIMATION_TYPE'] != "undefined" ) 
+     this.form.get('ANIMATION_TYPE').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_ANIMATION_TYPE(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_PRESS_ACTION(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1153,6 +1180,15 @@ async WHEN_VALIDATE_ITEM_REPEAT_RATE(value) {
  	return;  
     this.FORM_TRIGGER_FAILURE = false;	
  await   this.WHEN_VALIDATE_ITEM_SHAPE_ID(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+ } 
+ async onChange_ANIMATION_TYPE(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 

@@ -21,6 +21,7 @@ import {   scdanimationColorSlotScdAcsgAnimationColorSlots , componentConfigDef 
  const createFormGroup = (dataItem:any) => new FormGroup({
 'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
 'ANIMATION_COLOR_SLOT_ID' : new FormControl(dataItem.ANIMATION_COLOR_SLOT_ID  , ) ,
+'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) ,
 'SLOT_VALUE' : new FormControl(dataItem.SLOT_VALUE  , ) ,
 'SLOT_VALUE_LINE' : new FormControl(dataItem.SLOT_VALUE_LINE  , ) ,
 'SLOT_VALUE_LINE_BLINK' : new FormControl(dataItem.SLOT_VALUE_LINE_BLINK  , ) ,
@@ -76,8 +77,9 @@ export class ScdAnimationColorSlotScdAcsgAnimationColorSlotsGridComponent implem
   public isChild: boolean = false;
   public isMaster: boolean = false;
   
-  		public  isSHAPE_IDEnable : boolean = true; 
+  			public  isSHAPE_IDEnable : boolean = true; 
 public  isANIMATION_COLOR_SLOT_IDEnable : boolean = true; 
+public  isANIMATION_TYPEEnable : boolean = true; 
 
   
   public  isFilterable : boolean = false;
@@ -106,7 +108,7 @@ public  isANIMATION_COLOR_SLOT_IDEnable : boolean = true;
   public OrderByClause = "";
 
   public formattedWhere:any = null;
-  public primarKeyReadOnlyArr = {isSHAPE_IDreadOnly : false , isANIMATION_COLOR_SLOT_IDreadOnly : false};  
+  public primarKeyReadOnlyArr = {isSHAPE_IDreadOnly : false , isANIMATION_COLOR_SLOT_IDreadOnly : false , isANIMATION_TYPEreadOnly : false};  
   public paramConfig;
   public createFormGroupGrid = createFormGroup;
 
@@ -119,6 +121,7 @@ public  isANIMATION_COLOR_SLOT_IDEnable : boolean = true;
 public isPhonePortrait = false;
 public visibleSHAPE_ID = true;
 public visibleANIMATION_COLOR_SLOT_ID = true;
+public visibleANIMATION_TYPE = true;
 public visibleSLOT_VALUE = true;
 public visibleSLOT_VALUE_LINE = true;
 public visibleSLOT_VALUE_LINE_BLINK = true;
@@ -447,8 +450,8 @@ public compSelector = 'app-scd-acsg-animation-color-slots';
       data: this.masterKeyArr
     }
 
-       let masterKeyArr = [data['SHAPE_ID'],data['ANIMATION_COLOR_SLOT_ID']];
-      let masterKeyNameArr = ['SHAPE_ID','ANIMATION_COLOR_SLOT_ID'];
+       let masterKeyArr = [data['SHAPE_ID'],data['ANIMATION_TYPE'],data['ANIMATION_COLOR_SLOT_ID']];
+      let masterKeyNameArr = ['SHAPE_ID','ANIMATION_TYPE','ANIMATION_COLOR_SLOT_ID'];
       //for (let i = 0; i < masterKeyNameArr.length; i++) {
       //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
       //}
@@ -866,6 +869,26 @@ async WHEN_VALIDATE_ITEM_ANIMATION_COLOR_SLOT_ID(formGroup) {
 
 }
 
+async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(formGroup) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.formGroup.controls['ANIMATION_TYPE'] != "undefined" ) 
+      this.formGroup.controls['ANIMATION_TYPE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.formGroup.controls['ANIMATION_TYPE'] != "undefined" ) 
+     this.formGroup.get('ANIMATION_TYPE').updateValueAndValidity();
+ this.formGroup.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_ANIMATION_TYPE(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_SLOT_VALUE(formGroup) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1091,6 +1114,9 @@ async WHEN_VALIDATE_ITEM_BTN_ADD_SLOT(formGroup) {
  } 
  async onBlur_ANIMATION_COLOR_SLOT_ID() { 
   await this.WHEN_VALIDATE_ITEM_ANIMATION_COLOR_SLOT_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ } 
+ async onBlur_ANIMATION_TYPE() { 
+  await this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
  async onBlur_SLOT_VALUE() { 
   await this.WHEN_VALIDATE_ITEM_SLOT_VALUE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  

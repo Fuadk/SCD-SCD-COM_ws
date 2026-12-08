@@ -65,10 +65,20 @@
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_COLOR_SLOT_ID"
  *ngIf=visibleANIMATION_COLOR_SLOT_ID  [editable]=" !(disabledColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1)  && !primarKeyReadOnlyArr.isANIMATION_COLOR_SLOT_IDreadOnly  "
 
- [hidden]="hiddenColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_COLOR_SLOT_ID','Id') + ' *'}}"  [width]="100">
+ [hidden]="hiddenColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_COLOR_SLOT_ID','Id') + ' *'}}"  [width]="20">
 		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ANIMATION_COLOR_SLOT_ID}}</span></ng-template>
 		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
 		<input  (blur)="onBlur_ANIMATION_COLOR_SLOT_ID()"      [formControl]="formGroup.get('ANIMATION_COLOR_SLOT_ID')" [placeholder]="starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_COLOR_SLOT_ID_Hint','Please enter Animation Color Slot Id.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_TYPE"
+ *ngIf=visibleANIMATION_TYPE  [editable]=" !(disabledColumns.indexOf('ANIMATION_TYPE') > -1)  && !primarKeyReadOnlyArr.isANIMATION_TYPEreadOnly  "
+
+ [hidden]="hiddenColumns.indexOf('ANIMATION_TYPE') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_TYPE','Animation Type')}}"  [width]="50">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ANIMATION_TYPE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ANIMATION_TYPE()"      [formControl]="formGroup.get('ANIMATION_TYPE')" [placeholder]="starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_TYPE_Hint','Please enter Animation Type.')" />
 		</ng-template>
 		</kendo-grid-column>
 

@@ -94,6 +94,24 @@ import {ScdMultistateIndicatorPropertiesComponent} from '../scd-multistate-indic
 });
 
 declare function getParamConfig():any;
+interface RawRow {
+  [key: string]: unknown;
+}
+
+/** One EXECSQL result block from the input file. */
+ interface QueryResultBlock {
+  query: string;
+  _Resolving: number;
+  _DB_AdApTor: string;
+  rowCount: number;
+  data: RawRow[];
+}
+
+/** Final grouped output. */
+ interface ShapeAnimationGroup {
+  SHAPE_ID: number;
+  animations: Record<string, RawRow[]>;
+}
 //diagram
 interface DiagramDefinition {
   shapeDefaults?: any;
@@ -6858,6 +6876,169 @@ private tableNameFromQuery(query: string): string {
     .replace(/^GET_/, "")
     .replace(/_QUERY$/, "");
 }
+public processAnimationData(blocks: QueryResultBlock[]): ShapeAnimationGroup[] {
+    const SHARED_FIELDS = new Set<string>([
+      'SHAPE_ID',
+      'ANIMATION_ID',
+      'ANIMATION_TYPE',
+      'ENABLED',
+      'ANIMATION_EXPRESSION_ID',
+      'EXPRESSION',
+      'TAG',
+      'EXPRESSION_BUTTON',
+      'DEFAULT_COLORS',
+      'BLINK_RATE',
+      'EXPRESSION_STATE',
+      'BROWSE_FILE',
+      'BROWSE_WEB',
+    ]);
+
+    const dedupeRow = (row: RawRow): RawRow => {
+      const out: RawRow = {};
+      for (const key of Object.keys(row)) {
+        const value = row[key];
+        if (value === undefined) continue;
+        if (SHARED_FIELDS.has(key)) {
+          if (out[key] === undefined) out[key] = value;
+          continue;
+        }
+        out[key] = value;
+      }
+      return out;
+    };
+
+    const mergeRows = (rows: RawRow[]): RawRow => {
+      const merged: RawRow = {};
+      for (const row of rows) {
+        for (const [k, v] of Object.entries(row)) {
+          if (v === undefined) continue;
+          if (merged[k] === undefined || merged[k] === '' || merged[k] === null) {
+            merged[k] = v;
+          }
+        }
+      }
+      return merged;
+    };
+
+    const rowIdentityKey = (row: RawRow): string => {
+      const shape = String(row['SHAPE_ID']);
+      const type = String(row['ANIMATION_TYPE']);
+      if (row['ANIMATION_COLOR_SLOT_ID'] !== undefined) return `${shape}|${type}|slot:${row['ANIMATION_COLOR_SLOT_ID']}`;
+      if (row['ANIMATION_RANGE_ID'] !== undefined) return `${shape}|${type}|range:${row['ANIMATION_RANGE_ID']}`;
+      if (row['ANIMATION_TOUCH_ID'] !== undefined) return `${shape}|${type}|touch:${row['ANIMATION_TOUCH_ID']}`;
+      if (row['ANIMATION_EXPRESSION_ID'] !== undefined) return `${shape}|${type}|expr:${row['ANIMATION_EXPRESSION_ID']}`;
+      return `${shape}|${type}|${JSON.stringify(row)}`;
+    };
+
+    // 1. Flatten + dedupe
+    const allRows: RawRow[] = [];
+    for (const block of blocks) {
+      for (const raw of block.data ?? []) {
+        allRows.push(dedupeRow(raw));
+      }
+    }
+
+    // 2. Group by identity key
+    const byIdentity = new Map<string, RawRow[]>();
+    for (const row of allRows) {
+      const key = rowIdentityKey(row);
+      const bucket = byIdentity.get(key);
+      if (bucket) bucket.push(row);
+      else byIdentity.set(key, [row]);
+    }
+
+    // 3. Merge each bucket
+    const consolidated: RawRow[] = [];
+    for (const rows of byIdentity.values()) {
+      consolidated.push(mergeRows(rows));
+    }
+
+    // 4. Group by SHAPE_ID then ANIMATION_TYPE
+    const byShape = new Map<number, Record<string, RawRow[]>>();
+    for (const row of consolidated) {
+      const shapeId = Number(row['SHAPE_ID']);
+      const type = String(row['ANIMATION_TYPE']);
+
+      let animations = byShape.get(shapeId);
+      if (!animations) {
+        animations = {};
+        byShape.set(shapeId, animations);
+      }
+
+      if (!animations[type]) animations[type] = [];
+      animations[type].push(row);
+    }
+
+    // 5. Emit sorted result
+    const result: ShapeAnimationGroup[] = [];
+    const shapeIds = Array.from(byShape.keys()).sort((a, b) => a - b);
+    for (const shapeId of shapeIds) {
+      result.push({
+        SHAPE_ID: shapeId,
+        animations: byShape.get(shapeId)!,
+      });
+    }
+
+    return result;
+  }
+
+
+public buildGetAnimationData(shapesIDs)
+{
+let stmt1 = `
+  select * FROM 
+  SCD_ANIMATION A, SCD_ANIMATION_EXPRESSION B, SCD_ANIMATION_RANGE C
+  where A.SHAPE_ID = B.SHAPE_ID
+  and A.ANIMATION_TYPE = B.ANIMATION_TYPE
+  and  A.SHAPE_ID = C.SHAPE_ID
+  and A.ANIMATION_TYPE = C.ANIMATION_TYPE
+  and A.SHAPE_ID in (${shapesIDs})
+`;
+let stmt2 = `
+  select * FROM 
+    SCD_ANIMATION A, SCD_ANIMATION_EXPRESSION B, SCD_ANIMATION_COLOR_SLOT C
+    where A.SHAPE_ID = B.SHAPE_ID
+    and A.ANIMATION_TYPE = B.ANIMATION_TYPE
+    and  A.SHAPE_ID = C.SHAPE_ID
+    and A.ANIMATION_TYPE = C.ANIMATION_TYPE
+    and A.SHAPE_ID in (${shapesIDs})
+`;
+let stmt3 = `
+  select * FROM
+    SCD_ANIMATION A, SCD_ANIMATION_EXPRESSION B
+    where A.SHAPE_ID = B.SHAPE_ID
+    and A.ANIMATION_TYPE = B.ANIMATION_TYPE
+    and a.ANIMATION_TYPE in ('Visibility', 'Hyperlink')
+    and A.SHAPE_ID in (${shapesIDs})
+`;
+let stmt4 = `
+  select * FROM
+    SCD_ANIMATION A, SCD_ANIMATION_TOUCH B
+    where A.SHAPE_ID = B.SHAPE_ID
+    and A.ANIMATION_TYPE = B.ANIMATION_TYPE
+    and A.SHAPE_ID in (${shapesIDs})
+`;
+let body = [
+     {
+        "_QUERY": "EXECSQL",
+        "_STMT": stmt1
+      },
+      {
+        "_QUERY": "EXECSQL",
+        "_STMT": stmt2
+      },
+      {
+        "_QUERY": "EXECSQL",
+        "_STMT": stmt3
+      },
+      {
+        "_QUERY": "EXECSQL",
+        "_STMT": stmt4
+      }
+
+    ]
+    return body;
+}
 async  loadShapesData(){
 
   let shapesIDs = "";
@@ -6908,7 +7089,7 @@ async  loadShapesData(){
       if (this.paramConfig.DEBUG_FLAG) console.log("prepareShapes_defs:body_defs:", body_defs);
       let data_defs = await this.starServices.execSQLBody(this, body_defs, "");
     }
-                                                                                                                                  
+  //get shapes info                                                                                                                                    
   const whereShapesInfo = `SHAPE_ID IN (${shapesIDs})`;
   const bodyShapesInfo = this.shapeTables.map(table => ({
   "_QUERY": `GET_${table}_QUERY`,
@@ -6926,9 +7107,23 @@ let dataShapesInfo = await this.starServices.execSQLBody(this, bodyShapesInfo, "
       }      
     } 
 
-  ////////
-
   
+
+  //////// Get Animation Data
+
+  let animBody = this.buildGetAnimationData(shapesIDs);
+  let animShapesInfo = await this.starServices.execSQLBody(this, animBody, "");
+    if (this.paramConfig.DEBUG_FLAG) console.log("loadShapesData:animShapesInfo[0].data:",JSON.stringify( animShapesInfo));
+    if (typeof animShapesInfo[0].data != "undefined"){
+      let animShapesInfoArr = this.processAnimationData(animShapesInfo);
+
+      if (this.paramConfig.DEBUG_FLAG) {
+        console.log("loadShapesData:animShapesInfoArr:", JSON.stringify(animShapesInfoArr));
+      }      
+    } 
+  
+  /////
+
   let whereClause = "DISPLAY_ID =" + this.form.value.DISPLAY_ID;
   let statement_expressions = "SELECT A.SHAPE_ID, B.EXPRESSION_DATA , A.SHAPE_TYPE "
                               +"    FROM SCD_SHAPE A, SCD_SHAPE_DISPLAY_GENERAL B "

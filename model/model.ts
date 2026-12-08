@@ -31,8 +31,10 @@
 	public CONFIRM_ACTION = '';
 	public CONFIGURE = '';
 	public SHAPE_ID = '';
+	public ANIMATION_TYPE = '';
 
 }
+
 
 
 
@@ -100,8 +102,10 @@
 	public SLOT_VALUE_LINE_BLINK = '';
 	public SLOT_VALUE_LINE_BLINK_COLOR = '';
 	public SHAPE_ID = '';
+	public ANIMATION_TYPE = '';
 
 }
+
 
 
 
