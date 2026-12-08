@@ -1,7 +1,7 @@
     <div>   
         <legend *ngIf="!visibleOK_BTNS" class="k-form-legend" class="screen-legend">{{ this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.component_title","") }}</legend> 
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrapScreen' ">
-        <app-scd-adg-animations style="width : 500px ;" [hidden]="hide_comp_1" 
+        <app-scd-adg-animations style="width : 300px ;" [hidden]="hide_comp_1" 
                       (readCompletedOutput)="readCompletedHandler($event)"
                       (clearCompletedOutput)="clearCompletedHandler($event)"
                       (saveCompletedOutput)="saveCompletedHandler($event)"
@@ -20,12 +20,12 @@
 
 
 
-        <app-scd-aef-animation-expression  [hidden]="hide_comp_3" [detail_Input]="form_2_SCD_ANIMATION_EXPRESSION"  
+        <app-scd-anim-range-def  [hidden]="hide_comp_3" [detail_Input]="formtabs_2_SCD_ALARM"  
                       (formValidationChangedOutput)="formValidationChangedMD($event,3)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ANIMATION_EXPRESSIONForm_2Config">
-        </app-scd-aef-animation-expression >
+                      [setComponentConfig_Input]="SCD_ALARMFormtabs_2Config">
+        </app-scd-anim-range-def >
 
 
 
@@ -56,7 +56,7 @@
 
 
 
-        <app-scd-anim-color-def  [hidden]="hide_comp_7" [detail_Input]="formtabs_6_SCD_ALARM"  
+        <app-scd-anim-color-def style="width : 500px ;" [hidden]="hide_comp_7" [detail_Input]="formtabs_6_SCD_ALARM"  
                       (formValidationChangedOutput)="formValidationChangedMD($event,7)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"

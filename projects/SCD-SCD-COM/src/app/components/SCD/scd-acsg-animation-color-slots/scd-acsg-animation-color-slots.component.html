@@ -65,7 +65,7 @@
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_COLOR_SLOT_ID"
  *ngIf=visibleANIMATION_COLOR_SLOT_ID  [editable]=" !(disabledColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1)  && !primarKeyReadOnlyArr.isANIMATION_COLOR_SLOT_IDreadOnly  "
 
- [hidden]="hiddenColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_COLOR_SLOT_ID','Animation Color Slot Id') + ' *'}}"  [width]="100">
+ [hidden]="hiddenColumns.indexOf('ANIMATION_COLOR_SLOT_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_COLOR_SLOT_ID','Id') + ' *'}}"  [width]="100">
 		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ANIMATION_COLOR_SLOT_ID}}</span></ng-template>
 		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
 		<input  (blur)="onBlur_ANIMATION_COLOR_SLOT_ID()"      [formControl]="formGroup.get('ANIMATION_COLOR_SLOT_ID')" [placeholder]="starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.ANIMATION_COLOR_SLOT_ID_Hint','Please enter Animation Color Slot Id.')" />
@@ -75,14 +75,14 @@
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE"
  *ngIf=visibleSLOT_VALUE  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE') > -1)  "
 
- [hidden]="hiddenColumns.indexOf('SLOT_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE','Slot Value')}}"  [width]="100">
+ [hidden]="hiddenColumns.indexOf('SLOT_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE','Slot Value')}}"  [width]="80">
 		 <ng-template kendoGridCellTemplate let-dataItem><span    class="MEDIUM" >{{dataItem.SLOT_VALUE}}</span></ng-template>
 		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
 		<input  (blur)="onBlur_SLOT_VALUE()"    class="MEDIUM"  [formControl]="formGroup.get('SLOT_VALUE')" [placeholder]="starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_Hint','Please enter Slot Value.')" />
 		</ng-template>
 		</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_LINE"  [width]="100"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_LINE','Line Value')}}" *ngIf=visibleSLOT_VALUE_LINE    class="BASE"  
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_LINE"  [width]="80"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_LINE','Line Color')}}" *ngIf=visibleSLOT_VALUE_LINE    class="BASE"  
  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_LINE') > -1)  "
 
  [hidden]="hiddenColumns.indexOf('SLOT_VALUE_LINE') > -1" 		>
@@ -100,7 +100,7 @@
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_LINE_BLINK"
  *ngIf=visibleSLOT_VALUE_LINE_BLINK    class="BASE"  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_LINE_BLINK') > -1)  "
 
- [hidden]="hiddenColumns.indexOf('SLOT_VALUE_LINE_BLINK') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_LINE_BLINK','Line Blink')}}"  [width]="100">
+ [hidden]="hiddenColumns.indexOf('SLOT_VALUE_LINE_BLINK') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_LINE_BLINK','Line Blink?')}}"  [width]="80">
 		<ng-template kendoGridCellTemplate let-dataItem> <span    class="BASE" > 
 		 {{dataItem.SLOT_VALUE_LINE_BLINK}} 
  		 </span>	</ng-template>
@@ -115,7 +115,7 @@
 		 </ng-template>
 	</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_LINE_BLINK_COLOR"  [width]="100"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_LINE_BLINK_COLOR','Blink Color')}}" *ngIf=visibleSLOT_VALUE_LINE_BLINK_COLOR    class="BASE"  
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_LINE_BLINK_COLOR"  [width]="80"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_LINE_BLINK_COLOR','Blink Color')}}" *ngIf=visibleSLOT_VALUE_LINE_BLINK_COLOR    class="BASE"  
  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_LINE_BLINK_COLOR') > -1)  "
 
  [hidden]="hiddenColumns.indexOf('SLOT_VALUE_LINE_BLINK_COLOR') > -1" 		>
@@ -130,7 +130,7 @@
 		</ng-template>
 		</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_FILL"  [width]="100"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL','Fill Value')}}" *ngIf=visibleSLOT_VALUE_FILL    class="BASE"  
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_FILL"  [width]="70"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL','Fill Color')}}" *ngIf=visibleSLOT_VALUE_FILL    class="BASE"  
  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_FILL') > -1)  "
 
  [hidden]="hiddenColumns.indexOf('SLOT_VALUE_FILL') > -1" 		>
@@ -148,7 +148,7 @@
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_FILL_BLINK"
  *ngIf=visibleSLOT_VALUE_FILL_BLINK    class="BASE"  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_FILL_BLINK') > -1)  "
 
- [hidden]="hiddenColumns.indexOf('SLOT_VALUE_FILL_BLINK') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL_BLINK','Fill Blink')}}"  [width]="100">
+ [hidden]="hiddenColumns.indexOf('SLOT_VALUE_FILL_BLINK') > -1" 		 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL_BLINK','Fill Blink?')}}"  [width]="80">
 		<ng-template kendoGridCellTemplate let-dataItem> <span    class="BASE" > 
 		 {{dataItem.SLOT_VALUE_FILL_BLINK}} 
  		 </span>	</ng-template>
@@ -163,7 +163,7 @@
 		 </ng-template>
 	</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_FILL_BLINK_COLOR"  [width]="100"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL_BLINK_COLOR','Blink Color')}}" *ngIf=visibleSLOT_VALUE_FILL_BLINK_COLOR    class="BASE"  
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SLOT_VALUE_FILL_BLINK_COLOR"  [width]="80"	 title="{{starServices.getNLS([],'SCD_ACSG_ANIMATION_COLOR_SLOTS.scdanimationColorSlotScdAcsgAnimationColorSlots.SLOT_VALUE_FILL_BLINK_COLOR','Blink Color')}}" *ngIf=visibleSLOT_VALUE_FILL_BLINK_COLOR    class="BASE"  
  [editable]=" !(disabledColumns.indexOf('SLOT_VALUE_FILL_BLINK_COLOR') > -1)  "
 
  [hidden]="hiddenColumns.indexOf('SLOT_VALUE_FILL_BLINK_COLOR') > -1" 		>

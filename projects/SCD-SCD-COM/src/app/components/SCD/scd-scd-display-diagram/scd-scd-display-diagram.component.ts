@@ -6008,24 +6008,16 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   }
 
   /**
-   * An input field is in error when its Value tag cannot be read (not on the server, or no server), when a number
-   * field is connected to a tag that is not a number, or when the last write to the tag failed.
+   * A field is in error only when its value is wrong: a number field connected to a tag whose value is not a number.
+   * (A tag that is missing or a write that failed is not an error colour.)
    */
   private inputInError(d: any): boolean {
     const name = String(d?.connValue ?? "").trim();
     if (!name) {
       return false;
     }
-    // Only an input writes, so only an input shows that a write failed.
-    if (this.INPUT_KINDS.includes(d.libraryKind) && this.writeErrors[name.toLowerCase()]) {
-      return true;
-    }
     const tag = this.liveTagRaw(name);
-    if (!tag.found) {
-      // A tag made by a Button command lives only in the simulated client; that one is not an error.
-      return !this.runtime.tag(name, false);
-    }
-    return ["numericInput", "numericDisplay"].includes(d.libraryKind) && !Number.isFinite(Number(tag.raw));
+    return tag.found && ["numericInput", "numericDisplay"].includes(d.libraryKind) && !Number.isFinite(Number(tag.raw));
   }
 
   /** Text and fill color of a Numeric / String Input or Display in the state it is in. */
@@ -8414,11 +8406,13 @@ private readonly shapeTablesMap: Record<string, string[]> = {
   'Status Explorer':      ['SCD_ALARM_GENERAL_STATUS_EXPLORER'],
   'ANY':                  ['SCD_ANIMATION','SCD_ANIMATION_EXPRESSION','SCD_ANIMATION_RANGE','SCD_ANIMATION_TOUCH','SCD_ANIMATION_COLOR_SLOT'],
 };
-public getInsertTables(shapeType: string): string[] {
+public getInsertTables(shapeType: string, includeAny: boolean = true): string[] {
   let shapeTypeTitle = this.tablesKeyByKind[shapeType] ?? this.libraryShapeTitle(shapeType);
   const specificTables = this.shapeTablesMap[shapeType] ?? [];
-  const anyTables = this.shapeTablesMap['ANY'] ?? [];
-  const tables = [...new Set([...specificTables, ...anyTables])];
+  //const anyTables = this.shapeTablesMap['ANY'] ?? [];
+  //const tables = [...new Set([...specificTables, ...anyTables])];
+  // A table listed twice means two records (button states, appearances), so the lists are joined, not de-duplicated.
+  const tables = [...specificTables, ...(includeAny ? this.shapeTablesMap['ANY'] ?? [] : [])];
   return tables.map(table => `INSERT_${table}`);
 }
    async insertSCDShapeTables(shapeID, shapeType) {
@@ -8454,7 +8448,8 @@ public getInsertTables(shapeType: string): string[] {
     console.log("insertSCDShapeTables:shapeType:", shapeType)
     let tables = [];
 
-    tables = this.getInsertTables(shapeType);
+    // The temporary "__defaults:" ID only reads a shape's own defaults: no records of the ANY tables for it.
+    tables = this.getInsertTables(shapeType, !String(shapeID).startsWith("__defaults:"));
 
     console.log("insertSCDShapeTables:tables:", shapeType, tables)
     let butApp = 0;

@@ -1,5 +1,5 @@
 import { Component, OnInit, Output,Input, EventEmitter, HostListener } from '@angular/core';
-import {  scdanimationScdAdgAnimations  ,scdanimationExpressionScdAefAnimationExpression    ,scdalarmScdAnimRangeDef      ,scdalarmScdAnimColorDef  ,scdanimationTouchScdAtfAnimationTouch            , componentConfigDef} from '@modeldir/model';
+import {  scdanimationScdAdgAnimations  ,scdanimationExpressionScdAefAnimationExpression  ,scdalarmScdAnimRangeDef        ,scdalarmScdAnimColorDef  ,scdanimationTouchScdAtfAnimationTouch            , componentConfigDef} from '@modeldir/model';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subscription } from 'rxjs';
 import { starServices } from 'starlib';
@@ -44,7 +44,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
 
   public grid_0_SCD_ANIMATION : scdanimationScdAdgAnimations;
   public form_1_SCD_ANIMATION_EXPRESSION : scdanimationExpressionScdAefAnimationExpression;
-  public form_2_SCD_ANIMATION_EXPRESSION : scdanimationExpressionScdAefAnimationExpression;
+  public formtabs_2_SCD_ALARM : scdalarmScdAnimRangeDef;
   public formtabs_3_SCD_ALARM : scdalarmScdAnimRangeDef;
   public formtabs_4_SCD_ALARM : scdalarmScdAnimRangeDef;
   public formtabs_5_SCD_ALARM : scdalarmScdAnimRangeDef;
@@ -61,7 +61,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   public  SCD_ANIMATION_EXPRESSIONForm_1Config : componentConfigDef;
   public  hide_comp_2 = false
   public  comp_title_2 = "Visibility";
-  public  SCD_ANIMATION_EXPRESSIONForm_2Config : componentConfigDef;
+  public  SCD_ALARMFormtabs_2Config : componentConfigDef;
   public  hide_comp_3 = false
   public  comp_title_3 = "Fill";
   public  SCD_ALARMFormtabs_3Config : componentConfigDef;
@@ -157,16 +157,16 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      //this.SCD_ANIMATION_EXPRESSIONForm_1Config.insertable = true;
      //this.SCD_ANIMATION_EXPRESSIONForm_1Config.removeable = true;
    }
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill");
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config.isChild = true;
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterSelector = 'app-scd-animation-properties';
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config.showToolBar = !this.visibleOK_BTNS; 
-   this.SCD_ANIMATION_EXPRESSIONForm_2Config.screenTitle = this.comp_title_3; 
+   this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
+   this.SCD_ALARMFormtabs_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill");
+   this.SCD_ALARMFormtabs_2Config.isChild = true;
+   this.SCD_ALARMFormtabs_2Config.masterSelector = 'app-scd-animation-properties';
+   this.SCD_ALARMFormtabs_2Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_2Config.screenTitle = this.comp_title_3; 
    if (typeof this['steps']  !== 'undefined') {
-     this.SCD_ANIMATION_EXPRESSIONForm_2Config.navigable = false;
-     //this.SCD_ANIMATION_EXPRESSIONForm_2Config.insertable = true;
-     //this.SCD_ANIMATION_EXPRESSIONForm_2Config.removeable = true;
+     this.SCD_ALARMFormtabs_2Config.navigable = false;
+     //this.SCD_ALARMFormtabs_2Config.insertable = true;
+     //this.SCD_ALARMFormtabs_2Config.removeable = true;
    }
    this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
    this.SCD_ALARMFormtabs_3Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","Rotation");
@@ -290,8 +290,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
 	  {
     	this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
     	this.SCD_ANIMATION_EXPRESSIONForm_1Config.formattedWhere  = form_SCD_ANIMATION;
-    	this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-    	this.SCD_ANIMATION_EXPRESSIONForm_2Config.formattedWhere  = form_SCD_ANIMATION;
+    	this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
+    	this.SCD_ALARMFormtabs_2Config.formattedWhere  = form_SCD_ANIMATION;
     	this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
     	this.SCD_ALARMFormtabs_3Config.formattedWhere  = form_SCD_ANIMATION;
     	this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
@@ -327,18 +327,18 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      //this.SCD_ANIMATION_EXPRESSIONForm_1Config.removeable = true;
      //this.SCD_ANIMATION_EXPRESSIONForm_1Config.updateable = true;
    }
-    //this.form_2_SCD_ANIMATION_EXPRESSION = new scdanimationExpressionScdAefAnimationExpression();
+    //this.formtabs_2_SCD_ALARM = new scdalarmScdAnimRangeDef();
     //for (let i = 0; i< masterKeyNameArr.length; i++){
-    //   this.form_2_SCD_ANIMATION_EXPRESSION[masterKeyNameArr[i]] = masterKeyArr[i];
+    //   this.formtabs_2_SCD_ALARM[masterKeyNameArr[i]] = masterKeyArr[i];
     //}
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterReadCompleted = true;
+    this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
+    this.SCD_ALARMFormtabs_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
+    this.SCD_ALARMFormtabs_2Config.masterReadCompleted = true;
    if (typeof this['steps'] !== 'undefined') {
-     this.SCD_ANIMATION_EXPRESSIONForm_2Config.queryable = false;
-     //this.SCD_ANIMATION_EXPRESSIONForm_2Config.removeable = true;
-     //this.SCD_ANIMATION_EXPRESSIONForm_2Config.updateable = true;
+     this.SCD_ALARMFormtabs_2Config.queryable = false;
+     //this.SCD_ALARMFormtabs_2Config.removeable = true;
+     //this.SCD_ALARMFormtabs_2Config.updateable = true;
    }
     //this.formtabs_3_SCD_ALARM = new scdalarmScdAnimRangeDef();
     //for (let i = 0; i< masterKeyNameArr.length; i++){
@@ -475,7 +475,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
      //await this.starServices.sleep(200);
     this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
      //await this.starServices.sleep(200);
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
+    this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
      //await this.starServices.sleep(200);
     this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
      //await this.starServices.sleep(200);
@@ -519,8 +519,8 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   	this.SCD_ANIMATION_EXPRESSIONForm_1Config = componentConfig; 
    }
    if ( (pageNo + 1) == 3){
-  	this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef(); 
-  	this.SCD_ANIMATION_EXPRESSIONForm_2Config = componentConfig; 
+  	this.SCD_ALARMFormtabs_2Config = new componentConfigDef(); 
+  	this.SCD_ALARMFormtabs_2Config = componentConfig; 
    }
    if ( (pageNo + 1) == 4){
   	this.SCD_ALARMFormtabs_3Config = new componentConfigDef(); 
@@ -571,10 +571,10 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
     this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterSaved = form_SCD_ANIMATION;
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
-    this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
+    this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
+    this.SCD_ALARMFormtabs_2Config.masterSaved = form_SCD_ANIMATION;
+    this.SCD_ALARMFormtabs_2Config.masterKeyArr =  [form_SCD_ANIMATION.ANIMATION_ID,form_SCD_ANIMATION.SHAPE_ID,form_SCD_ANIMATION.ANIMATION_TYPE];
+    this.SCD_ALARMFormtabs_2Config.masterKeyNameArr =  ["ANIMATION_ID","SHAPE_ID","ANIMATION_TYPE"];
   
     this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
     this.SCD_ALARMFormtabs_3Config.masterSaved = form_SCD_ANIMATION;
@@ -704,9 +704,9 @@ export class ScdAnimationPropertiesComponent implements OnInit {
              this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
              this.SCD_ANIMATION_EXPRESSIONForm_1Config.languageChanged = ComponentConfig.languageChanged;
              this.SCD_ANIMATION_EXPRESSIONForm_1Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID2","Visibility");
-             this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
-             this.SCD_ANIMATION_EXPRESSIONForm_2Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ANIMATION_EXPRESSIONForm_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill");
+             this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
+             this.SCD_ALARMFormtabs_2Config.languageChanged = ComponentConfig.languageChanged;
+             this.SCD_ALARMFormtabs_2Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID3","Fill");
              this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_3Config.languageChanged = ComponentConfig.languageChanged;
              this.SCD_ALARMFormtabs_3Config.title = this.starServices.getNLS([],"scd_animation_properties.scd_animation_properties.compsTitleID4","Rotation");
@@ -743,7 +743,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
   
        this.SCD_ANIMATIONGrid_0Config = new componentConfigDef();
        this.SCD_ANIMATION_EXPRESSIONForm_1Config = new componentConfigDef();
-       this.SCD_ANIMATION_EXPRESSIONForm_2Config = new componentConfigDef();
+       this.SCD_ALARMFormtabs_2Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_3Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
@@ -758,7 +758,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        if (ComponentConfig.masterParams != null) {
               this.SCD_ANIMATIONGrid_0Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterParams = ComponentConfig.masterParams;
-              this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterParams = ComponentConfig.masterParams;
+              this.SCD_ALARMFormtabs_2Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_3Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_4Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_5Config.masterParams = ComponentConfig.masterParams;
@@ -774,7 +774,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        if (ComponentConfig.showToolBar != null) {
               this.SCD_ANIMATIONGrid_0Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ANIMATION_EXPRESSIONForm_1Config.showToolBar = ComponentConfig.showToolBar;
-              this.SCD_ANIMATION_EXPRESSIONForm_2Config.showToolBar = ComponentConfig.showToolBar;
+              this.SCD_ALARMFormtabs_2Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_3Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_4Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_5Config.showToolBar = ComponentConfig.showToolBar;
@@ -789,7 +789,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        if (ComponentConfig.screenTitle != null) {
               this.SCD_ANIMATIONGrid_0Config.screenTitle = ComponentConfig.screenTitle;
               this.SCD_ANIMATION_EXPRESSIONForm_1Config.screenTitle = ComponentConfig.screenTitle;
-              this.SCD_ANIMATION_EXPRESSIONForm_2Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_2Config.screenTitle = ComponentConfig.screenTitle;
               this.SCD_ALARMFormtabs_3Config.screenTitle = ComponentConfig.screenTitle;
               this.SCD_ALARMFormtabs_4Config.screenTitle = ComponentConfig.screenTitle;
               this.SCD_ALARMFormtabs_5Config.screenTitle = ComponentConfig.screenTitle;
@@ -804,7 +804,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
        if (ComponentConfig.masterSelector != null) {
               this.SCD_ANIMATIONGrid_0Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterSelector = ComponentConfig.masterSelector;
-              this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterSelector = ComponentConfig.masterSelector;
+              this.SCD_ALARMFormtabs_2Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_3Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_4Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_5Config.masterSelector = ComponentConfig.masterSelector;
@@ -824,7 +824,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
       {
        this.SCD_ANIMATIONGrid_0Config.newRec = ComponentConfig.newRec;
        this.SCD_ANIMATION_EXPRESSIONForm_1Config.newRec = ComponentConfig.newRec;
-       this.SCD_ANIMATION_EXPRESSIONForm_2Config.newRec = ComponentConfig.newRec;
+       this.SCD_ALARMFormtabs_2Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_3Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_4Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_5Config.newRec = ComponentConfig.newRec;
@@ -840,7 +840,7 @@ export class ScdAnimationPropertiesComponent implements OnInit {
       {
        this.SCD_ANIMATIONGrid_0Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ANIMATION_EXPRESSIONForm_1Config.clearScreen = ComponentConfig.clearScreen;
-       this.SCD_ANIMATION_EXPRESSIONForm_2Config.clearScreen = ComponentConfig.clearScreen;
+       this.SCD_ALARMFormtabs_2Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_3Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_4Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_5Config.clearScreen = ComponentConfig.clearScreen;
@@ -868,11 +868,11 @@ export class ScdAnimationPropertiesComponent implements OnInit {
          {
              this.SCD_ANIMATION_EXPRESSIONForm_1Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
-         this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyArr = ComponentConfig.masterKeyArr;
-         this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
+         this.SCD_ALARMFormtabs_2Config.masterKeyArr = ComponentConfig.masterKeyArr;
+         this.SCD_ALARMFormtabs_2Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
          if (ComponentConfig.masterReadCompleted != null) 
          {
-             this.SCD_ANIMATION_EXPRESSIONForm_2Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
+             this.SCD_ALARMFormtabs_2Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
          this.SCD_ALARMFormtabs_3Config.masterKeyArr = ComponentConfig.masterKeyArr;
          this.SCD_ALARMFormtabs_3Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
@@ -946,12 +946,12 @@ export class ScdAnimationPropertiesComponent implements OnInit {
     this.form_1_SCD_ANIMATION_EXPRESSIONOpened = true;  
   }
   
-  public form_2_SCD_ANIMATION_EXPRESSIONOpened = false;
-  public  form_2_SCD_ANIMATION_EXPRESSIONClose() { 
-    this.form_2_SCD_ANIMATION_EXPRESSIONOpened = false;  
+  public formtabs_2_SCD_ALARMOpened = false;
+  public  formtabs_2_SCD_ALARMClose() { 
+    this.formtabs_2_SCD_ALARMOpened = false;  
   }
-  public  form_2_SCD_ANIMATION_EXPRESSIONOpen() { 
-    this.form_2_SCD_ANIMATION_EXPRESSIONOpened = true;  
+  public  formtabs_2_SCD_ALARMOpen() { 
+    this.formtabs_2_SCD_ALARMOpened = true;  
   }
   
   public formtabs_3_SCD_ALARMOpened = false;

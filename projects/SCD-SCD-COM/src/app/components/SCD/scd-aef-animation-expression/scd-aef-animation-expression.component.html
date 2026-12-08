@@ -74,7 +74,7 @@
 	<kendo-formfield  [orientation]="'horizontal'" [ngClass]="(labelEXPRESSIONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleEXPRESSION >
 		<kendo-label *ngIf="(!labelEXPRESSIONTop && !isPhonePortrait) && labelEXPRESSIONVisible" class="form-label" [for]="EXPRESSION" [text]="starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.EXPRESSION','Expression')"></kendo-label>
 		<label *ngIf="(labelEXPRESSIONTop || isPhonePortrait) && labelEXPRESSIONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.EXPRESSION','Expression')}}</label>
-		<kendo-textarea   style="width: auto;" resizable="both"  [rows]="3" [cols]="50"  kendoTextBox  formControlName="EXPRESSION"
+		<kendo-textarea   style="width: auto;" resizable="both"  [rows]="3" [cols]="100"  kendoTextBox  formControlName="EXPRESSION"
  #EXPRESSION
   [placeholder]="starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.EXPRESSION_Hint','Please enter Expression.')"		(click)="ON_CLICK_EXPRESSION($event)"
    class="HIGH"  adaptiveMode="auto" ></kendo-textarea>
@@ -93,12 +93,12 @@
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelTAGTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleTAG >
 		<kendo-label *ngIf="(!labelTAGTop && !isPhonePortrait) && labelTAGVisible" class="form-label" [for]="TAG" [text]="starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.TAG','Tag')"></kendo-label>
 		<label *ngIf="(labelTAGTop || isPhonePortrait) && labelTAGVisible" class="form-label"  >{{starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.TAG','Tag')}}</label>
-		<kendo-combobox  #TAG class="form-field-combobox"  [formControlName]="'TAG'"
-		[data]="lkpArrTAG" [textField]="'CODETEXT_LANG'"  [valueField]="'CODE'"
+		<kendo-dropdowntree kendoDropDownTreeExpandable  #TAG class="form-field-combobox" 		[kendoDropDownTreeHierarchyBinding]="lkpArrTAG" [textField]="'CODETEXT_LANG'"  [valueField]="'CODE'"
+		childrenField="items"
+[filterable]="true" 
   [placeholder]="starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.TAG_Hint','Please enter Tag.')"		(click)="ON_CLICK_TAG($event)"
  (valueChange)="onValueChange_TAG($event)"    class="MEDIUM"  adaptiveMode="auto" 
-		 (filterChange)="starServices.handleFilterCode(this, $event)" 
-		[valuePrimitive]="true"  [kendoDropDownFilter]="{ operator: 'contains' }">
+		 (filterChange)="starServices.handleFilterCode(this, $event)" >
 		 <ng-template kendoDropDownListNoDataTemplate>
 		 <div> 
 		 	<button *ngIf="filterCode" kendoButton (click)="starServices.addNewCode(this, 'TAG')"> 
@@ -106,7 +106,7 @@
 		 	</button> 
 		 </div> 
 		 </ng-template> 
-		</kendo-combobox>
+		</kendo-dropdowntree>
 	</kendo-formfield>
 
 
@@ -159,6 +159,23 @@
 		(click)="ON_CLICK_BLINK_RATE($event)"
 [ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_BLINK_RATE($event)"    class="MEDIUM"  adaptiveMode="auto"  />
 	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<div class="form-field"  [ngClass]="(labelBROWSE_WEBTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBROWSE_WEB >
+		<button  (valueChange)="onValueChange_BROWSE_WEB($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.BROWSE_WEB_Hint','Please enter Browse Web.')" 
+ [icon]="''" 		(click)="ON_CLICK_BROWSE_WEB($event)"
+ >{{starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.BROWSE_WEB','Browse Web')}}</button>
+	</div>
+
+	<div class="form-field"  [ngClass]="(labelBROWSE_FILETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBROWSE_FILE >
+		<button  (valueChange)="onValueChange_BROWSE_FILE($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.BROWSE_FILE_Hint','Please enter Browse File.')" 
+ [icon]="''" 		(click)="ON_CLICK_BROWSE_FILE($event)"
+ >{{starServices.getNLS([],'SCD_AEF_ANIMATION_EXPRESSION.scdanimationExpressionScdAefAnimationExpression.BROWSE_FILE','Browse File')}}</button>
+	</div>
 </div>
 
     </fieldset>

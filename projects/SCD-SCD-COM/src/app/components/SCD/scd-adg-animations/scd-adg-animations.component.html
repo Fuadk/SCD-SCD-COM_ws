@@ -72,20 +72,10 @@
 		</ng-template>
 		</kendo-grid-column>
 
-	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_TYPE"
- *ngIf=visibleANIMATION_TYPE  [editable]=" !(disabledColumns.indexOf('ANIMATION_TYPE') > -1)  && !primarKeyReadOnlyArr.isANIMATION_TYPEreadOnly  "
-
- [hidden]="hiddenColumns.indexOf('ANIMATION_TYPE') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE','Animation Type')}}"  [width]="150">
-		 <ng-template kendoGridCellTemplate let-dataItem><span    class="HIGHEST" >{{dataItem.ANIMATION_TYPE}}</span></ng-template>
-		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
-		<input  (blur)="onBlur_ANIMATION_TYPE()"    class="HIGHEST"  [formControl]="formGroup.get('ANIMATION_TYPE')" [placeholder]="starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE_Hint','Please enter Animation Type.')" />
-		</ng-template>
-		</kendo-grid-column>
-
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ENABLED"
  *ngIf=visibleENABLED      [editable]=" !(disabledColumns.indexOf('ENABLED') > -1)  "
 
- [hidden]="hiddenColumns.indexOf('ENABLED') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ENABLED','Enabled')}}"  [width]="50">
+ [hidden]="hiddenColumns.indexOf('ENABLED') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ENABLED','Used')}}"  [width]="50">
 		<ng-template kendoGridCellTemplate let-dataItem> <span     > 
 		 {{dataItem.ENABLED}} 
  		 </span>	</ng-template>
@@ -99,6 +89,16 @@
 		 		[title]="starServices.getNLS([],'SCD_SCD_ALARM_STATES.scdalarmStatesScdScdAlarmStates.ENABLED_Hint','Please enter ENABLED.')" />
 		 </ng-template>
 	</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ANIMATION_TYPE"
+ *ngIf=visibleANIMATION_TYPE  [editable]=" !(disabledColumns.indexOf('ANIMATION_TYPE') > -1)  && !primarKeyReadOnlyArr.isANIMATION_TYPEreadOnly  "
+
+ [hidden]="hiddenColumns.indexOf('ANIMATION_TYPE') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE','Animation Type')}}"  [width]="250">
+		 <ng-template kendoGridCellTemplate let-dataItem><span    class="HIGHEST" >{{dataItem.ANIMATION_TYPE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ANIMATION_TYPE()"    class="HIGHEST"  [formControl]="formGroup.get('ANIMATION_TYPE')" [placeholder]="starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ANIMATION_TYPE_Hint','Please enter Animation Type.')" />
+		</ng-template>
+		</kendo-grid-column>
 
 
 

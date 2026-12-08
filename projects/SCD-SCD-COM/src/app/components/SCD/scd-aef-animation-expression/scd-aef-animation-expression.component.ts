@@ -24,7 +24,9 @@ import { scdanimationExpressionScdAefAnimationExpression , componentConfigDef} f
 'TAG' : new FormControl(dataItem.TAG  , ) ,
 'EXPRESSION_STATE' : new FormControl(dataItem.EXPRESSION_STATE  , ) ,
 'DEFAULT_COLORS' : new FormControl(dataItem.DEFAULT_COLORS  , ) ,
-'BLINK_RATE' : new FormControl(dataItem.BLINK_RATE  , ) 
+'BLINK_RATE' : new FormControl(dataItem.BLINK_RATE  , ) ,
+'BROWSE_WEB' : new FormControl(dataItem.BROWSE_WEB  , ) ,
+'BROWSE_FILE' : new FormControl(dataItem.BROWSE_FILE  , ) 
 });
 
 declare function getParamConfig():any;
@@ -102,7 +104,7 @@ public labelEXPRESSIONVisible=true;
 public labelEXPRESSION_BUTTONTop=true;
 public labelEXPRESSION_BUTTONVisible=true;
 public labelTAGTop=true;
-public labelTAGVisible=true;
+public labelTAGVisible=false;
 public labelEXPRESSION_STATETop=true;
 public labelEXPRESSION_STATEVisible=true;
 public labelBTN_CANCEL_EXPRESSIONTop=true;
@@ -113,6 +115,10 @@ public labelDEFAULT_COLORSTop=true;
 public labelDEFAULT_COLORSVisible=true;
 public labelBLINK_RATETop=true;
 public labelBLINK_RATEVisible=true;
+public labelBROWSE_WEBTop=true;
+public labelBROWSE_WEBVisible=true;
+public labelBROWSE_FILETop=true;
+public labelBROWSE_FILEVisible=true;
 
 public visibleANIMATION_EXPRESSION_ID = false;
 public visibleANIMATION_TYPE = true;
@@ -125,6 +131,8 @@ public visibleBTN_CANCEL_EXPRESSION = false;
 public visibleBTN_SAVE_EXPRESSION = false;
 public visibleDEFAULT_COLORS = true;
 public visibleBLINK_RATE = true;
+public visibleBROWSE_WEB = true;
+public visibleBROWSE_FILE = true;
 
 public disableANIMATION_EXPRESSION_ID = false;
 public disableANIMATION_TYPE = false;
@@ -137,6 +145,8 @@ public disableBTN_CANCEL_EXPRESSION = false;
 public disableBTN_SAVE_EXPRESSION = false;
 public disableDEFAULT_COLORS = false;
 public disableBLINK_RATE = false;
+public disableBROWSE_WEB = false;
+public disableBROWSE_FILE = false;
 
 public variableBTN_CANCEL_EXPRESSION;
 public variableBTN_SAVE_EXPRESSION;
@@ -230,6 +240,8 @@ public variableBTN_SAVE_EXPRESSION;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
+    this.ON_CHANGE();
+    
     if (this.componentConfig_output) {
       const wasDirty = this.componentConfig_output.isDirty;
       this.componentConfig_output = new componentConfigDef();
@@ -389,10 +401,10 @@ public variableBTN_SAVE_EXPRESSION;
        this.tabstrip.selectTab(nextTab);
     }
     this.starServices.callltransformForTreeView(this);
-
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
-
       
+ this.lkpArrTAG= this.starlib1.tagsDefinition;
+
    }
 
   public onNew(e:any): void {
@@ -562,7 +574,7 @@ public variableBTN_SAVE_EXPRESSION;
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"TAG\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FROM SOM_TABS_CODES WHERE CODENAME ='TAG' and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG",
 			"lkpArrName":"lkpArrTAG"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"EXPRESSION_STATE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrEXPRESSION_STATE"}];
@@ -719,15 +731,51 @@ async WHEN_OUTPUT(ComponentConfig){
   }
   async WHEN_NOTIFY(ComponentConfig){
     if (ComponentConfig.title != null && this.animationType == "") {
-    console.log("WWHEN_NOTIFY:ComponentConfig:EXP:1:", 
-    ComponentConfig.title, "this.title:", this.title)
+    console.log("WWHEN_NOTIFY:ComponentConfig:EXP:1:",
+        ComponentConfig.title, "this.title:", this.title)
     this.animationType = ComponentConfig.title;
 }
 if (ComponentConfig.screenTitle != null) {
-    console.log("WHEN_NOTIFY:ComponentConfig:EXP:2:", 
-    ComponentConfig.screenTitle, "this.title:", this.title)
+    console.log("WHEN_NOTIFY:ComponentConfig:EXP:2:",
+        ComponentConfig.screenTitle, "this.title:", this.title)
     this.animationType = ComponentConfig.screenTitle;
 }
+console.log("this.animationType:",this.animationType);
+this.visibleBROWSE_WEB = false;
+this.visibleBROWSE_FILE = false;
+switch (this.animationType) {
+    case 'Visibility':
+        this.visibleDEFAULT_COLORS = false;
+        this.visibleBLINK_RATE = false;
+        break;
+    case 'Fill':
+    case 'Rotation':
+    case 'Width':
+    case 'Height':
+    case 'Horizontal Position':
+    case 'Vertical Position':
+    case 'Horizontal Slider':
+    case 'Vertical Slider':
+        this.visibleDEFAULT_COLORS = false;
+        this.visibleBLINK_RATE = false;
+        this.visibleEXPRESSION_STATE = false;
+        break;
+     case 'Hyperlink':
+        this.visibleEXPRESSION_STATE = false;
+        this.visibleBROWSE_WEB = true;
+        this.visibleBROWSE_FILE = true;
+        break;
+     case 'Color':
+        this.visibleEXPRESSION_STATE = false;
+        this.visibleDEFAULT_COLORS = false;
+        this.visibleBLINK_RATE = false;
+
+        break;
+
+    default:
+        break;
+}
+
 
 
   }
@@ -771,6 +819,44 @@ if (ComponentConfig.screenTitle != null) {
    
 
 }
+async ON_CHANGE(){
+  function norm(v: any): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") {
+    // treat NaN consistently
+    if (Number.isNaN(v)) return "NaN";
+    return String(v);
+  }
+  if (typeof v === "boolean") return String(v);   // "true"/"false"
+  if (typeof v === "string") return v.trim();     // drop stray whitespace
+  // objects/arrays: fall back to JSON so two different objects don't collapse
+  try { return JSON.stringify(v); } catch { return String(v); }
+}
+
+function flatEqual(a: any, b: any): boolean {
+  const ak = Object.keys(a ?? {}), bk = Object.keys(b ?? {});
+  if (ak.length !== bk.length) return false;
+  return ak.every(k =>
+    Object.prototype.hasOwnProperty.call(b, k) &&
+    norm(a[k]) === norm(b[k])
+  );
+}
+    if (this.form.dirty == true){
+    
+    const equal = flatEqual(this.form.value, this.originalData);
+    console.log("on_change:", equal,  this.form.value,this.originalData)
+    let masterParams ={
+      data:{
+      action : "onChange",
+      equal : equal,
+      ANIMATION_TYPE : this.animationType,
+      }
+    }
+    this.children = ['app-scd-adg-animations'];
+    this.commonCallStarNotify(masterParams);
+    
+  }
+}
  async ON_CLICK(formGroup){
      
 
@@ -811,6 +897,7 @@ if (existingIndex !== -1) {
   }
   async  POST_QUERY(formGroup){
     
+this.originalData = this.form.value;
     
   }
   async  PRE_DELETE(formGroup:any){
@@ -1043,6 +1130,46 @@ async WHEN_VALIDATE_ITEM_BLINK_RATE(value) {
  async ON_CLICK_BLINK_RATE(event){
 
 }
+
+async WHEN_VALIDATE_ITEM_BROWSE_WEB(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['BROWSE_WEB'] != "undefined" ) 
+      this.form.controls['BROWSE_WEB'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['BROWSE_WEB'] != "undefined" ) 
+     this.form.get('BROWSE_WEB').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_BROWSE_WEB(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_BROWSE_FILE(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['BROWSE_FILE'] != "undefined" ) 
+      this.form.controls['BROWSE_FILE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['BROWSE_FILE'] != "undefined" ) 
+     this.form.get('BROWSE_FILE').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_BROWSE_FILE(event){
+
+}
  
  async onChange_ANIMATION_EXPRESSION_ID(event:any) { 
  var value = event.target.value; 
@@ -1124,8 +1251,21 @@ async WHEN_VALIDATE_ITEM_BLINK_RATE(value) {
  await   this.WHEN_VALIDATE_ITEM_BLINK_RATE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
- }
+ } 
+ async onValueChange_BROWSE_WEB(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_BROWSE_WEB(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
+ async onValueChange_BROWSE_FILE(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_BROWSE_FILE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  }
 public animationType = "";
+public originalData;
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;
@@ -1141,7 +1281,7 @@ public DSP_WEBCAMConfig!: componentConfigDef;
 public att_arr = [];
 public img_arr = [];
 public multiselect_arr = [];
-public multiselect_tree_arr = [];
+public multiselect_tree_arr = ["TAG"];
 public AttDwnUrl = "";
 public uploadimage = false;
 public showIcon=true;

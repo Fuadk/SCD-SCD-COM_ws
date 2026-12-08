@@ -1,3 +1,19 @@
+ export class scdanimationExpressionScdScdAnimationExpressionForm{
+	public ANIMATION_EXPRESSION_ID = '';
+	public EXPRESSION = '';
+	public TAG = '';
+	public EXPRESSION_BUTTON = '';
+	public DEFAULT_COLORS = '';
+	public BLINK_RATE = '';
+	public EXPRESSION_STATE = '';
+	public ANIMATION_TYPE = '';
+	public SHAPE_ID = '';
+	public BROWSE_WEB = '';
+	public BROWSE_FILE = '';
+
+}
+
+
  export class scdalarmScdAnimColorDef{
 }
  export class scdalarmScdAnimRangeDef{
@@ -33,14 +49,13 @@
 	public ANCHOR_WIDTH = '';
 	public ANCHOR_HEIGHT = '';
 	public FILL_DIRECTION = '';
-	public BROWSE_WEB = '';
-	public BROWSE_FILE = '';
 	public EXPRESSION_RANGE = '';
 	public ANIMATION_TYPE = '';
 	public SHAPE_ID = '';
 	public INSIDE_ONLY = '';
 
 }
+
 
 
 
@@ -56,8 +71,11 @@
 	public EXPRESSION_STATE = '';
 	public ANIMATION_TYPE = '';
 	public SHAPE_ID = '';
+	public BROWSE_WEB = '';
+	public BROWSE_FILE = '';
 
 }
+
 
 
 

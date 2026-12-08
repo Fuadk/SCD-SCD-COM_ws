@@ -5,11 +5,5 @@ ul.k-radio-list-horizontal {
   row-gap: 2px;
   justify-content: start;
 
-  > li.k-radio-item {
-    // hide the text label but keep the radio input
-    > kendo-label,
-    > .kendo-label {
-      display: none !important;
-    }
-  }
+
 }

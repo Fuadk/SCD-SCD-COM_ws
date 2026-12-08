@@ -17,10 +17,9 @@ import { scdanimationRangeScdArdAnimationRange , componentConfigDef} from '@mode
 
  const createFormGroup = (dataItem:any) => new FormGroup({
 'ANIMATION_RANGE_ID' : new FormControl(dataItem.ANIMATION_RANGE_ID  , ) ,
-'EXPRESSION_RANGE' : new FormControl(dataItem.EXPRESSION_RANGE  , ) ,
 'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) ,
 'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
-'INSIDE_ONLY' : new FormControl(dataItem.INSIDE_ONLY  , ) ,
+'EXPRESSION_RANGE' : new FormControl(dataItem.EXPRESSION_RANGE  , ) ,
 'ROTATION_DEGREE_AT_MINIMUM' : new FormControl(dataItem.ROTATION_DEGREE_AT_MINIMUM  , ) ,
 'ROTATION_DEGREE_AT_MAXIMUM' : new FormControl(dataItem.ROTATION_DEGREE_AT_MAXIMUM  , ) ,
 'USE_CONSTANT_MIN' : new FormControl(dataItem.USE_CONSTANT_MIN  , ) ,
@@ -32,8 +31,7 @@ import { scdanimationRangeScdArdAnimationRange , componentConfigDef} from '@mode
 'ANCHOR_WIDTH' : new FormControl(dataItem.ANCHOR_WIDTH  , ) ,
 'ANCHOR_HEIGHT' : new FormControl(dataItem.ANCHOR_HEIGHT  , ) ,
 'FILL_DIRECTION' : new FormControl(dataItem.FILL_DIRECTION  , ) ,
-'BROWSE_WEB' : new FormControl(dataItem.BROWSE_WEB  , ) ,
-'BROWSE_FILE' : new FormControl(dataItem.BROWSE_FILE  , ) 
+'INSIDE_ONLY' : new FormControl(dataItem.INSIDE_ONLY  , ) 
 });
 
 declare function getParamConfig():any;
@@ -102,14 +100,12 @@ export class ScdAnimationRangeScdArdAnimationRangeFormComponent {
   public FormStepsArr = [] ;
 public labelANIMATION_RANGE_IDTop=true;
 public labelANIMATION_RANGE_IDVisible=true;
-public labelEXPRESSION_RANGETop=true;
-public labelEXPRESSION_RANGEVisible=true;
 public labelANIMATION_TYPETop=true;
 public labelANIMATION_TYPEVisible=true;
 public labelSHAPE_IDTop=true;
 public labelSHAPE_IDVisible=true;
-public labelINSIDE_ONLYTop=true;
-public labelINSIDE_ONLYVisible=true;
+public labelEXPRESSION_RANGETop=true;
+public labelEXPRESSION_RANGEVisible=true;
 public labelROTATION_DEGREE_AT_MINIMUMTop=true;
 public labelROTATION_DEGREE_AT_MINIMUMVisible=true;
 public labelROTATION_DEGREE_AT_MAXIMUMTop=true;
@@ -123,7 +119,7 @@ public labelREAD_FROM_TAG_MINVisible=true;
 public labelREAD_FROM_TAG_MAXTop=true;
 public labelREAD_FROM_TAG_MAXVisible=true;
 public labelCENTER_OF_ROTATIONTop=true;
-public labelCENTER_OF_ROTATIONVisible=false;
+public labelCENTER_OF_ROTATIONVisible=true;
 public labelCENTER_OF_ROTATION_VALUETop=true;
 public labelCENTER_OF_ROTATION_VALUEVisible=true;
 public labelANCHOR_WIDTHTop=true;
@@ -132,16 +128,13 @@ public labelANCHOR_HEIGHTTop=true;
 public labelANCHOR_HEIGHTVisible=true;
 public labelFILL_DIRECTIONTop=true;
 public labelFILL_DIRECTIONVisible=true;
-public labelBROWSE_WEBTop=true;
-public labelBROWSE_WEBVisible=true;
-public labelBROWSE_FILETop=true;
-public labelBROWSE_FILEVisible=true;
+public labelINSIDE_ONLYTop=true;
+public labelINSIDE_ONLYVisible=true;
 
 public visibleANIMATION_RANGE_ID = true;
-public visibleEXPRESSION_RANGE = true;
 public visibleANIMATION_TYPE = true;
 public visibleSHAPE_ID = true;
-public visibleINSIDE_ONLY = true;
+public visibleEXPRESSION_RANGE = true;
 public visibleROTATION_DEGREE_AT_MINIMUM = true;
 public visibleROTATION_DEGREE_AT_MAXIMUM = true;
 public visibleUSE_CONSTANT_MIN = true;
@@ -153,14 +146,12 @@ public visibleCENTER_OF_ROTATION_VALUE = true;
 public visibleANCHOR_WIDTH = true;
 public visibleANCHOR_HEIGHT = true;
 public visibleFILL_DIRECTION = true;
-public visibleBROWSE_WEB = true;
-public visibleBROWSE_FILE = true;
+public visibleINSIDE_ONLY = true;
 
 public disableANIMATION_RANGE_ID = false;
-public disableEXPRESSION_RANGE = false;
 public disableANIMATION_TYPE = false;
 public disableSHAPE_ID = false;
-public disableINSIDE_ONLY = false;
+public disableEXPRESSION_RANGE = false;
 public disableROTATION_DEGREE_AT_MINIMUM = false;
 public disableROTATION_DEGREE_AT_MAXIMUM = false;
 public disableUSE_CONSTANT_MIN = false;
@@ -172,8 +163,7 @@ public disableCENTER_OF_ROTATION_VALUE = false;
 public disableANCHOR_WIDTH = false;
 public disableANCHOR_HEIGHT = false;
 public disableFILL_DIRECTION = false;
-public disableBROWSE_WEB = false;
-public disableBROWSE_FILE = false;
+public disableINSIDE_ONLY = false;
 
 
   
@@ -265,6 +255,8 @@ public disableBROWSE_FILE = false;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
+    this.ON_CHANGE();
+    
     if (this.componentConfig_output) {
       const wasDirty = this.componentConfig_output.isDirty;
       this.componentConfig_output = new componentConfigDef();
@@ -424,9 +416,7 @@ public disableBROWSE_FILE = false;
        this.tabstrip.selectTab(nextTab);
     }
     this.starServices.callltransformForTreeView(this);
-
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
-
       
    }
 
@@ -597,21 +587,29 @@ public disableBROWSE_FILE = false;
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"EXPRESSION_RANGE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"EXPRESSION_RANGE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODE ",
 			"lkpArrName":"lkpArrEXPRESSION_RANGE"},
+	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FROM SOM_TABS_CODES WHERE CODENAME ='READ_FROM_TAG_MIN' and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG",
+			"lkpArrName":"lkpArrREAD_FROM_TAG_MIN"},
+	{"statment":"SELECT CODE, CODETEXT_LANG, CODEVALUE_LANG FROM SOM_TABS_CODES WHERE CODENAME ='READ_FROM_TAG_MAX' and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG",
+			"lkpArrName":"lkpArrREAD_FROM_TAG_MAX"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"CENTER_OF_ROTATION\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrCENTER_OF_ROTATION"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"ANCHOR_WIDTH\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"ANCHOR_WIDTH\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODE",
 			"lkpArrName":"lkpArrANCHOR_WIDTH"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"ANCHOR_HEIGHT\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrANCHOR_HEIGHT"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"FILL_DIRECTION\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"FILL_DIRECTION\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODE",
 			"lkpArrName":"lkpArrFILL_DIRECTION"}];
  if (this.lookupArrDef.length > 0)
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
 
 public lkpArrEXPRESSION_RANGE = [];
+
+public lkpArrREAD_FROM_TAG_MIN = [];
+
+public lkpArrREAD_FROM_TAG_MAX = [];
 
 public lkpArrCENTER_OF_ROTATION = [];
 
@@ -623,6 +621,16 @@ public lkpArrFILL_DIRECTION = [];
 
 public lkpArrGetEXPRESSION_RANGE(CODE: any): any {
 var rec = this.lkpArrEXPRESSION_RANGE.find((x:any) => x.CODE === CODE);
+return rec;
+}
+
+public lkpArrGetREAD_FROM_TAG_MIN(CODE: any): any {
+var rec = this.lkpArrREAD_FROM_TAG_MIN.find((x:any) => x.CODE === CODE);
+return rec;
+}
+
+public lkpArrGetREAD_FROM_TAG_MAX(CODE: any): any {
+var rec = this.lkpArrREAD_FROM_TAG_MAX.find((x:any) => x.CODE === CODE);
 return rec;
 }
 
@@ -660,8 +668,6 @@ this.form.get('ROTATION_DEGREE_AT_MAXIMUM').valueChanges.subscribe(val => {
 this.form.get('USE_CONSTANT_MIN').valueChanges.subscribe(val => {
 });
 this.form.get('USE_CONSTANT_MAX').valueChanges.subscribe(val => {
-});
-this.form.get('READ_FROM_TAG_MIN').valueChanges.subscribe(val => {
 });
 this.form.get('CENTER_OF_ROTATION_VALUE').valueChanges.subscribe(val => {
 });
@@ -789,17 +795,80 @@ async WHEN_OUTPUT(ComponentConfig){
   }
   async WHEN_NOTIFY(ComponentConfig){
     if (ComponentConfig.title != null && this.animationType == "") {
-    console.log("WWHEN_NOTIFY:ComponentConfig:RANGE:1:", 
-    ComponentConfig.title, "this.title:", this.title)
+    console.log("WWHEN_NOTIFY:ComponentConfig:RANGE:1:",
+        ComponentConfig.title, "this.title:", this.title)
     this.animationType = ComponentConfig.title;
 }
 if (ComponentConfig.screenTitle != null) {
-    console.log("WHEN_NOTIFY:ComponentConfig:RANGE:2:", 
-    ComponentConfig.screenTitle, "this.title:", this.title)
+    console.log("WHEN_NOTIFY:ComponentConfig:RANGE:2:",
+        ComponentConfig.screenTitle, "this.title:", this.title)
     this.animationType = ComponentConfig.screenTitle;
 }
 
+switch (this.animationType) {
+    case 'Fill':
+        this.visibleUSE_CONSTANT_MIN = false;
+        this.visibleUSE_CONSTANT_MAX = false;
+        this.visibleREAD_FROM_TAG_MIN = false;
+        this.visibleREAD_FROM_TAG_MAX = false;
+        this.visibleCENTER_OF_ROTATION = false;
+        this.visibleCENTER_OF_ROTATION_VALUE = false;
+        this.visibleANCHOR_WIDTH = false;
+        this.visibleANCHOR_HEIGHT = false;
+          break;
+    case 'Rotation':
+        this.visibleUSE_CONSTANT_MIN = false;
+        this.visibleUSE_CONSTANT_MAX = false;
+        this.visibleREAD_FROM_TAG_MIN = false;
+        this.visibleREAD_FROM_TAG_MAX = false;
+        this.visibleANCHOR_WIDTH = false;
+        this.visibleANCHOR_HEIGHT = false;
+        this.visibleFILL_DIRECTION = false;
+        this.visibleINSIDE_ONLY = false;
+        break;
+    case 'Width':
+        this.visibleUSE_CONSTANT_MIN = false;
+        this.visibleUSE_CONSTANT_MAX = false;
+        this.visibleREAD_FROM_TAG_MIN = false;
+        this.visibleREAD_FROM_TAG_MAX = false;
+        this.visibleCENTER_OF_ROTATION = false;
+        this.visibleCENTER_OF_ROTATION_VALUE = false;
+        this.visibleANCHOR_HEIGHT = false;
+        this.visibleFILL_DIRECTION = false;
+        this.visibleINSIDE_ONLY = false;
+        break;
+    case 'Height':
+        this.visibleUSE_CONSTANT_MIN = false;
+        this.visibleUSE_CONSTANT_MAX = false;
+        this.visibleREAD_FROM_TAG_MIN = false;
+        this.visibleREAD_FROM_TAG_MAX = false;
+        this.visibleCENTER_OF_ROTATION = false;
+        this.visibleCENTER_OF_ROTATION_VALUE = false;
+        this.visibleANCHOR_WIDTH = false;
+        this.visibleFILL_DIRECTION = false;
+        this.visibleINSIDE_ONLY = false;
+        break;
+    case 'Hyperlink':
+    case 'Horizontal Position':
+    case 'Vertical Position':
+    case 'Horizontal Slider':
+    case 'Vertical Slider':
+        this.visibleUSE_CONSTANT_MIN = false;
+        this.visibleUSE_CONSTANT_MAX = false;
+        this.visibleREAD_FROM_TAG_MIN = false;
+        this.visibleREAD_FROM_TAG_MAX = false;
+        this.visibleCENTER_OF_ROTATION = false;
+        this.visibleCENTER_OF_ROTATION_VALUE = false;
+        this.visibleANCHOR_WIDTH = false;
+        this.visibleANCHOR_HEIGHT = false;
+        this.visibleFILL_DIRECTION = false;
+        this.visibleINSIDE_ONLY = false;
 
+        break;
+
+    default:
+        break;
+}
   }
   async WHEN_NEW_FORM_INSTANCE(){
     	// if (!this.isChild){
@@ -834,6 +903,44 @@ if (ComponentConfig.screenTitle != null) {
   async KEY_COMMIT(){
    
 
+}
+async ON_CHANGE(){
+  function norm(v: any): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") {
+    // treat NaN consistently
+    if (Number.isNaN(v)) return "NaN";
+    return String(v);
+  }
+  if (typeof v === "boolean") return String(v);   // "true"/"false"
+  if (typeof v === "string") return v.trim();     // drop stray whitespace
+  // objects/arrays: fall back to JSON so two different objects don't collapse
+  try { return JSON.stringify(v); } catch { return String(v); }
+}
+
+function flatEqual(a: any, b: any): boolean {
+  const ak = Object.keys(a ?? {}), bk = Object.keys(b ?? {});
+  if (ak.length !== bk.length) return false;
+  return ak.every(k =>
+    Object.prototype.hasOwnProperty.call(b, k) &&
+    norm(a[k]) === norm(b[k])
+  );
+}
+    if (this.form.dirty == true){
+    
+    const equal = flatEqual(this.form.value, this.originalData);
+    console.log("on_change:", equal,  this.form.value,this.originalData)
+    let masterParams ={
+      data:{
+      action : "onChange",
+      equal : equal,
+      ANIMATION_TYPE : this.animationType,
+      }
+    }
+    this.children = ['app-scd-adg-animations'];
+    this.commonCallStarNotify(masterParams);
+    
+  }
 }
  async ON_CLICK(formGroup){
      
@@ -875,7 +982,7 @@ if (existingIndex !== -1) {
   }
   async  POST_QUERY(formGroup){
     
-console.log ("animation:this.form.value:",this.form.value)
+this.originalData = this.form.value;
 
 
     
@@ -908,26 +1015,6 @@ async WHEN_VALIDATE_ITEM_ANIMATION_RANGE_ID(value) {
  }
 
  async ON_CLICK_ANIMATION_RANGE_ID(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_EXPRESSION_RANGE(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['EXPRESSION_RANGE'] != "undefined" ) 
-      this.form.controls['EXPRESSION_RANGE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['EXPRESSION_RANGE'] != "undefined" ) 
-     this.form.get('EXPRESSION_RANGE').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_EXPRESSION_RANGE(event){
 
 }
 
@@ -971,23 +1058,23 @@ async WHEN_VALIDATE_ITEM_SHAPE_ID(value) {
 
 }
 
-async WHEN_VALIDATE_ITEM_INSIDE_ONLY(value) {
+async WHEN_VALIDATE_ITEM_EXPRESSION_RANGE(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['INSIDE_ONLY'] != "undefined" ) 
-      this.form.controls['INSIDE_ONLY'].setErrors({invalid: true}); 
+ if (typeof this.form.controls['EXPRESSION_RANGE'] != "undefined" ) 
+      this.form.controls['EXPRESSION_RANGE'].setErrors({invalid: true}); 
  // Code goes here 
  
 
  if ( this.FORM_TRIGGER_FAILURE == true) 
  return; 
  
- if (typeof this.form.controls['INSIDE_ONLY'] != "undefined" ) 
-     this.form.get('INSIDE_ONLY').updateValueAndValidity();
+ if (typeof this.form.controls['EXPRESSION_RANGE'] != "undefined" ) 
+     this.form.get('EXPRESSION_RANGE').updateValueAndValidity();
  this.form.updateValueAndValidity(); 
  }
 
- async ON_CLICK_INSIDE_ONLY(event){
+ async ON_CLICK_EXPRESSION_RANGE(event){
 
 }
 
@@ -1211,53 +1298,23 @@ async WHEN_VALIDATE_ITEM_FILL_DIRECTION(value) {
 
 }
 
-async WHEN_VALIDATE_ITEM_BROWSE_WEB(value) {
+async WHEN_VALIDATE_ITEM_INSIDE_ONLY(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['BROWSE_WEB'] != "undefined" ) 
-      this.form.controls['BROWSE_WEB'].setErrors({invalid: true}); 
+ if (typeof this.form.controls['INSIDE_ONLY'] != "undefined" ) 
+      this.form.controls['INSIDE_ONLY'].setErrors({invalid: true}); 
  // Code goes here 
  
 
  if ( this.FORM_TRIGGER_FAILURE == true) 
  return; 
  
- if (typeof this.form.controls['BROWSE_WEB'] != "undefined" ) 
-     this.form.get('BROWSE_WEB').updateValueAndValidity();
+ if (typeof this.form.controls['INSIDE_ONLY'] != "undefined" ) 
+     this.form.get('INSIDE_ONLY').updateValueAndValidity();
  this.form.updateValueAndValidity(); 
  }
 
- async ON_CLICK_BROWSE_WEB(event){
-await this.starServices.sleep(200);
-this.starServices.sessionParams['NAVIGATE_DATA'] = this.form.value;
-console.log ('NAVIGATE:NAVIGATE_DATA', this.starServices.sessionParams['NAVIGATE_DATA'] );
-let routerLink =  'scd3_';
-this.router.navigate(['/' + routerLink] , { skipLocationChange: true });
-
-}
-
-async WHEN_VALIDATE_ITEM_BROWSE_FILE(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['BROWSE_FILE'] != "undefined" ) 
-      this.form.controls['BROWSE_FILE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['BROWSE_FILE'] != "undefined" ) 
-     this.form.get('BROWSE_FILE').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_BROWSE_FILE(event){
-await this.starServices.sleep(200);
-this.starServices.sessionParams['NAVIGATE_DATA'] = this.form.value;
-console.log ('NAVIGATE:NAVIGATE_DATA', this.starServices.sessionParams['NAVIGATE_DATA'] );
-let routerLink =  'scd3_';
-this.router.navigate(['/' + routerLink] , { skipLocationChange: true });
+ async ON_CLICK_INSIDE_ONLY(event){
 
 }
  
@@ -1267,15 +1324,6 @@ this.router.navigate(['/' + routerLink] , { skipLocationChange: true });
  	return;  
     this.FORM_TRIGGER_FAILURE = false;	
  await   this.WHEN_VALIDATE_ITEM_ANIMATION_RANGE_ID(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
- } 
- async onChange_EXPRESSION_RANGE(event:any) { 
- var value = event.target.value; 
- if ((value == null) || (value == '')) 	
- 	return;  
-    this.FORM_TRIGGER_FAILURE = false;	
- await   this.WHEN_VALIDATE_ITEM_EXPRESSION_RANGE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
@@ -1297,12 +1345,12 @@ this.router.navigate(['/' + routerLink] , { skipLocationChange: true });
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
- async onChange_INSIDE_ONLY(event:any) { 
+ async onChange_EXPRESSION_RANGE(event:any) { 
  var value = event.target.value; 
  if ((value == null) || (value == '')) 	
  	return;  
     this.FORM_TRIGGER_FAILURE = false;	
- await   this.WHEN_VALIDATE_ITEM_INSIDE_ONLY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ await   this.WHEN_VALIDATE_ITEM_EXPRESSION_RANGE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
@@ -1342,15 +1390,12 @@ this.router.navigate(['/' + routerLink] , { skipLocationChange: true });
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
- async onChange_READ_FROM_TAG_MIN(event:any) { 
- var value = event.target.value; 
- if ((value == null) || (value == '')) 	
- 	return;  
-    this.FORM_TRIGGER_FAILURE = false;	
- await   this.WHEN_VALIDATE_ITEM_READ_FROM_TAG_MIN(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ async onValueChange_READ_FROM_TAG_MIN(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_READ_FROM_TAG_MIN(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
- } 
+  } 
  async onValueChange_READ_FROM_TAG_MAX(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_READ_FROM_TAG_MAX(value); if ( this.FORM_TRIGGER_FAILURE) return; 
@@ -1402,19 +1447,17 @@ this.router.navigate(['/' + routerLink] , { skipLocationChange: true });
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
- async onValueChange_BROWSE_WEB(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_BROWSE_WEB(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ async onChange_INSIDE_ONLY(event:any) { 
+ var value = event.target.value; 
+ if ((value == null) || (value == '')) 	
+ 	return;  
+    this.FORM_TRIGGER_FAILURE = false;	
+ await   this.WHEN_VALIDATE_ITEM_INSIDE_ONLY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
-  } 
- async onValueChange_BROWSE_FILE(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_BROWSE_FILE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  }
+ }
 public animationType ="";
+public originalData;
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;

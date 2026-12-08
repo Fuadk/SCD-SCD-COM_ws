@@ -413,6 +413,8 @@ import { ScdAnimColorDefComponent } from '../components/SCD/scd-anim-color-def/s
 import { ScdAnimRangeDefComponent } from '../components/SCD/scd-anim-range-def/scd-anim-range-def.component';
 import { ScdAnimationPropertiesComponent } from '../components/SCD/scd-animation-properties/scd-animation-properties.component';
 
+
+import { ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent } from '../components/SCD/scd-scd-animation-expression-form/scd-scd-animation-expression-form.component';
 const scdRoutes: Routes = [
  
 
@@ -748,6 +750,8 @@ const scdRoutes: Routes = [
 		{ path: 'scd_anim_range_def', component: ScdAnimRangeDefComponent },
 		{ path: 'scd_animation_properties', component: ScdAnimationPropertiesComponent },
 		
+
+		{ path: 'scd_scd_animation_expression_form', component: ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent },
 ];
 
 
@@ -1087,6 +1091,8 @@ const scdRoutes: Routes = [
 		ScdAnimRangeDefComponent,
 		ScdAnimationPropertiesComponent,
 		
+
+		ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent,
   ],
   
   imports: [

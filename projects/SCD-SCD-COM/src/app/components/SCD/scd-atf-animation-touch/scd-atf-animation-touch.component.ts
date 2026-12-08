@@ -112,14 +112,14 @@ public labelRELEASE_ACTION_BUTTONTop=false;
 public labelRELEASE_ACTION_BUTTONVisible=true;
 public labelTOUCH_STYLETop=false;
 public labelTOUCH_STYLEVisible=true;
-public labelCONFIRM_ACTIONTop=false;
-public labelCONFIRM_ACTIONVisible=true;
-public labelCONFIGURETop=false;
-public labelCONFIGUREVisible=true;
 public labelRESET_TOUCHTop=false;
 public labelRESET_TOUCHVisible=true;
 public labelTEST_TOUCHTop=false;
 public labelTEST_TOUCHVisible=true;
+public labelCONFIRM_ACTIONTop=false;
+public labelCONFIRM_ACTIONVisible=true;
+public labelCONFIGURETop=false;
+public labelCONFIGUREVisible=true;
 public labelREPEAT_RATETop=false;
 public labelREPEAT_RATEVisible=true;
 
@@ -132,10 +132,10 @@ public visibleREPEAT_ACTION_BUTTON = true;
 public visibleRELEASE_ACTION = true;
 public visibleRELEASE_ACTION_BUTTON = true;
 public visibleTOUCH_STYLE = true;
-public visibleCONFIRM_ACTION = true;
-public visibleCONFIGURE = true;
 public visibleRESET_TOUCH = false;
 public visibleTEST_TOUCH = false;
+public visibleCONFIRM_ACTION = true;
+public visibleCONFIGURE = true;
 public visibleREPEAT_RATE = true;
 
 public disableANIMATION_TOUCH_ID = false;
@@ -147,10 +147,10 @@ public disableREPEAT_ACTION_BUTTON = false;
 public disableRELEASE_ACTION = false;
 public disableRELEASE_ACTION_BUTTON = false;
 public disableTOUCH_STYLE = false;
-public disableCONFIRM_ACTION = false;
-public disableCONFIGURE = false;
 public disableRESET_TOUCH = false;
 public disableTEST_TOUCH = false;
+public disableCONFIRM_ACTION = false;
+public disableCONFIGURE = false;
 public disableREPEAT_RATE = false;
 
 public variableRESET_TOUCH;
@@ -245,6 +245,8 @@ public variableTEST_TOUCH;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
+    this.ON_CHANGE();
+    
     if (this.componentConfig_output) {
       const wasDirty = this.componentConfig_output.isDirty;
       this.componentConfig_output = new componentConfigDef();
@@ -404,9 +406,7 @@ public variableTEST_TOUCH;
        this.tabstrip.selectTab(nextTab);
     }
     this.starServices.callltransformForTreeView(this);
-
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
-
       
    }
 
@@ -767,6 +767,44 @@ async WHEN_OUTPUT(ComponentConfig){
    
 
 }
+async ON_CHANGE(){
+  function norm(v: any): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") {
+    // treat NaN consistently
+    if (Number.isNaN(v)) return "NaN";
+    return String(v);
+  }
+  if (typeof v === "boolean") return String(v);   // "true"/"false"
+  if (typeof v === "string") return v.trim();     // drop stray whitespace
+  // objects/arrays: fall back to JSON so two different objects don't collapse
+  try { return JSON.stringify(v); } catch { return String(v); }
+}
+
+function flatEqual(a: any, b: any): boolean {
+  const ak = Object.keys(a ?? {}), bk = Object.keys(b ?? {});
+  if (ak.length !== bk.length) return false;
+  return ak.every(k =>
+    Object.prototype.hasOwnProperty.call(b, k) &&
+    norm(a[k]) === norm(b[k])
+  );
+}
+    if (this.form.dirty == true){
+    
+    const equal = flatEqual(this.form.value, this.originalData);
+    console.log("on_change:", equal,  this.form.value,this.originalData)
+    let masterParams ={
+      data:{
+      action : "onChange",
+      equal : equal,
+      ANIMATION_TYPE : this.animationType,
+      }
+    }
+    this.children = ['app-scd-adg-animations'];
+    this.commonCallStarNotify(masterParams);
+    
+  }
+}
  async ON_CLICK(formGroup){
      
 
@@ -806,7 +844,7 @@ if (existingIndex !== -1) {
    
   }
   async  POST_QUERY(formGroup){
-    
+    this.originalData = this.form.value;
     
   }
   async  PRE_DELETE(formGroup:any){
@@ -1000,46 +1038,6 @@ async WHEN_VALIDATE_ITEM_TOUCH_STYLE(value) {
 
 }
 
-async WHEN_VALIDATE_ITEM_CONFIRM_ACTION(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['CONFIRM_ACTION'] != "undefined" ) 
-      this.form.controls['CONFIRM_ACTION'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['CONFIRM_ACTION'] != "undefined" ) 
-     this.form.get('CONFIRM_ACTION').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_CONFIRM_ACTION(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_CONFIGURE(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['CONFIGURE'] != "undefined" ) 
-      this.form.controls['CONFIGURE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['CONFIGURE'] != "undefined" ) 
-     this.form.get('CONFIGURE').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_CONFIGURE(event){
-
-}
-
 async WHEN_VALIDATE_ITEM_RESET_TOUCH(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1077,6 +1075,46 @@ async WHEN_VALIDATE_ITEM_TEST_TOUCH(value) {
  }
 
  async ON_CLICK_TEST_TOUCH(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_CONFIRM_ACTION(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['CONFIRM_ACTION'] != "undefined" ) 
+      this.form.controls['CONFIRM_ACTION'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['CONFIRM_ACTION'] != "undefined" ) 
+     this.form.get('CONFIRM_ACTION').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_CONFIRM_ACTION(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_CONFIGURE(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['CONFIGURE'] != "undefined" ) 
+      this.form.controls['CONFIGURE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['CONFIGURE'] != "undefined" ) 
+     this.form.get('CONFIGURE').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_CONFIGURE(event){
 
 }
 
@@ -1163,6 +1201,18 @@ async WHEN_VALIDATE_ITEM_REPEAT_RATE(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
+ async onValueChange_RESET_TOUCH(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_RESET_TOUCH(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
+ async onValueChange_TEST_TOUCH(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_TEST_TOUCH(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
  async onChange_CONFIRM_ACTION(event:any) { 
  var value = event.target.value; 
  if ((value == null) || (value == '')) 	
@@ -1178,18 +1228,6 @@ async WHEN_VALIDATE_ITEM_REPEAT_RATE(value) {
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   } 
- async onValueChange_RESET_TOUCH(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_RESET_TOUCH(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  } 
- async onValueChange_TEST_TOUCH(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_TEST_TOUCH(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  } 
  async onChange_REPEAT_RATE(event:any) { 
  var value = event.target.value; 
  if ((value == null) || (value == '')) 	
@@ -1200,6 +1238,7 @@ async WHEN_VALIDATE_ITEM_REPEAT_RATE(value) {
   
  }
 public animationType ="";
+public originalData;
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;

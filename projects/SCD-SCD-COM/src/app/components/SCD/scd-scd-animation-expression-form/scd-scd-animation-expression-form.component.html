@@ -1,0 +1,185 @@
+<div>
+    <legend *ngIf="componentConfig.showToolBar"  class="k-form-legend">{{
+      componentConfig.title ? componentConfig.title :
+       this.starServices.getNLS([],"SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.component_title","SCD ANIMATION EXPRESSION FORM") }}</legend>
+<div class="form-toolbar"> </div>
+
+<kendo-toolbar class="form-toolbar" *ngIf="componentConfig.showToolBar">
+
+ 
+    <kendo-toolbar-button [icon]="'sliders'" [disabled]="isSearch"  text="{{isPhonePortrait ? null : starServices.getNLS([],'ENTER_QUERY','Filter')}}" title="{{starServices.getNLS([],'ENTER_QUERY','Filter')}}" (click)="enterQuery( form);" *ngIf="componentConfig.queryable"></kendo-toolbar-button>
+    <kendo-toolbar-button [icon]="'search'"  title="{{starServices.getNLS([],'EXECUTE_QUERY','Execute Query')}}"  (click)="executeQuery( form.value);" *ngIf="componentConfig.queryable"></kendo-toolbar-button>
+    <kendo-toolbar-button  [icon]="'cancel'"  title="{{starServices.getNLS([],'CANCEL','Cancel')}}"  (click)="onCancel($event)" *ngIf="componentConfig.queryable"></kendo-toolbar-button >
+
+    <kendo-toolbar-buttongroup selection="single" *ngIf="starServices.dataExits(this) && (componentConfig.queryable || componentConfig.navigable)">
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-double-60-right' : 'arrow-double-60-left'" title="{{starServices.getNLS([],'FIRST_RECORD','First Record')}}" (click)="goRecord( 'first');" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button>
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-60-right' : 'arrow-60-left'"  title="{{starServices.getNLS([],'PREVIOUS_RECORD','Previous Record')}}"  (click)="goRecord(  'prev');" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button>
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-60-left' : 'arrow-60-right'" title="{{starServices.getNLS([],'NEXT_RECORD','Next Record')}}"  (click)="goRecord('next')" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button >
+        <kendo-toolbar-button  [icon]="userLang === 'AR' ? 'arrow-double-60-left' : 'arrow-double-60-right'" title="{{starServices.getNLS([],'LAST_RECORD','Last Record')}}" (click)="goRecord('last')" *ngIf="componentConfig.navigable && !isSearch"></kendo-toolbar-button>
+    </kendo-toolbar-buttongroup>
+
+    <kendo-toolbar-button [icon]="'plus'" title="{{starServices.getNLS([],'INSERT_RECORD','Insert Record')}}" (click)="onNew($event);" *ngIf="componentConfig.insertable && !isSearch"></kendo-toolbar-button>
+
+    <kendo-toolbar-button kendoButton [icon]="'save'" title="{{starServices.getNLS([],'SAVE','Save')}}" (click)="saveChanges( form)" *ngIf="(starServices.dataExits(this)|| isNew) && !isChild && componentConfig.updateable && !isSearch"></kendo-toolbar-button>
+    <kendo-toolbar-button [icon]="'trash'" title="{{starServices.getNLS([],'DELETE_RECORD','Delete Record')}}" (click)="onRemove( form);" *ngIf=" starServices.dataExits(this) && componentConfig.removeable && !isSearch">Remove</kendo-toolbar-button>
+
+    <kendo-toolbar-button kendoButton  *ngIf="starServices.helpMsg !=='' "  text="{{starServices.helpMsg}}"    ></kendo-toolbar-button>     
+</kendo-toolbar>
+
+
+<kendo-pdf-export #pdf paperSize="A4" margin="2cm">
+ <div class="form-borders" > 
+    <form class="form-layout" [ngClass]="isPhonePortrait ? 'k-form k-form-horizontal-star' : 'k-form k-form-horizontal' "
+     [formGroup]="form" (click)="ON_CLICK(form.value)">
+    <!--fieldset class="form-fieldset"  class="k-form-fieldset" [disabled]="!componentConfig.enabled && !isSearch"-->
+    <fieldset class="form-fieldset"  class="k-form-fieldset" >
+
+
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelANIMATION_EXPRESSION_IDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANIMATION_EXPRESSION_ID >
+		<kendo-label *ngIf="(!labelANIMATION_EXPRESSION_IDTop && !isPhonePortrait) && labelANIMATION_EXPRESSION_IDVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.ANIMATION_EXPRESSION_ID','Animation Expression Id') + ' *'"></kendo-label>
+		<label *ngIf="(labelANIMATION_EXPRESSION_IDTop || isPhonePortrait) && labelANIMATION_EXPRESSION_IDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.ANIMATION_EXPRESSION_ID','Animation Expression Id') + ' *'}}</label>
+		<input   formControlName="ANIMATION_EXPRESSION_ID"
+ kendoTextBox  #ANIMATION_EXPRESSION_ID 
+		[readonly]="primarKeyReadOnlyArr.isANIMATION_EXPRESSION_IDreadOnly" [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.ANIMATION_EXPRESSION_ID_Hint','Please enter Animation Expression Id.')"
+		(click)="ON_CLICK_ANIMATION_EXPRESSION_ID($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_ANIMATION_EXPRESSION_ID($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelEXPRESSIONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleEXPRESSION >
+		<kendo-label *ngIf="(!labelEXPRESSIONTop && !isPhonePortrait) && labelEXPRESSIONVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION','Expression')"></kendo-label>
+		<label *ngIf="(labelEXPRESSIONTop || isPhonePortrait) && labelEXPRESSIONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION','Expression')}}</label>
+		<input   formControlName="EXPRESSION"
+ kendoTextBox  #EXPRESSION  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_Hint','Please enter Expression.')"
+		(click)="ON_CLICK_EXPRESSION($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_EXPRESSION($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelBROWSE_WEBTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBROWSE_WEB >
+		<kendo-label *ngIf="(!labelBROWSE_WEBTop && !isPhonePortrait) && labelBROWSE_WEBVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BROWSE_WEB','Browse web')"></kendo-label>
+		<label *ngIf="(labelBROWSE_WEBTop || isPhonePortrait) && labelBROWSE_WEBVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BROWSE_WEB','Browse web')}}</label>
+		<input   formControlName="BROWSE_WEB"
+ kendoTextBox  #BROWSE_WEB  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BROWSE_WEB_Hint','Please enter Browse web.')"
+		(click)="ON_CLICK_BROWSE_WEB($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_BROWSE_WEB($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelBROWSE_FILETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBROWSE_FILE >
+		<kendo-label *ngIf="(!labelBROWSE_FILETop && !isPhonePortrait) && labelBROWSE_FILEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BROWSE_FILE','Browse file')"></kendo-label>
+		<label *ngIf="(labelBROWSE_FILETop || isPhonePortrait) && labelBROWSE_FILEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BROWSE_FILE','Browse file')}}</label>
+		<input   formControlName="BROWSE_FILE"
+ kendoTextBox  #BROWSE_FILE  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BROWSE_FILE_Hint','Please enter Browse file.')"
+		(click)="ON_CLICK_BROWSE_FILE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_BROWSE_FILE($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelTAGTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleTAG >
+		<kendo-label *ngIf="(!labelTAGTop && !isPhonePortrait) && labelTAGVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.TAG','Tag')"></kendo-label>
+		<label *ngIf="(labelTAGTop || isPhonePortrait) && labelTAGVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.TAG','Tag')}}</label>
+		<input   formControlName="TAG"
+ kendoTextBox  #TAG  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.TAG_Hint','Please enter Tag.')"
+		(click)="ON_CLICK_TAG($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_TAG($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelEXPRESSION_BUTTONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleEXPRESSION_BUTTON >
+		<kendo-label *ngIf="(!labelEXPRESSION_BUTTONTop && !isPhonePortrait) && labelEXPRESSION_BUTTONVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_BUTTON','Expression Button')"></kendo-label>
+		<label *ngIf="(labelEXPRESSION_BUTTONTop || isPhonePortrait) && labelEXPRESSION_BUTTONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_BUTTON','Expression Button')}}</label>
+		<input   formControlName="EXPRESSION_BUTTON"
+ kendoTextBox  #EXPRESSION_BUTTON  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_BUTTON_Hint','Please enter Expression Button.')"
+		(click)="ON_CLICK_EXPRESSION_BUTTON($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_EXPRESSION_BUTTON($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelDEFAULT_COLORSTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleDEFAULT_COLORS >
+		<kendo-label *ngIf="(!labelDEFAULT_COLORSTop && !isPhonePortrait) && labelDEFAULT_COLORSVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.DEFAULT_COLORS','Default Colors')"></kendo-label>
+		<label *ngIf="(labelDEFAULT_COLORSTop || isPhonePortrait) && labelDEFAULT_COLORSVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.DEFAULT_COLORS','Default Colors')}}</label>
+		<input   formControlName="DEFAULT_COLORS"
+ kendoTextBox  #DEFAULT_COLORS  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.DEFAULT_COLORS_Hint','Please enter Default Colors.')"
+		(click)="ON_CLICK_DEFAULT_COLORS($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_DEFAULT_COLORS($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelBLINK_RATETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleBLINK_RATE >
+		<kendo-label *ngIf="(!labelBLINK_RATETop && !isPhonePortrait) && labelBLINK_RATEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BLINK_RATE','Blink Rate')"></kendo-label>
+		<label *ngIf="(labelBLINK_RATETop || isPhonePortrait) && labelBLINK_RATEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BLINK_RATE','Blink Rate')}}</label>
+		<input   formControlName="BLINK_RATE"
+ kendoTextBox  #BLINK_RATE  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.BLINK_RATE_Hint','Please enter Blink Rate.')"
+		(click)="ON_CLICK_BLINK_RATE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_BLINK_RATE($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelEXPRESSION_STATETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleEXPRESSION_STATE >
+		<kendo-label *ngIf="(!labelEXPRESSION_STATETop && !isPhonePortrait) && labelEXPRESSION_STATEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_STATE','Expression State')"></kendo-label>
+		<label *ngIf="(labelEXPRESSION_STATETop || isPhonePortrait) && labelEXPRESSION_STATEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_STATE','Expression State')}}</label>
+		<input   formControlName="EXPRESSION_STATE"
+ kendoTextBox  #EXPRESSION_STATE  [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.EXPRESSION_STATE_Hint','Please enter Expression State.')"
+		(click)="ON_CLICK_EXPRESSION_STATE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_EXPRESSION_STATE($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelANIMATION_TYPETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleANIMATION_TYPE >
+		<kendo-label *ngIf="(!labelANIMATION_TYPETop && !isPhonePortrait) && labelANIMATION_TYPEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.ANIMATION_TYPE','Animation Type') + ' *'"></kendo-label>
+		<label *ngIf="(labelANIMATION_TYPETop || isPhonePortrait) && labelANIMATION_TYPEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.ANIMATION_TYPE','Animation Type') + ' *'}}</label>
+		<input   formControlName="ANIMATION_TYPE"
+ kendoTextBox  #ANIMATION_TYPE
+		[ngClass]="{ 'ng-invalid-required  ng-touched': submitted && f.ANIMATION_TYPE.errors }"  required 
+		[readonly]="primarKeyReadOnlyArr.isANIMATION_TYPEreadOnly" [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.ANIMATION_TYPE_Hint','Please enter Animation Type.')"
+		(click)="ON_CLICK_ANIMATION_TYPE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_ANIMATION_TYPE($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelSHAPE_IDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSHAPE_ID >
+		<kendo-label *ngIf="(!labelSHAPE_IDTop && !isPhonePortrait) && labelSHAPE_IDVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.SHAPE_ID','Shape Id') + ' *'"></kendo-label>
+		<label *ngIf="(labelSHAPE_IDTop || isPhonePortrait) && labelSHAPE_IDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.SHAPE_ID','Shape Id') + ' *'}}</label>
+		<input   formControlName="SHAPE_ID"
+ kendoTextBox  #SHAPE_ID
+		[ngClass]="{ 'ng-invalid-required  ng-touched': submitted && f.SHAPE_ID.errors }"  required 
+		[readonly]="primarKeyReadOnlyArr.isSHAPE_IDreadOnly" [placeholder]="starServices.getNLS([],'SCD_SCD_ANIMATION_EXPRESSION_FORM.scdanimationExpressionScdScdAnimationExpressionForm.SHAPE_ID_Hint','Please enter Shape Id.')"
+		(click)="ON_CLICK_SHAPE_ID($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_SHAPE_ID($event)"      adaptiveMode="auto"  />
+	</kendo-formfield>
+</div>
+
+    </fieldset>
+    </form>
+    </div>
+    <app-dsp-upload (saveCompletedOutput)="this.starServices.att_img_saveFormCompletedHandler($event,this)"
+			[setComponentConfig_Input]="DSP_UPLOADConfig">
+		</app-dsp-upload>
+
+      <app-dsp-webcam (saveCompletedOutput)="this.starServices.att_img_saveFormCompletedHandler($event,this)"
+			[setComponentConfig_Input]="DSP_WEBCAMConfig">
+		</app-dsp-webcam>
+
+</kendo-pdf-export>
+</div>
+
+<div [hidden]="!showCodeDetails">
+	<kendo-dialog 
+	(close)="showCodeDetails=false;setlookupArrDef();" resizable="true" [minWidth]="800" [width]="700" [height]="500"
+	  title="Add Code">
+	  <app-som-tabs-codes-grid 
+	  [detail_Input]="grid_som_tabs_codes"  
+	  [setComponentConfig_Input]="SOM_TABS_CODESConfig">
+	</app-som-tabs-codes-grid>
+  
+	</kendo-dialog>
+  </div>
+  
+
+
+
+

@@ -21,8 +21,8 @@ import {   scdanimationScdAdgAnimations , componentConfigDef } from '@modeldir/m
  const createFormGroup = (dataItem:any) => new FormGroup({
 'ANIMATION_ID' : new FormControl(dataItem.ANIMATION_ID  , ) ,
 'SHAPE_ID' : new FormControl(dataItem.SHAPE_ID  ,   Validators.required ) ,
-'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) ,
-'ENABLED' : new FormControl(dataItem.ENABLED  , ) 
+'ENABLED' : new FormControl(dataItem.ENABLED  , ) ,
+'ANIMATION_TYPE' : new FormControl(dataItem.ANIMATION_TYPE  ,   Validators.required ) 
 });
 
 
@@ -114,8 +114,8 @@ public  isANIMATION_TYPEEnable : boolean = true;
 public isPhonePortrait = false;
 public visibleANIMATION_ID = false;
 public visibleSHAPE_ID = false;
-public visibleANIMATION_TYPE = true;
 public visibleENABLED = true;
+public visibleANIMATION_TYPE = true;
 
 public compSelector = 'app-scd-adg-animations';
 
@@ -719,26 +719,43 @@ public hiddenColumns: string[] = [];
 public disabledColumns: string[] = [];
 async WHEN_NOTIFY(ComponentConfig){
     if (ComponentConfig.masterParams != null) {
-    console.log("WHEN_NOTIFY:ComponentConfig.masterParams:", ComponentConfig.masterParams.data.action)
-    this.shapeType = ComponentConfig.masterParams.data.SHAPE_TYPE;
+      let masterParams = ComponentConfig.masterParams;
+      console.log("WHEN_NOTIFY:ComponentConfig.masterParams:", ComponentConfig.masterParams)
+      if (masterParams.data.action == "onChange") {
+        const equal: boolean = masterParams.data.equal;
+        const targetType = masterParams.data.ANIMATION_TYPE;
+        let ENABLED;
+        if (!equal)
+          ENABLED = "Y";
+        else
+          ENABLED = "N";
+        const currentRows: any[] = (this.grid.data as any)?.data ?? [];
 
-    if (ComponentConfig.masterParams.data.action == "open" && this.SHAPE_ID == null) {
+        const updatedRows = currentRows.map((item: any) =>
+          item.ANIMATION_TYPE === targetType
+            ? { ...item, ENABLED: ENABLED }
+            : item
+        );
+        (this.grid.data as any).data = updatedRows;
+      }
 
-        let masterParams = ComponentConfig.masterParams;
-        console.log("Text masterParams:", masterParams)
+      this.shapeType = ComponentConfig.masterParams.data.SHAPE_TYPE;
+
+      console.log("Text masterParams:", masterParams)
+
+      if (masterParams.data.action == "open" && this.SHAPE_ID == null) {
         setTimeout(() => {
-            this.isSearch = true;
-            let form: any = {};
-            form.SHAPE_ID = masterParams.data.SHAPE_ID;
-            this.SHAPE_ID = masterParams.data.SHAPE_ID
-            console.log("User masterParams:",
-             masterParams.data.DIAGRAM_ID, masterParams, form,  "this.isSearch:", this.isSearch)
-            this.executeQuery(form);
+          this.isSearch = true;
+          let form: any = {};
+          form.SHAPE_ID = masterParams.data.SHAPE_ID;
+          this.SHAPE_ID = masterParams.data.SHAPE_ID
+          console.log("User masterParams:",
+            masterParams.data.DIAGRAM_ID, masterParams, form, "this.isSearch:", this.isSearch)
+          this.executeQuery(form);
+
         }, 300);
-
+      }
     }
-
-}
 }
 async WHEN_NEW_FORM_INSTANCE(){
    // 	if (!this.isChild){
@@ -870,26 +887,6 @@ async WHEN_VALIDATE_ITEM_SHAPE_ID(formGroup) {
 
 }
 
-async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ANIMATION_TYPE'] != "undefined" ) 
-      this.formGroup.controls['ANIMATION_TYPE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ANIMATION_TYPE'] != "undefined" ) 
-     this.formGroup.get('ANIMATION_TYPE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ANIMATION_TYPE(event){
-
-}
-
 async WHEN_VALIDATE_ITEM_ENABLED(formGroup) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -909,6 +906,26 @@ async WHEN_VALIDATE_ITEM_ENABLED(formGroup) {
  async ON_CLICK_ENABLED(event){
 
 }
+
+async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(formGroup) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.formGroup.controls['ANIMATION_TYPE'] != "undefined" ) 
+      this.formGroup.controls['ANIMATION_TYPE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.formGroup.controls['ANIMATION_TYPE'] != "undefined" ) 
+     this.formGroup.get('ANIMATION_TYPE').updateValueAndValidity();
+ this.formGroup.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_ANIMATION_TYPE(event){
+
+}
  
  async onBlur_ANIMATION_ID() { 
   await this.WHEN_VALIDATE_ITEM_ANIMATION_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
@@ -916,11 +933,11 @@ async WHEN_VALIDATE_ITEM_ENABLED(formGroup) {
  async onBlur_SHAPE_ID() { 
   await this.WHEN_VALIDATE_ITEM_SHAPE_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
- async onBlur_ANIMATION_TYPE() { 
-  await this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
  async onBlur_ENABLED() { 
   await this.WHEN_VALIDATE_ITEM_ENABLED(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ } 
+ async onBlur_ANIMATION_TYPE() { 
+  await this.WHEN_VALIDATE_ITEM_ANIMATION_TYPE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  }
 public SHAPE_ID = null;
 public shapeType = null;

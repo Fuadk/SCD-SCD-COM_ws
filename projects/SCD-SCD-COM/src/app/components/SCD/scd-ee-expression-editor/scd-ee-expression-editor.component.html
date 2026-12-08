@@ -89,12 +89,19 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelSUBMITTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSUBMIT >
+	<div class="form-field"  [ngClass]="(labelOPEN_AITop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleOPEN_AI >
+		<button  (valueChange)="onValueChange_OPEN_AI($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.OPEN_AI_Hint','Please enter Open Ai.')" 
+ [icon]="'robot'" 		(click)="ON_CLICK_OPEN_AI($event)"
+ >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.OPEN_AI','AI')}}</button>
+	</div>
+
+	<div class="form-field"  [ngClass]="(labelSUBMITTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSUBMIT >
 		<button  (valueChange)="onValueChange_SUBMIT($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SUBMIT_Hint','Please enter Submit.')" 
- iconClass="fas fa-check"  *ngIf=visibleSUBMIT 		(click)="ON_CLICK_SUBMIT($event)"
+		 [title]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SUBMIT_Hint','Please enter Submit.')" 
+ [icon]="'check'" 		(click)="ON_CLICK_SUBMIT($event)"
  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SUBMIT','Submit')}}</button>
-	</kendo-formfield>
+	</div>
 
 
 </div>
@@ -228,6 +235,30 @@
 		</kendo-combobox>
 	</kendo-formfield>
 
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLINETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLINE >
+		<kendo-label *ngIf="(!labelLINETop && !isPhonePortrait) && labelLINEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.LINE','Line')"></kendo-label>
+		<label *ngIf="(labelLINETop || isPhonePortrait) && labelLINEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.LINE','Line')}}</label>
+		<input   formControlName="LINE"
+ kendoTextBox  #LINE  [placeholder]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.LINE_Hint','Please enter Line.')"
+		(click)="ON_CLICK_LINE($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_LINE($event)"  style="width : 50px ;"    adaptiveMode="auto"  />
+	</kendo-formfield>
+
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelCOLUMNTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCOLUMN >
+		<kendo-label *ngIf="(!labelCOLUMNTop && !isPhonePortrait) && labelCOLUMNVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.COLUMN','Column')"></kendo-label>
+		<label *ngIf="(labelCOLUMNTop || isPhonePortrait) && labelCOLUMNVisible" class="form-label"  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.COLUMN','Column')}}</label>
+		<input   formControlName="COLUMN"
+ kendoTextBox  #COLUMN  [placeholder]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.COLUMN_Hint','Please enter Column.')"
+		(click)="ON_CLICK_COLUMN($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_COLUMN($event)"  style="width : 50px ;"    adaptiveMode="auto"  />
+	</kendo-formfield>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelALARMS_KEYTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleALARMS_KEY >
 		<kendo-label *ngIf="(!labelALARMS_KEYTop && !isPhonePortrait) && labelALARMS_KEYVisible" class="form-label" [for]="ALARMS_KEY" [text]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.ALARMS_KEY','Alarms')"></kendo-label>
 		<label *ngIf="(labelALARMS_KEYTop || isPhonePortrait) && labelALARMS_KEYVisible" class="form-label"  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.ALARMS_KEY','Alarms')}}</label>
@@ -269,33 +300,12 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelLINETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleLINE >
-		<kendo-label *ngIf="(!labelLINETop && !isPhonePortrait) && labelLINEVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.LINE','Line')"></kendo-label>
-		<label *ngIf="(labelLINETop || isPhonePortrait) && labelLINEVisible" class="form-label"  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.LINE','Line')}}</label>
-		<input   formControlName="LINE"
- kendoTextBox  #LINE  [placeholder]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.LINE_Hint','Please enter Line.')"
-		(click)="ON_CLICK_LINE($event)"
-[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_LINE($event)"  style="width : 50px ;"    adaptiveMode="auto"  />
-	</kendo-formfield>
-
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelCOLUMNTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCOLUMN >
-		<kendo-label *ngIf="(!labelCOLUMNTop && !isPhonePortrait) && labelCOLUMNVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.COLUMN','Column')"></kendo-label>
-		<label *ngIf="(labelCOLUMNTop || isPhonePortrait) && labelCOLUMNVisible" class="form-label"  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.COLUMN','Column')}}</label>
-		<input   formControlName="COLUMN"
- kendoTextBox  #COLUMN  [placeholder]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.COLUMN_Hint','Please enter Column.')"
-		(click)="ON_CLICK_COLUMN($event)"
-[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_COLUMN($event)"  style="width : 50px ;"    adaptiveMode="auto"  />
-	</kendo-formfield>
-
-
-</div>
-<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelSYNTAX_CHECK_KEYTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSYNTAX_CHECK_KEY >
+	<div class="form-field"  [ngClass]="(labelSYNTAX_CHECK_KEYTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSYNTAX_CHECK_KEY >
 		<button  (valueChange)="onValueChange_SYNTAX_CHECK_KEY($event)"  style="height : 25px ;"    adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SYNTAX_CHECK_KEY_Hint','Please enter Syntax Check Key.')" 
- iconClass="fas fa-check-circle"  *ngIf=visibleSYNTAX_CHECK_KEY 		(click)="ON_CLICK_SYNTAX_CHECK_KEY($event)"
+		 [title]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SYNTAX_CHECK_KEY_Hint','Please enter Syntax Check Key.')" 
+ [icon]="'check-circle'" 		(click)="ON_CLICK_SYNTAX_CHECK_KEY($event)"
  >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SYNTAX_CHECK_KEY','Syntax Check')}}</button>
-	</kendo-formfield>
+	</div>
 
 	<kendo-formfield  [orientation]="'horizontal'" [ngClass]="(labelSYNTAX_MSGTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSYNTAX_MSG >
 		<kendo-label *ngIf="(!labelSYNTAX_MSGTop && !isPhonePortrait) && labelSYNTAX_MSGVisible" class="form-label" [for]="SYNTAX_MSG" [text]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SYNTAX_MSG','Syntax Msg')"></kendo-label>
@@ -304,13 +314,6 @@
  #SYNTAX_MSG
   [placeholder]="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.SYNTAX_MSG_Hint','')"		(click)="ON_CLICK_SYNTAX_MSG($event)"
  [readonly]="true"           [ngClass]="{         'syntax-ok':    syntaxState === 'ok',         'syntax-error': syntaxState === 'error'       }"  adaptiveMode="auto" ></kendo-textarea>
-	</kendo-formfield>
-
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelOPEN_AITop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleOPEN_AI >
-		<button  (valueChange)="onValueChange_OPEN_AI($event)"  style="display: inline-flex; align-items: center; margin-left: auto; height : 25px ;"    adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.OPEN_AI_Hint','Please enter Open Ai.')" 
- iconClass="fas fa-robot"  *ngIf=visibleOPEN_AI 		(click)="ON_CLICK_OPEN_AI($event)"
- >{{starServices.getNLS([],'SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.OPEN_AI','AI')}}</button>
 	</kendo-formfield>
 </div>
 

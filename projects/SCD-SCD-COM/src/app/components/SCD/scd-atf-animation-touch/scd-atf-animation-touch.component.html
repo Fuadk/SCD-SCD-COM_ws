@@ -70,7 +70,7 @@
 	</kendo-formfield>
 
 	<div class="form-field"  [ngClass]="(labelPRESS_ACTION_BUTTONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visiblePRESS_ACTION_BUTTON >
-		<button  (valueChange)="onValueChange_PRESS_ACTION_BUTTON($event)"    class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		<button  (valueChange)="onValueChange_PRESS_ACTION_BUTTON($event)"  style="height : 25px ;"  class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
 		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.PRESS_ACTION_BUTTON_Hint','Please enter Press Action Button.')" 
  [icon]="''" 		(click)="ON_CLICK_PRESS_ACTION_BUTTON($event)"
  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.PRESS_ACTION_BUTTON','...')}}</button>
@@ -89,7 +89,7 @@
 	</kendo-formfield>
 
 	<div class="form-field"  [ngClass]="(labelREPEAT_ACTION_BUTTONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleREPEAT_ACTION_BUTTON >
-		<button  (valueChange)="onValueChange_REPEAT_ACTION_BUTTON($event)"    class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		<button  (valueChange)="onValueChange_REPEAT_ACTION_BUTTON($event)"  style="height : 25px ;"  class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
 		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.REPEAT_ACTION_BUTTON_Hint','Please enter Repeat Action Button.')" 
  [icon]="''" 		(click)="ON_CLICK_REPEAT_ACTION_BUTTON($event)"
  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.REPEAT_ACTION_BUTTON','...')}}</button>
@@ -108,7 +108,7 @@
 	</kendo-formfield>
 
 	<div class="form-field"  [ngClass]="(labelRELEASE_ACTION_BUTTONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleRELEASE_ACTION_BUTTON >
-		<button  (valueChange)="onValueChange_RELEASE_ACTION_BUTTON($event)"    class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		<button  (valueChange)="onValueChange_RELEASE_ACTION_BUTTON($event)"  style="height : 25px ;"  class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
 		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.RELEASE_ACTION_BUTTON_Hint','Please enter Release Action Button.')" 
  [icon]="''" 		(click)="ON_CLICK_RELEASE_ACTION_BUTTON($event)"
  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.RELEASE_ACTION_BUTTON','...')}}</button>
@@ -135,24 +135,6 @@
 		</ul>
 	</div>
 
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelCONFIRM_ACTIONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCONFIRM_ACTION >
-		<kendo-label *ngIf="(!labelCONFIRM_ACTIONTop && !isPhonePortrait) && labelCONFIRM_ACTIONVisible" class="form-label" [for]="CONFIRM_ACTION" [text]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION','Confirm Action')"></kendo-label>
-		<label *ngIf="(labelCONFIRM_ACTIONTop || isPhonePortrait) && labelCONFIRM_ACTIONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION','Confirm Action')}}</label>
-		<input [ngClass]="customerFacing ?  'summaryClass' : 'form-input' "  formControlName="CONFIRM_ACTION"
-  #CONFIRM_ACTION kendoCheckBox type="checkbox"   [placeholder]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION_Hint','Please enter Confirm Action.')"		(click)="ON_CLICK_CONFIRM_ACTION($event)"
- (change)="onChange_CONFIRM_ACTION($event)"    class="MEDIUM"  adaptiveMode="auto" 
- kendoTooltip 
- [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION_Hint','Please enter Confirm Action.')" 
- />
-	</kendo-formfield>
-
-	<div class="form-field"  [ngClass]="(labelCONFIGURETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCONFIGURE >
-		<button  (valueChange)="onValueChange_CONFIGURE($event)"    class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIGURE_Hint','Please enter Configure.')" 
- [icon]="''" 		(click)="ON_CLICK_CONFIGURE($event)"
- >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIGURE','Configure')}}</button>
-	</div>
-
 	<div class="form-field"  [ngClass]="(labelRESET_TOUCHTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleRESET_TOUCH >
 		<button  (valueChange)="onValueChange_RESET_TOUCH($event)"    class="undefined"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
 		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.RESET_TOUCH_Hint','Please enter Reset Touch.')" 
@@ -165,6 +147,28 @@
 		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.TEST_TOUCH_Hint','Please enter Test Touch.')" 
  [icon]="'play'" 		(click)="ON_CLICK_TEST_TOUCH($event)"
  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.TEST_TOUCH','Test Touch')}}</button>
+	</div>
+
+
+</div>
+<div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelCONFIRM_ACTIONTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCONFIRM_ACTION >
+		<kendo-label *ngIf="(!labelCONFIRM_ACTIONTop && !isPhonePortrait) && labelCONFIRM_ACTIONVisible" class="form-label" [for]="CONFIRM_ACTION" [text]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION','Confirm Action')"></kendo-label>
+		<label *ngIf="(labelCONFIRM_ACTIONTop || isPhonePortrait) && labelCONFIRM_ACTIONVisible" class="form-label"  >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION','Confirm Action')}}</label>
+		<input [ngClass]="customerFacing ?  'summaryClass' : 'form-input' "  formControlName="CONFIRM_ACTION"
+  #CONFIRM_ACTION kendoCheckBox type="checkbox"   [placeholder]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION_Hint','Please enter Confirm Action.')"		(click)="ON_CLICK_CONFIRM_ACTION($event)"
+ (change)="onChange_CONFIRM_ACTION($event)"    class="MEDIUM"  adaptiveMode="auto" 
+	 name="CONFIRM_ACTION"  ToggleValue  [true]= "'Y'" [false]= "'N'" 
+ kendoTooltip 
+ [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIRM_ACTION_Hint','Please enter Confirm Action.')" 
+ />
+	</kendo-formfield>
+
+	<div class="form-field"  [ngClass]="(labelCONFIGURETop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCONFIGURE >
+		<button  (valueChange)="onValueChange_CONFIGURE($event)"    class="MEDIUM"  adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
+		 [title]="starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIGURE_Hint','Please enter Configure.')" 
+ [icon]="''" 		(click)="ON_CLICK_CONFIGURE($event)"
+ >{{starServices.getNLS([],'SCD_ATF_ANIMATION_TOUCH.scdanimationTouchScdAtfAnimationTouch.CONFIGURE','Configure')}}</button>
 	</div>
 
 

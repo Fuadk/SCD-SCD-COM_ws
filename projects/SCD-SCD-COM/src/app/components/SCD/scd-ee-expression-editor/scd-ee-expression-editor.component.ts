@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener,ViewChild } from '@angular/core';
+import { TabStripComponent} from "@progress/kendo-angular-layout";
 import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
 import { starServices } from 'starlib';
 import { Starlib1 } from '../../Starlib1';
@@ -42,6 +43,7 @@ declare function getParamConfig():any;
 
 
 export class ScdExpressionEditorScdEeExpressionEditorFormComponent {
+  @ViewChild("tabstrip") public tabstrip: TabStripComponent;
   public title =  this.starServices.getNLS([],"SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor.component_title","Expression Editor");
   public compTitleMsg =  "SCD_EE_EXPRESSION_EDITOR.scdexpressionEditorScdEeExpressionEditor";
   public routineName = "ScdExpressionEditorScdEeExpressionEditorForm";
@@ -102,6 +104,8 @@ public labelAI_EXPRESSIONTop=false;
 public labelAI_EXPRESSIONVisible=true;
 public labelAI_RESPONSETop=false;
 public labelAI_RESPONSEVisible=true;
+public labelOPEN_AITop=false;
+public labelOPEN_AIVisible=true;
 public labelSUBMITTop=false;
 public labelSUBMITVisible=true;
 public labelEXPRESSIONTop=false;
@@ -118,25 +122,24 @@ public labelLOGICAL_KEYTop=false;
 public labelLOGICAL_KEYVisible=false;
 public labelFUNCTIONS_KEYTop=false;
 public labelFUNCTIONS_KEYVisible=false;
-public labelALARMS_KEYTop=false;
-public labelALARMS_KEYVisible=false;
-public labelTAGS_KEYTop=false;
-public labelTAGS_KEYVisible=false;
 public labelLINETop=false;
 public labelLINEVisible=true;
 public labelCOLUMNTop=false;
 public labelCOLUMNVisible=true;
+public labelALARMS_KEYTop=false;
+public labelALARMS_KEYVisible=false;
+public labelTAGS_KEYTop=false;
+public labelTAGS_KEYVisible=false;
 public labelSYNTAX_CHECK_KEYTop=false;
 public labelSYNTAX_CHECK_KEYVisible=true;
 public labelSYNTAX_MSGTop=false;
 public labelSYNTAX_MSGVisible=false;
-public labelOPEN_AITop=false;
-public labelOPEN_AIVisible=true;
 
 public visibleEXPRESSION_EDITOR_ID = false;
 public visibleAPPLICATION_ID = false;
 public visibleAI_EXPRESSION = false;
 public visibleAI_RESPONSE = false;
+public visibleOPEN_AI = true;
 public visibleSUBMIT = false;
 public visibleEXPRESSION = true;
 public visibleIF_KEY = true;
@@ -145,18 +148,18 @@ public visibleARITHMETIC_KEY = true;
 public visibleBITWISE_KEY = true;
 public visibleLOGICAL_KEY = true;
 public visibleFUNCTIONS_KEY = true;
-public visibleALARMS_KEY = true;
-public visibleTAGS_KEY = true;
 public visibleLINE = false;
 public visibleCOLUMN = false;
+public visibleALARMS_KEY = true;
+public visibleTAGS_KEY = true;
 public visibleSYNTAX_CHECK_KEY = true;
 public visibleSYNTAX_MSG = true;
-public visibleOPEN_AI = true;
 
 public disableEXPRESSION_EDITOR_ID = false;
 public disableAPPLICATION_ID = false;
 public disableAI_EXPRESSION = false;
 public disableAI_RESPONSE = false;
+public disableOPEN_AI = false;
 public disableSUBMIT = false;
 public disableEXPRESSION = false;
 public disableIF_KEY = false;
@@ -165,19 +168,18 @@ public disableARITHMETIC_KEY = false;
 public disableBITWISE_KEY = false;
 public disableLOGICAL_KEY = false;
 public disableFUNCTIONS_KEY = false;
-public disableALARMS_KEY = false;
-public disableTAGS_KEY = false;
 public disableLINE = false;
 public disableCOLUMN = false;
+public disableALARMS_KEY = false;
+public disableTAGS_KEY = false;
 public disableSYNTAX_CHECK_KEY = false;
 public disableSYNTAX_MSG = true;
-public disableOPEN_AI = false;
 
+public variableOPEN_AI;
 public variableSUBMIT;
 public variableALARMS_KEY;
 public variableTAGS_KEY;
 public variableSYNTAX_CHECK_KEY;
-public variableOPEN_AI;
 
   
   //@Input()  
@@ -247,7 +249,7 @@ public variableOPEN_AI;
     this.onChanges();
     this.setlookupArrDef();
     this.form.reset(this.formInitialValues);
-    this.onNew(this.form);
+    //this.onNew(this.form); //Causes children to lose events. If needed add it in WHEN_NEW_FORM_INSTANCE
 
  // Subscribing the event.
     this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
@@ -268,6 +270,8 @@ public variableOPEN_AI;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
+    this.ON_CHANGE();
+    
     if (this.componentConfig_output) {
       const wasDirty = this.componentConfig_output.isDirty;
       this.componentConfig_output = new componentConfigDef();
@@ -419,10 +423,14 @@ public variableOPEN_AI;
     this.starServices.onCancel_form ( e , this);
   }
    async fetchLookupsCallBack() {
-      this.FormStepsArr.forEach(item => {
-      (item as any).visible = true;
-    });
-      this.starServices.callltransformForTreeView(this);
+    //  this.FormStepsArr.forEach(item => {
+    //  (item as any).visible = true;
+    //});
+    let nextTab = 1;
+    if (typeof this.tabstrip != "undefined"){
+       this.tabstrip.selectTab(nextTab);
+    }
+    this.starServices.callltransformForTreeView(this);
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
       
 
@@ -725,6 +733,15 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdExpressionEditorScdEeExpressionEditorForm ComponentConfig:", {...ComponentConfig});
@@ -845,6 +862,9 @@ public printScreen(){
    
 
 }
+async ON_CHANGE(){
+  
+}
  async ON_CLICK(formGroup){
      
 
@@ -960,6 +980,31 @@ async WHEN_VALIDATE_ITEM_AI_RESPONSE(value) {
 
  async ON_CLICK_AI_RESPONSE(event){
 
+}
+
+async WHEN_VALIDATE_ITEM_OPEN_AI(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['OPEN_AI'] != "undefined" ) 
+      this.form.controls['OPEN_AI'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['OPEN_AI'] != "undefined" ) 
+     this.form.get('OPEN_AI').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_OPEN_AI(event){
+// this.visibleAI_EXPRESSION = !this.visibleAI_EXPRESSION;
+// this.visibleSUBMIT = !this.visibleSUBMIT;
+// if (!this.visibleAI_EXPRESSION)
+//     this.visibleAI_RESPONSE = false;
+
+this.toggleAIPanel()
 }
 
 async WHEN_VALIDATE_ITEM_SUBMIT(value) {
@@ -1131,6 +1176,46 @@ this.form.patchValue({ 'FUNCTION_KEY': null });
 
 }
 
+async WHEN_VALIDATE_ITEM_LINE(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['LINE'] != "undefined" ) 
+      this.form.controls['LINE'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['LINE'] != "undefined" ) 
+     this.form.get('LINE').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_LINE(event){
+
+}
+
+async WHEN_VALIDATE_ITEM_COLUMN(value) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.form.controls['COLUMN'] != "undefined" ) 
+      this.form.controls['COLUMN'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.form.controls['COLUMN'] != "undefined" ) 
+     this.form.get('COLUMN').updateValueAndValidity();
+ this.form.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_COLUMN(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_ALARMS_KEY(value) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -1180,46 +1265,6 @@ this.form.patchValue({ 'TAGS_KEY': null });
  }
 
  async ON_CLICK_TAGS_KEY(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_LINE(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['LINE'] != "undefined" ) 
-      this.form.controls['LINE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['LINE'] != "undefined" ) 
-     this.form.get('LINE').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_LINE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_COLUMN(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['COLUMN'] != "undefined" ) 
-      this.form.controls['COLUMN'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['COLUMN'] != "undefined" ) 
-     this.form.get('COLUMN').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_COLUMN(event){
 
 }
 
@@ -1288,31 +1333,6 @@ async WHEN_VALIDATE_ITEM_SYNTAX_MSG(value) {
  async ON_CLICK_SYNTAX_MSG(event){
 
 }
-
-async WHEN_VALIDATE_ITEM_OPEN_AI(value) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.form.controls['OPEN_AI'] != "undefined" ) 
-      this.form.controls['OPEN_AI'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.form.controls['OPEN_AI'] != "undefined" ) 
-     this.form.get('OPEN_AI').updateValueAndValidity();
- this.form.updateValueAndValidity(); 
- }
-
- async ON_CLICK_OPEN_AI(event){
-// this.visibleAI_EXPRESSION = !this.visibleAI_EXPRESSION;
-// this.visibleSUBMIT = !this.visibleSUBMIT;
-// if (!this.visibleAI_EXPRESSION)
-//     this.visibleAI_RESPONSE = false;
-
-this.toggleAIPanel()
-}
  
  async onChange_EXPRESSION_EDITOR_ID(event:any) { 
  var value = event.target.value; 
@@ -1338,6 +1358,12 @@ this.toggleAIPanel()
  async onValueChange_AI_RESPONSE(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_AI_RESPONSE(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
+ async onValueChange_OPEN_AI(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_OPEN_AI(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   } 
@@ -1389,18 +1415,6 @@ this.toggleAIPanel()
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   } 
- async onValueChange_ALARMS_KEY(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_ALARMS_KEY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  } 
- async onValueChange_TAGS_KEY(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_TAGS_KEY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  } 
  async onChange_LINE(event:any) { 
  var value = event.target.value; 
  if ((value == null) || (value == '')) 	
@@ -1419,6 +1433,18 @@ this.toggleAIPanel()
  this.formValidationChangedOutput.emit(this.form.valid); 
   
  } 
+ async onValueChange_ALARMS_KEY(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_ALARMS_KEY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
+ async onValueChange_TAGS_KEY(value) { 
+  this.FORM_TRIGGER_FAILURE = false;	
+ await this.WHEN_VALIDATE_ITEM_TAGS_KEY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
+ this.formValidationChangedOutput.emit(this.form.valid); 
+  
+  } 
  async onValueChange_SYNTAX_CHECK_KEY(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_SYNTAX_CHECK_KEY(value); if ( this.FORM_TRIGGER_FAILURE) return; 
@@ -1428,12 +1454,6 @@ this.toggleAIPanel()
  async onValueChange_SYNTAX_MSG(value) { 
   this.FORM_TRIGGER_FAILURE = false;	
  await this.WHEN_VALIDATE_ITEM_SYNTAX_MSG(value); if ( this.FORM_TRIGGER_FAILURE) return; 
- this.formValidationChangedOutput.emit(this.form.valid); 
-  
-  } 
- async onValueChange_OPEN_AI(value) { 
-  this.FORM_TRIGGER_FAILURE = false;	
- await this.WHEN_VALIDATE_ITEM_OPEN_AI(value); if ( this.FORM_TRIGGER_FAILURE) return; 
  this.formValidationChangedOutput.emit(this.form.valid); 
   
   }
