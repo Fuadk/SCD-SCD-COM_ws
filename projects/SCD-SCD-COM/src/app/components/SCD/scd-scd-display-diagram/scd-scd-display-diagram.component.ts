@@ -10908,7 +10908,16 @@ public copySelected(): void {
     const count = this.diagram!.selection.length;
     this.statusMessage = `Copied ${count} selected item${count === 1 ? "" : "s"}.`;
   }
-
+/** Cut: copies the selection to the clipboard and removes it; Paste puts it back. */
+  public cutSelected(): void {
+    if (!this.requireSelection("cut")) {
+      return;
+    }
+    const count = this.diagram!.selection.length;
+    this.copySelected();
+    this.deleteSelected();
+    this.statusMessage = `Cut ${count} selected item${count === 1 ? "" : "s"}. Use Paste to put ${count === 1 ? "it" : "them"} back.`;
+  }
   public paste(): void {
     if (!this.diagram) {
       return;
@@ -11697,7 +11706,8 @@ private persistEditorStyle(shape: any, style:ShapeEditorStyle): void {
       this.selectedWidth = 0;
       this.selectedHeight = 0;
       this.rotationAngle = 0;
-      if (updateStatus && !selection.length) {
+      // Keep the message of a Cut: nothing is selected after it, and it says how to get the shapes back.
+      if (updateStatus && !selection.length && !this.statusMessage.startsWith("Cut ")) {
         this.statusMessage = "Select a shape to edit it.";
       }
       return;
@@ -14621,7 +14631,7 @@ onWindowBlur(): void {
   this.releasePressedButton();
 }
 /**
- * Keyboard shortcuts of the toolbar buttons: Ctrl+C (Copy), Ctrl+V (Paste), Delete (Delete).
+ * Keyboard shortcuts of the toolbar buttons: Ctrl+X (Cut), Ctrl+C (Copy), Ctrl+V (Paste), Delete (Delete).
  * It runs first (capture phase on the document) and stops the key there, because the Kendo diagram has
  * shortcuts of its own for these keys when the canvas has the focus - otherwise Ctrl+V would paste twice.
  * Ignored while typing in a box, while drawing and while the animation runs.
@@ -14636,7 +14646,9 @@ private readonly editorKeyHandler = (event: KeyboardEvent): void => {
   const key = String(event.key ?? "").toLowerCase();
   const plain = !event.altKey && !event.shiftKey;
   let handled = true;
-  if (ctrl && plain && key === "c" && this.hasSelection) {
+  if (ctrl && plain && key === "x" && this.hasSelection) {
+    this.cutSelected();
+  } else if (ctrl && plain && key === "c" && this.hasSelection) {
     this.copySelected();
   } else if (ctrl && plain && key === "v") {
     this.paste();
