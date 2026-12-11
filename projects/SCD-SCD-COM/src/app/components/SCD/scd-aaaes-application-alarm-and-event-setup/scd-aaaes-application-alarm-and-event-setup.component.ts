@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener,ViewChild } from '@angular/core';
+import { TabStripComponent} from "@progress/kendo-angular-layout";
 import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
 import { starServices } from 'starlib';
 import { Starlib1 } from '../../Starlib1';
@@ -33,6 +34,7 @@ declare function getParamConfig():any;
 
 
 export class ScdAlarmScdAaaesApplicationAlarmAndEventSetupFormtabsComponent {
+  @ViewChild("tabstrip") public tabstrip: TabStripComponent;
   public title =  this.starServices.getNLS([],"SCD_AAAES_APPLICATION_ALARM_AND_EVENT_SETUP.scdalarmScdAaaesApplicationAlarmAndEventSetup.component_title","Application Alarm and Event Setup");
   public compTitleMsg =  "SCD_AAAES_APPLICATION_ALARM_AND_EVENT_SETUP.scdalarmScdAaaesApplicationAlarmAndEventSetup";
   public routineName = "ScdAlarmScdAaaesApplicationAlarmAndEventSetupFormtabs";
@@ -126,6 +128,7 @@ public disableINPUT_TAG = false;
    ) {
       this.router = router;
       this.componentConfig = new componentConfigDef(); 
+      this.componentConfig_output = new componentConfigDef(); 
       this.paramConfig = getParamConfig();
       this.userLang =  this.paramConfig.userLang.toUpperCase() ;
       this.componentConfig.queryable  = true;
@@ -176,7 +179,7 @@ public disableINPUT_TAG = false;
     this.onChanges();
     this.setlookupArrDef();
     this.form.reset(this.formInitialValues);
-    this.onNew(this.form);
+    //this.onNew(this.form); //Causes children to lose events. If needed add it in WHEN_NEW_FORM_INSTANCE
 
  // Subscribing the event.
     this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
@@ -197,26 +200,28 @@ public disableINPUT_TAG = false;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
-    if (this.componentConfig) {
-      const wasDirty = this.componentConfig.isDirty;
-      this.componentConfig = new componentConfigDef();
-      this.componentConfig.isDirty = this.form.dirty;
+    this.ON_CHANGE();
+    
+    if (this.componentConfig_output) {
+      const wasDirty = this.componentConfig_output.isDirty;
+      this.componentConfig_output = new componentConfigDef();
+      this.componentConfig_output.isDirty = this.form.dirty;
       
       // Only emit if state changed
-      if (wasDirty !== this.componentConfig.isDirty) {
-        console.log('onCloseWindowDebug:Form dirty state changed:', this.form.dirty, this.componentConfig.isDirty);
-        this.emitComponentConfig();
+      if (wasDirty !== this.componentConfig_output.isDirty) {
+        console.log('onCloseWindowDebug:Form dirty state changed:', this.form.dirty, this.componentConfig_output.isDirty);
+        this.emitcomponentConfig_output();
       }
     }
   });
 
   }
-  private emitComponentConfig(): void {
-  if (this.componentConfig) {
-    this.componentConfig.eventFrom = this.compSelector;
-    //this.componentConfig.eventTo = ['any'];
-    console.log('onCloseWindowDebug:Emitting componentConfig:', this.componentConfig);
-    this.setComponentConfig_Output.emit(this.componentConfig);
+  private emitcomponentConfig_output(): void {
+  if (this.componentConfig_output) {
+    this.componentConfig_output.eventFrom = this.compSelector;
+    
+    console.log('onCloseWindowDebug:Emitting componentConfig_output:', this.componentConfig_output);
+    this.setComponentConfig_Output.emit(this.componentConfig_output);
   }
 }
   public ngOnDestroy(): void {
@@ -348,7 +353,14 @@ public disableINPUT_TAG = false;
     this.starServices.onCancel_form ( e , this);
   }
    async fetchLookupsCallBack() {
-      this.starServices.callltransformForTreeView(this);
+    //  this.FormStepsArr.forEach(item => {
+    //  (item as any).visible = true;
+    //});
+    let nextTab = 1;
+    if (typeof this.tabstrip != "undefined"){
+       this.tabstrip.selectTab(nextTab);
+    }
+    this.starServices.callltransformForTreeView(this);
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
       
    }
@@ -572,6 +584,15 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdAlarmScdAaaesApplicationAlarmAndEventSetupFormtabs ComponentConfig:", {...ComponentConfig});
@@ -691,6 +712,9 @@ public printScreen(){
   async KEY_COMMIT(){
    
 
+}
+async ON_CHANGE(){
+  
 }
  async ON_CLICK(formGroup){
      
@@ -889,10 +913,15 @@ public svg_arr = [];
 public svg_data = [];
 
 
+
 public update_svgicons(formGroup){
   this.showIcon = false;
     for (let i = 0; i < this.svg_arr.length; i++) {
-      this.starServices.convertSvgToKendoIcon(this, formGroup[this.svg_arr[i]], formGroup.svg_name,this.svg_arr[i])
+      if (typeof this.form['kendoui_content'] == "undefined")
+        this.starServices.convertSvgToKendoSVGIcon (this, formGroup[this.svg_arr[i]], formGroup.svg_name,this.svg_arr[i])
+      else
+        this.starServices.convertSvgToKendoIcon(this, formGroup[this.svg_arr[i]], formGroup.svg_name,this.svg_arr[i])
+
       
     }
     

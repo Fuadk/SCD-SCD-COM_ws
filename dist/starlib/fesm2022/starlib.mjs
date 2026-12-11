@@ -1594,6 +1594,8 @@ class starServices {
         //object.saveCompletedOutput.emit(object.grid.data);
     }
     saveChanges_grid(grid, object) {
+        if (this.paramConfig.DEBUG_FLAG)
+            console.log("object.grid.data:", object.grid.data, object.grid.data.data);
         if ((object.grid.data == null) || (typeof object.grid.data.data == "undefined")) {
             return;
         }

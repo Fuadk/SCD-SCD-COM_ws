@@ -718,7 +718,7 @@ async WHEN_OUTPUT(ComponentConfig){
 public hiddenColumns: string[] = [];
 public disabledColumns: string[] = [];
 async WHEN_NOTIFY(ComponentConfig){
-    if (ComponentConfig.masterParams != null) {
+      if (ComponentConfig.masterParams != null) {
       let masterParams = ComponentConfig.masterParams;
       console.log("WHEN_NOTIFY:ComponentConfig.masterParams:", ComponentConfig.masterParams)
       if (masterParams.data.action == "onChange") {
@@ -730,13 +730,21 @@ async WHEN_NOTIFY(ComponentConfig){
         else
           ENABLED = "N";
         const currentRows: any[] = (this.grid.data as any)?.data ?? [];
+        const rowIndex = currentRows.findIndex(r => r.ANIMATION_TYPE === targetType);
 
-        const updatedRows = currentRows.map((item: any) =>
-          item.ANIMATION_TYPE === targetType
-            ? { ...item, ENABLED: ENABLED }
-            : item
-        );
-        (this.grid.data as any).data = updatedRows;
+        if (rowIndex === -1) return;
+        this.editedRowIndex  = rowIndex;
+
+        // build the form for exactly this row
+        const updatedRow = { ...currentRows[rowIndex], ENABLED };
+        this.formGroup = createFormGroup(updatedRow);
+        this.formGroup.markAsDirty();
+        this.formGroup['_QUERY'] = this.updateCMD;
+
+        this.editedRowIndex = rowIndex;
+        this.grid.editRow(rowIndex, this.formGroup);
+        
+        this.saveCurrent();
       }
 
       this.shapeType = ComponentConfig.masterParams.data.SHAPE_TYPE;

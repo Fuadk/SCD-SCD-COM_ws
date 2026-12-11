@@ -1,3 +1,11 @@
+ export class scdanimationScdScdAnimationForm{
+	public ANIMATION_ID = '';
+	public SHAPE_ID = '';
+	public ANIMATION_TYPE = '';
+	public ENABLED = '';
+
+}
+
  export class scdanimationExpressionScdScdAnimationExpressionForm{
 	public ANIMATION_EXPRESSION_ID = '';
 	public EXPRESSION = '';

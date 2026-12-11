@@ -415,6 +415,7 @@ import { ScdAnimationPropertiesComponent } from '../components/SCD/scd-animation
 
 
 import { ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent } from '../components/SCD/scd-scd-animation-expression-form/scd-scd-animation-expression-form.component';
+import { ScdAnimationScdScdAnimationFormFormComponent } from '../components/SCD/scd-scd-animation-form/scd-scd-animation-form.component';
 const scdRoutes: Routes = [
  
 
@@ -752,6 +753,7 @@ const scdRoutes: Routes = [
 		
 
 		{ path: 'scd_scd_animation_expression_form', component: ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent },
+		{ path: 'scd_scd_animation_form', component: ScdAnimationScdScdAnimationFormFormComponent },
 ];
 
 
@@ -1093,6 +1095,7 @@ const scdRoutes: Routes = [
 		
 
 		ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent,
+		ScdAnimationScdScdAnimationFormFormComponent,
   ],
   
   imports: [

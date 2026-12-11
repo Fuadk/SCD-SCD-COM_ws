@@ -4,7 +4,7 @@ import { Component, Input, Output,ViewChild, EventEmitter,
 import { CommandRuntime } from "./command-runtime";
 import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
 import { DialogService } from '@progress/kendo-angular-dialog';
-import { geometry, LinearGradient, Path as DrawPath } from '@progress/kendo-drawing';
+import { geometry, LinearGradient, Path as DrawPath, Group as DrawGroup } from "@progress/kendo-drawing";
 import {
   KENDO_DIAGRAM,
   ShapeOptions,
@@ -367,6 +367,14 @@ public disableDISPLAY_DATA = false;
     //  'pointerdown',
     //  this.onPointerDown
     //);
+    setTimeout(() => {
+     // this.reapplySavedBounds();
+      this.syncInspectorFromSelection();
+      this.updateScdAnimation();
+      // if (this.restoredFromStorage) {
+      //   this.statusMessage = "Restored saved diagram state.";
+      // }
+    });
     
   }
   public Comp_Config!: componentConfigDef;
@@ -648,6 +656,7 @@ public disableDISPLAY_DATA = false;
 
   /** Shapes connected to a tag (Value tag, and Minimum / Maximum tag or number) take the live value of the tag. */
   private applyLiveTags(only?: any[]): void {
+    console.log("applyLiveTags: only=", only?.map(s => s.id ?? s));
     if (!this.diagram) {
       return;
     }
@@ -679,6 +688,7 @@ public disableDISPLAY_DATA = false;
       const text = this.liveTagText(d.connValue);
       const min = this.liveTagValue(d.connMin);
       const max = this.liveTagValue(d.connMax);
+      console.log("applyLiveTags:only:",value)
       // A list whose Value tag is "Alarms" lists the alarms of the server.
       const items = listKinds.includes(d.libraryKind) && String(d.connValue ?? "").trim().toLowerCase() === "alarms"
         ? this.alarmRows() : undefined;
@@ -755,6 +765,7 @@ public disableDISPLAY_DATA = false;
       document.removeEventListener("keydown", this.editorKeyHandler, true);
     }
     this.stopAnimationTimer();
+    this.stopScdAnimation();
     if (typeof this.componentConfigChangeEvent !== "undefined") this.componentConfigChangeEvent.unsubscribe();
     this.scadaSubscriptions.forEach(sub => sub.unsubscribe());
 
@@ -1837,7 +1848,7 @@ function formatChanges(changes) {
             return;
         }
         //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :changes:", changes);
-        //console.log("opcua:on received data from scada :changes:", changes);
+       console.log("opcua:on received data from scada :changes:", changes);
         let eventsArr = formatChanges(changes);
         // let Keys = Object.keys(this.expData);
          //console.log("opcua:on received data from scada :eventsArr:",  eventsArr, this.expData);
@@ -1878,12 +1889,12 @@ function formatChanges(changes) {
           try {
             if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule execute:', context);
             const value = rule.execute(context);
-            if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule executed successfully. Result:', value);
+            //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule executed successfully. Result:', value);
             let shape_id = expData.SHAPE_TYPE + ":" + expData.SHAPE_ID;
-            if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule shape_id:', shape_id);
+            //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule shape_id:', shape_id);
             const liveShape = this.diagram.getShapeById(shape_id);
-            if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :pre shape_id:", shape_id, 
-                            "liveShape:",liveShape);
+            // if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :pre shape_id:", shape_id, 
+            //                 "liveShape:",liveShape);
             liveShape.dataItem.dataItem.displayValue = value.toString();
                           if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :post shape_id:", shape_id, "liveShape:",liveShape);
                           liveShape.redrawVisual();
@@ -1900,6 +1911,7 @@ function formatChanges(changes) {
       ;
       if (Object.keys(eventsArr).length != 0)
         this.showTime("ON_RECEIVED")
+	this.ON_RECEIVED_new(changes);
   }
 
   async  PRE_INSERT(formGroup){
@@ -2031,9 +2043,45 @@ public serversMappReversed = {};
 public latestTime;
 private showTime(id) {
 	let curTime = Date.now();
-	//console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
+	console.log("scdEvaluate:step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
 	this.latestTime = curTime;
 }
+
+private ON_RECEIVED_new(changes: ScadaChangeEvent[]): void {
+    let tagsChanged = false;
+    let alarmsChanged = false;
+    let newTags = false;
+    for (const change of changes ?? []) {
+      if (change.type === "tag" && change.tagName) {
+        let value = change.newValue?.value;
+       
+        if (value === undefined) {
+          value = change.oldValue?.value;
+        }
+        this.latestTags[change.tagName] = value === undefined ? 0 : value;
+        // A tag seen for the first time is shown at once; later changes follow the update rate.
+         
+        if (!(change.tagName in this.liveTags)) {
+          this.liveTags[change.tagName] = this.latestTags[change.tagName];
+          newTags = true;
+        }
+        tagsChanged = true;
+      } else if (change.type === "alarm") {
+        this.liveAlarms = Array.isArray(change.fullData) ? change.fullData : [];
+        alarmsChanged = true;
+      }
+      if (change.tagName == "Local:Square")
+          console.log("ON_RECEIVED:value:",change.tagName,tagsChanged)
+    }
+    // Alarms are shown as they arrive.
+    if (alarmsChanged || newTags) {
+      this.applyLiveTags();
+    }
+    
+    if (tagsChanged) {
+      this.scheduleTagUpdate();
+    }
+  }
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;
@@ -2286,9 +2334,18 @@ public snapDistance = 6;
   }
   // Visual template that uses the diagram definition
 public visualTemplate = (options: any): Group => {
-  const rawItem =
-    options?.dataItem?.dataItem ??
-    options?.dataItem;
+    const group = this.drawShapeVisual(options);
+    // The animations from the database (animShapesInfoArr) change colours, visibility and fill while they run.
+    const raw = options?.dataItem?.dataItem ?? options?.dataItem;
+    const scd = raw && this.scdTimer !== null ? this.scdStates.get(raw) : undefined;
+    if (scd) {
+      this.scdApplyLook(group, scd, options);
+    }
+    return group;
+  };
+
+  private drawShapeVisual = (options: any): Group => {
+    const rawItem = options?.dataItem?.dataItem ?? options?.dataItem;
 
   if (!rawItem) {
     return new Group();
@@ -2652,6 +2709,639 @@ public visualTemplate = (options: any): Group => {
   /** True when the animation must be redrawn every tick (time based). */
   private isContinuousAnimation(a: any): boolean {
     return !!a && ((a.value !== 0 && (a.type === "blink" || a.type === "flow")) || (a.type === "alarm" && a.value === 1));
+  }
+  // ---------------- Animation from the database (animShapesInfoArr) ----------------
+  // Each entry is { SHAPE_ID, animations: { Visibility: [row], Color: [slot rows], Fill: [row], ... } } as read from
+  // the database. The animations run while Edit mode (isEditMode) is off; only the types with ENABLED = "Y" are used.
+
+  private _isEditMode = true;
+  private _animShapesInfoArr: any[] = [];
+  private scdTimer: any = null;
+  /** What the animations of a shape show now, by its data item. */
+  private scdStates = new WeakMap<object, any>();
+  /** The colours / visibility / fill last drawn, by shape id: a shape is redrawn only when they change. */
+  private scdLooks = new Map<string, string>();
+  /** "Read from tags" minimum and maximum: read once, when the animation starts. */
+  private scdRanges = new WeakMap<object, { min: number; max: number }>();
+  private scdDrag: any = null;
+  private scdTouch: any = null;
+
+  public get isEditMode(): boolean {
+    return this._isEditMode;
+  }
+  public set isEditMode(value: boolean) {
+    this._isEditMode = !!value;
+    this.updateScdAnimation();
+    console.log("isEditMode set:", this._isEditMode, "animShapesInfoArr.length:", this._animShapesInfoArr.length);
+  }
+
+  public get animShapesInfoArr(): any[] {
+    return this._animShapesInfoArr;
+  }
+  public set animShapesInfoArr(value: any[]) {
+    this._animShapesInfoArr = Array.isArray(value) ? value : [];
+    this.updateScdAnimation();
+  }
+
+  /** Starts the animations when Edit mode is off and there are animations, and stops them otherwise. */
+  public updateScdAnimation(): void {
+ 
+    this.stopScdAnimation();
+    if (this._isEditMode || !this._animShapesInfoArr.length || !this.diagram || typeof document === "undefined") {
+      return;
+    }
+    console.log("updateScdAnimation: isEditMode:", this._isEditMode, "animShapesInfoArr.length:", 
+      this._animShapesInfoArr.length);  
+    this.scdRanges = new WeakMap();
+    this.scdTimer = setInterval(() => this.scdTick(), 100);
+    document.addEventListener("pointerdown", this.scdPointerDown, true);
+    document.addEventListener("pointermove", this.scdPointerMove, true);
+    document.addEventListener("pointerup", this.scdPointerUp, true);
+    document.addEventListener("pointercancel", this.scdPointerUp, true);
+    this.scdTick();
+  }
+
+  private stopScdAnimation(): void {
+    const wasRunning = this.scdTimer !== null;
+    if (this.scdTimer !== null) {
+      clearInterval(this.scdTimer);
+      this.scdTimer = null;
+    }
+    if (typeof document !== "undefined") {
+      document.removeEventListener("pointerdown", this.scdPointerDown, true);
+      document.removeEventListener("pointermove", this.scdPointerMove, true);
+      document.removeEventListener("pointerup", this.scdPointerUp, true);
+      document.removeEventListener("pointercancel", this.scdPointerUp, true);
+    }
+    if (this.scdTouch?.timer) {
+      clearInterval(this.scdTouch.timer);
+    }
+    this.scdTouch = null;
+    this.scdDrag = null;
+    if (!wasRunning) {
+      return;
+    }
+    // Back to the normal look: undo the moves / turns / sizes and redraw the shapes whose colours changed.
+    for (const shape of (this.diagram?.diagramShapes || []) as any[]) {
+      const drawing = shape?.visual?.drawingElement ?? shape?.visual;
+      const cache = drawing?.__scd;
+      if (cache) {
+        cache.kids.forEach((kid: any, i: number) => kid.transform?.(cache.bases[i]));
+        drawing.__scd = undefined;
+      }
+      if (this.scdLooks.has(String(shape?.id))) {
+        this.redrawAnimated(shape);
+      }
+    }
+    this.scdLooks.clear();
+    this.scdStates = new WeakMap();
+  }
+
+  /** The shapes of the diagram that have enabled animations, with those animations by lower-case type. */
+  private scdEntries(): { shape: any; d: any; anims: Record<string, any[]> }[] {
+    const shapes = (this.diagram?.diagramShapes || []) as any[];
+    const idOf = (shape: any): string => String(shape?.id ?? shape?.options?.id ?? "");
+    const out: { shape: any; d: any; anims: Record<string, any[]> }[] = [];
+    for (const info of this._animShapesInfoArr) {
+      const id = String(info?.SHAPE_ID ?? "").trim();
+      if (!id) {
+        continue;
+      }
+      // The shape whose id is the SHAPE_ID, or else ends with it (as in "rectangle:1713").
+      const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const shape = shapes.find(s => idOf(s) === id) ?? shapes.find(s => new RegExp(`[:_]${escaped}$`).test(idOf(s)));
+      const d = shape ? this.shapeDataItem(shape) : null;
+      if (!d) {
+        continue;
+      }
+      const anims: Record<string, any[]> = {};
+      for (const [type, value] of Object.entries(info?.animations || {})) {
+        const rows = (Array.isArray(value) ? value : [value]).filter(Boolean);
+        if (rows.some((r: any) => this.scdYes(r.ENABLED))) {
+          anims[type.trim().toLowerCase()] = rows;
+        }
+      }
+      if (Object.keys(anims).length) {
+        out.push({ shape, d, anims });
+      }
+    }
+    return out;
+  }
+
+  private scdYes(flag: any): boolean {
+    return String(flag ?? "").trim().toUpperCase() === "Y";
+  }
+
+  private scdNumber(value: any): number {
+    if (typeof value === "boolean") {
+      return value ? 1 : 0;
+    }
+    const n = Number(value);
+    return String(value ?? "").trim() !== "" && Number.isFinite(n) ? n : 0;
+  }
+
+  /** The names a tag may have here: {[Local]Counter.VAL} is looked for as Local:Counter.VAL, Counter.VAL, Local:Counter and Counter. */
+  private scdTagNames(name: any): string[] {
+    const raw = String(name ?? "").trim().replace(/^\{(.*)\}$/, "$1").replace(/^"(.*)"$/, "$1").trim();
+    if (!raw) {
+      return [];
+    }
+    const m = /^\[([^\]]*)\]\s*(.*)$/.exec(raw);
+    const server = m ? m[1].trim() : "";
+    const tag = (m ? m[2] : raw).trim();
+    const bare = tag.replace(/\.VAL$/i, "");
+    const names = [raw, tag, server ? `${server}:${tag}` : ""];
+    if (bare !== tag) {
+      names.push(bare, server ? `${server}:${bare}` : "");
+    }
+    return [...new Set(names.filter(Boolean))];
+  }
+
+  /** The value of a tag: the OPC UA server's tag first, then the simulated tag; 0 when there is none. */
+  private scdTagValue(name: any): any {
+    const names = this.scdTagNames(name);
+    for (const n of names) {
+      const live = this.liveTagRaw(n);
+      if (live.found) {
+        return live.raw;
+      }
+    }
+    for (const n of names) {
+      const tag = this.runtime.tag(n, false);
+      if (tag) {
+        return tag.value;
+      }
+    }
+    return 0;
+  }
+
+  /** Evaluates an animation expression: each {tag} is replaced by its value, then the expression is worked out. */
+  private scdEvaluate(expression: any): any {
+    const text = String(expression ?? "").trim();
+    if (!text) {
+      return 0;
+    }
+    const replaced = text.replace(/\{([^}]*)\}/g, (_m: string, name: string) => {
+      console.log("scdEvaluate: name:", name, "value:", this.scdTagValue(name));
+      const v = this.scdTagValue(name);
+      if (typeof v === "boolean") {
+        return v ? "1" : "0";
+      }
+      const n = Number(v);
+      return String(v ?? "").trim() !== "" && Number.isFinite(n) ? `(${n})` : JSON.stringify(String(v ?? ""));
+    });
+    try {
+      return this.runtime.evaluate(replaced);
+    } catch {
+      return 0;
+    }
+  }
+
+  /** The expression range of a row: the tag's minimum and maximum, constants, or tags read once at the start. */
+  private scdRange(row: any): { min: number; max: number } {
+    const kind = String(row?.EXPRESSION_RANGE ?? "").trim().charAt(0);
+    if (kind === "2") {
+      return { min: this.scdNumber(row.USE_CONSTANT_MIN), max: this.scdNumber(row.USE_CONSTANT_MAX) };
+    }
+    if (kind === "3") {
+      let range = this.scdRanges.get(row);
+      if (!range) {
+        range = { min: this.scdNumber(this.scdTagValue(row.READ_FROM_TAG_MIN)), max: this.scdNumber(this.scdTagValue(row.READ_FROM_TAG_MAX)) };
+        this.scdRanges.set(row, range);
+      }
+      return range;
+    }
+    // The tag's own minimum and maximum: the simulated tags keep them; a server tag has none, so 0 to 100.
+    const expression = String(row?.EXPRESSION ?? "");
+    const first = /\{([^}]*)\}/.exec(expression)?.[1] ?? expression;
+    for (const n of this.scdTagNames(first)) {
+      const tag = this.runtime.tag(n, false);
+      if (tag) {
+        return { min: Number(tag.min) || 0, max: Number(tag.max) || 0 };
+      }
+    }
+    return { min: 0, max: 100 };
+  }
+
+  /** Where the value sits in its range (0 to 1). */
+  private scdRatio(row: any, value: any): number {
+    const { min, max } = this.scdRange(row);
+    const v = this.scdNumber(value);
+    return max === min ? 0 : Math.max(0, Math.min(1, (v - min) / (max - min)));
+  }
+
+  /** The At minimum / At maximum setting for the ratio (percent, degrees or pixels). */
+  private scdAt(row: any, ratio: number): number {
+    const atMin = this.scdNumber(row.ROTATION_DEGREE_AT_MINIMUM);
+    const atMax = this.scdNumber(row.ROTATION_DEGREE_AT_MAXIMUM);
+    return atMin + ratio * (atMax - atMin);
+  }
+
+  private scdBetween(row: any): number {
+    console.log("scdBetween: row:", this.scdEvaluate(row.EXPRESSION));
+    return this.scdAt(row, this.scdRatio(row, this.scdEvaluate(row.EXPRESSION)));
+  }
+
+  /** What the animations of one shape show at this moment. */
+  private scdStateOf(anims: Record<string, any[]>, now: number): any {
+    const s: any = { posX: 0, posY: 0, sliderX: 0, sliderY: 0 };
+    const row = (type: string): any => anims[type]?.[0];
+
+    const visibility = row("visibility");
+    if (visibility) {
+      const v = this.scdEvaluate(visibility.EXPRESSION);
+      const truth = typeof v === "string" ? v.trim() !== "" : this.scdNumber(v) !== 0;
+      s.hidden = /^\s*in/i.test(String(visibility.EXPRESSION_STATE ?? "")) ? truth : !truth;
+    }
+    console.log("s.fill:",anims)
+    const colors = anims["color"];
+    if (colors) {
+      // The colour of the highest slot whose value the expression has reached; below all slots the shape keeps its own colours.
+      const v = this.scdNumber(this.scdEvaluate(colors[0].EXPRESSION));
+      const slot = colors
+        .filter(r => String(r.SLOT_VALUE ?? "").trim() !== "" && this.scdNumber(r.SLOT_VALUE) <= v)
+        .sort((a, b) => this.scdNumber(a.SLOT_VALUE) - this.scdNumber(b.SLOT_VALUE))
+        .pop();
+      if (slot) {
+        // Blink rate = one whole cycle: half of it on each colour.
+        const rate = colors.map(r => this.scdNumber(r.BLINK_RATE)).find(r => r > 0) || 1;
+        const second = Math.floor(now / (Math.max(0.1, rate) * 500)) % 2 === 1;
+        if (String(slot.SLOT_VALUE_FILL_STYLE ?? "").trim().toLowerCase() !== "original") {
+          s.fill = this.scdYes(slot.SLOT_VALUE_FILL_BLINK) && second ? slot.SLOT_VALUE_FILL_BLINK_COLOR : slot.SLOT_VALUE_FILL;
+          console.log("s.fill:",s.fill)
+        }
+        s.line = this.scdYes(slot.SLOT_VALUE_LINE_BLINK) && second ? slot.SLOT_VALUE_LINE_BLINK_COLOR : slot.SLOT_VALUE_LINE;
+      }
+    }
+
+    const fill = row("fill");
+    if (fill) {
+      s.fillPct = Math.max(0, Math.min(100, this.scdBetween(fill)));
+      console.log("scdStateOf: fillPct:", s.fillPct, "this.scdBetween(fill)):", this.scdBetween(fill));
+      s.fillDir = String(fill.FILL_DIRECTION ?? "").trim().charAt(0) || "3";
+      s.insideOnly = this.scdYes(fill.INSIDE_ONLY);
+    }
+    const width = row("width");
+    if (width) {
+      s.scaleX = Math.max(0, this.scdBetween(width)) / 100;
+      s.anchorX = String(width.ANCHOR_WIDTH ?? "").trim().charAt(0) || "1";
+    }
+    const height = row("height");
+    if (height) {
+      s.scaleY = Math.max(0, this.scdBetween(height)) / 100;
+      s.anchorY = String(height.ANCHOR_HEIGHT ?? "").trim().charAt(0) || "1";
+    }
+    const rotation = row("rotation");
+    if (rotation) {
+      s.angle = this.scdBetween(rotation);
+      s.center = String(rotation.CENTER_OF_ROTATION ?? "").trim().toUpperCase() || "MM";
+      const m = /(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/.exec(String(rotation.CENTER_OF_ROTATION_VALUE ?? ""));
+      s.centerOffset = m ? [Number(m[1]), Number(m[2])] : [0, 0];
+    }
+    const horizontal = row("horizontal position");
+    if (horizontal) {
+      s.posX = this.scdBetween(horizontal);
+    }
+    const vertical = row("vertical position");
+    if (vertical) {
+      s.posY = this.scdBetween(vertical);
+    }
+    const hSlider = row("horizontal slider");
+    if (hSlider) {
+      s.sliderX = this.scdBetween(hSlider);
+    }
+    const vSlider = row("vertical slider");
+    if (vSlider) {
+      s.sliderY = this.scdBetween(vSlider);
+    }
+    return s;
+  }
+
+  /** Timer: work out every animated shape; redraw it when its colours change, and move / size / turn it. */
+  private scdTick(): void {
+    
+    if (this.scdTimer === null) {
+      return;
+    }
+    const now = Date.now();
+    for (const { shape, d, anims } of this.scdEntries()) {
+      const s = this.scdStateOf(anims, now);
+      if (this.scdDrag?.shape === shape) {
+        // While the slider is dragged it follows the pointer.
+        s[this.scdDrag.axis === "x" ? "sliderX" : "sliderY"] = this.scdDrag.offset;
+      }
+      this.scdStates.set(d, s);
+      const look = JSON.stringify([s.hidden, s.fill, s.line, s.fillPct, s.fillDir, s.insideOnly]);
+      let id1 = String(shape.id);
+      let array = id1.split(":");
+      let id = array[1];
+      
+      if (this.scdLooks.get(id) !== look) {
+        console.log("scdTick: shape.id:", id, "look:", look, "s:", s, "this.scdLooks:", this.scdLooks);
+        this.scdLooks.set(id, look);
+        
+        this.redrawAnimated(shape);
+      }
+      this.scdApplyGeometry(shape, s);
+    }
+  }
+
+  /** Colours, visibility and fill, applied while the shape is drawn (visualTemplate). */
+  private scdApplyLook(group: Group, s: any, options: any): void {
+    const drawing = (group as any).drawingElement;
+    if (!drawing) {
+      return;
+    }
+    const isText = (node: any): boolean => typeof node?.content === "function";
+    const paint = (node: any, fill?: string, line?: string): void => {
+      if (!isText(node) && node?.options?.get) {
+        const f = node.options.get("fill.color");
+        if (fill && f && f !== "transparent" && f !== "none") {
+          node.options.set("fill.color", fill);
+        }
+        const st = node.options.get("stroke.color");
+        if (line && st && st !== "transparent" && st !== "none" && node.options.get("stroke.width") !== 0) {
+          node.options.set("stroke.color", line);
+        }
+      }
+      Array.from(node?.children || []).forEach((kid: any) => paint(kid, fill, line));
+    };
+    if (s.fill || s.line) {
+      paint(drawing, s.fill, s.line);
+    }
+
+    if (s.fillPct !== undefined) {
+      const box = drawing.rawBBox?.() ?? drawing.bbox?.();
+      if (box?.origin && box?.size) {
+        const x = box.origin.x, y = box.origin.y, w = box.size.width, h = box.size.height, k = s.fillPct / 100;
+        const part = s.fillDir === "1" ? [x, y, w * k, h]
+          : s.fillDir === "2" ? [x + w * (1 - k), y, w * k, h]
+          : s.fillDir === "4" ? [x, y, w, h * k]
+          : [x, y + h * (1 - k), w, h * k];
+        const filled = new DrawGroup();
+        if (s.insideOnly) {
+          // The outline stays whole; only the inside fills. The filled part is a second drawing without its outline.
+          const copy = (this.drawShapeVisual(options) as any).drawingElement;
+          if (copy) {
+            if (s.fill || s.line) {
+              paint(copy, s.fill, s.line);
+            }
+            const noLine = (node: any): void => {
+              if (!isText(node) && node?.options?.set) {
+                node.options.set("stroke.color", "transparent");
+              }
+              Array.from(node?.children || []).forEach(noLine);
+            };
+            noLine(copy);
+            Array.from(copy.children || []).forEach((kid: any) => filled.append(kid));
+          }
+          const empty = (node: any): void => {
+            if (!isText(node) && node?.options?.get) {
+              const f = node.options.get("fill.color");
+              if (f && f !== "transparent" && f !== "none") {
+                node.options.set("fill.color", "transparent");
+              }
+            }
+            Array.from(node?.children || []).forEach(empty);
+          };
+          empty(drawing);
+        } else {
+          Array.from(drawing.children || []).forEach((kid: any) => filled.append(kid));
+        }
+        filled.clip(DrawPath.fromRect(new geometry.Rect([part[0], part[1]], [Math.max(0, part[2]), Math.max(0, part[3])])));
+        // An invisible frame keeps the shape's size, so the diagram does not stretch the filled part to the whole box.
+        drawing.append(DrawPath.fromRect(new geometry.Rect([x, y], [w, h]), { stroke: { color: "transparent", width: 0 }, fill: { color: "#000000", opacity: 0.001 } } as any));
+        drawing.append(filled);
+      }
+    }
+
+    if (s.hidden) {
+      drawing.opacity?.(0);
+      Array.from(drawing.children || []).forEach((kid: any) => kid.opacity?.(0));
+    }
+  }
+
+  /** Width, height, rotation and position, applied to the drawn shape (no redraw), like the rotation of Run Animation. */
+  private scdApplyGeometry(shape: any, s: any): void {
+    const drawing = shape?.visual?.drawingElement ?? shape?.visual;
+    const kids: any[] = drawing?.children ? Array.from(drawing.children) : [];
+    if (!kids.length) {
+      return;
+    }
+    let cache = drawing.__scd;
+    if (cache && (cache.kids.length !== kids.length || kids.some((kid, i) => kid !== cache.kids[i]))) {
+      cache = undefined;
+    }
+    const sx = s.scaleX ?? 1;
+    const sy = s.scaleY ?? 1;
+    const dx = s.posX + s.sliderX;
+    const dy = s.posY + s.sliderY;
+    const angle = Number(s.angle) || 0;
+    if (!cache && sx === 1 && sy === 1 && !angle && !dx && !dy) {
+      return;
+    }
+    if (!cache) {
+      // The content's box (bbox() is in canvas space), mapped back into the group's own space.
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const kid of kids) {
+        const box = kid.bbox?.();
+        if (!box?.origin || !box?.size) {
+          continue;
+        }
+        minX = Math.min(minX, box.origin.x);
+        minY = Math.min(minY, box.origin.y);
+        maxX = Math.max(maxX, box.origin.x + box.size.width);
+        maxY = Math.max(maxY, box.origin.y + box.size.height);
+      }
+      if (!Number.isFinite(minX)) {
+        return;
+      }
+      const cm = drawing.currentTransform?.()?.matrix?.() ?? drawing.transform?.()?.matrix?.();
+      if (cm && typeof cm.a === "number") {
+        const det = cm.a * cm.d - cm.b * cm.c;
+        if (Math.abs(det) > 1e-9) {
+          const toLocal = (px: number, py: number): number[] => [
+            (cm.d * (px - cm.e) - cm.c * (py - cm.f)) / det,
+            (-cm.b * (px - cm.e) + cm.a * (py - cm.f)) / det
+          ];
+          const p1 = toLocal(minX, minY);
+          const p2 = toLocal(maxX, maxY);
+          minX = Math.min(p1[0], p2[0]);
+          maxX = Math.max(p1[0], p2[0]);
+          minY = Math.min(p1[1], p2[1]);
+          maxY = Math.max(p1[1], p2[1]);
+        }
+      }
+      cache = drawing.__scd = { kids, minX, minY, maxX, maxY, bases: kids.map(kid => kid.transform?.() || null) };
+    }
+    const { minX, minY, maxX, maxY } = cache;
+    // Width / Height: a percent of the base size; the anchor is the side (or middle) that stays where it is.
+    const ax = s.anchorX === "2" ? (minX + maxX) / 2 : s.anchorX === "3" ? maxX : minX;
+    const ay = s.anchorY === "2" ? (minY + maxY) / 2 : s.anchorY === "3" ? maxY : minY;
+    const left = ax + (minX - ax) * sx, right = ax + (maxX - ax) * sx;
+    const top = ay + (minY - ay) * sy, bottom = ay + (maxY - ay) * sy;
+    // Rotation: about one of the nine points of the shape, or about the centre moved by the offset typed in pixels.
+    const c = String(s.center || "MM");
+    const off = s.centerOffset || [0, 0];
+    const pivot = off[0] || off[1]
+      ? [(left + right) / 2 + off[0], (top + bottom) / 2 + off[1]]
+      : [c[1] === "L" ? left : c[1] === "R" ? right : (left + right) / 2, c[0] === "T" ? top : c[0] === "B" ? bottom : (top + bottom) / 2];
+    const scale = geometry.transform().scale(sx, sy, [ax, ay]);
+    const turn = geometry.transform().rotate(angle, pivot);
+    const move = geometry.transform().translate(dx, dy);
+    const all = move.multiply(turn.multiply(scale));
+    kids.forEach((kid, i) => {
+      const base = cache.bases[i];
+      kid.transform?.(base ? all.multiply(base) : all);
+    });
+  }
+
+  /** The animated shape under the pointer that the operator can use (touch, hyperlink or slider). */
+  private scdHitAt(event: PointerEvent): { shape: any; d: any; anims: Record<string, any[]> } | null {
+    if (!(event.target as Element)?.closest?.("kendo-diagram")) {
+      return null;
+    }
+    const p = this.pointerToModel(event);
+    if (!p) {
+      return null;
+    }
+    const usable = ["touch", "hyperlink", "horizontal slider", "vertical slider"];
+    return this.scdEntries().reverse().find(({ shape, d, anims }) => {
+      if (!usable.some(type => anims[type])) {
+        return false;
+      }
+      const s = this.scdStates.get(d) || {};
+      const b = typeof shape?.bounds === "function" ? shape.bounds() : null;
+      if (!b || s.hidden) {
+        return false;
+      }
+      const x = b.x + (s.posX || 0) + (s.sliderX || 0);
+      const y = b.y + (s.posY || 0) + (s.sliderY || 0);
+      return p.x >= x && p.x <= x + b.width && p.y >= y && p.y <= y + b.height;
+    }) ?? null;
+  }
+
+  private scdPointerDown = (event: PointerEvent): void => {
+    if (this.scdTimer === null || event.button !== 0) {
+      return;
+    }
+    const hit = this.scdHitAt(event);
+    if (!hit) {
+      return;
+    }
+    // The shape is used, not selected or moved.
+    event.preventDefault();
+    event.stopPropagation();
+    const { shape, d, anims } = hit;
+    const slider = anims["horizontal slider"]?.[0] ?? anims["vertical slider"]?.[0];
+    if (slider) {
+      const axis = anims["horizontal slider"] ? "x" : "y";
+      const s = this.scdStates.get(d) || {};
+      this.scdDrag = { shape, row: slider, axis, start: this.pointerToModel(event), from: axis === "x" ? s.sliderX || 0 : s.sliderY || 0 };
+      this.scdDrag.offset = this.scdDrag.from;
+    }
+    const touch = anims["touch"]?.[0];
+    if (touch) {
+      this.scdPress(touch);
+    }
+    const link = anims["hyperlink"]?.[0];
+    if (link) {
+      this.scdOpenLink(link);
+    }
+  };
+
+  private scdPointerMove = (event: PointerEvent): void => {
+    const drag = this.scdDrag;
+    if (!drag) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const p = this.pointerToModel(event);
+    if (!p || !drag.start) {
+      return;
+    }
+    // The slider moves along its path (At minimum to At maximum pixels) and writes the matching value to its tag.
+    const atMin = this.scdNumber(drag.row.ROTATION_DEGREE_AT_MINIMUM);
+    const atMax = this.scdNumber(drag.row.ROTATION_DEGREE_AT_MAXIMUM);
+    const moved = drag.from + (drag.axis === "x" ? p.x - drag.start.x : p.y - drag.start.y);
+    drag.offset = Math.max(Math.min(atMin, atMax), Math.min(Math.max(atMin, atMax), moved));
+    const ratio = atMax === atMin ? 0 : (drag.offset - atMin) / (atMax - atMin);
+    const { min, max } = this.scdRange(drag.row);
+    drag.value = min + ratio * (max - min);
+    this.scdWrite(drag.row, drag.value, false);
+    this.scdTick();
+  };
+
+  private scdPointerUp = (event: PointerEvent): void => {
+    if (this.scdDrag) {
+      event.stopPropagation();
+      if (this.scdDrag.value !== undefined) {
+        this.scdWrite(this.scdDrag.row, this.scdDrag.value, true);
+      }
+      this.scdDrag = null;
+    }
+    if (this.scdTouch) {
+      const row = this.scdTouch.row;
+      if (this.scdTouch.timer) {
+        clearInterval(this.scdTouch.timer);
+      }
+      this.scdTouch = null;
+      const release = String(row.RELEASE_ACTION ?? "").trim();
+      if (release) {
+        void this.runCommandString(release);
+      }
+    }
+  };
+
+  /** The slider's tag: the Tag box, or else the tag of the expression. Written to the simulated tag and to the server tag. */
+  private scdWrite(row: any, value: number, toServer: boolean): void {
+    const typed = String(row.TAG ?? "").trim().replace(/^"(.*)"$/, "$1").trim();
+    const expression = String(row.EXPRESSION ?? "");
+    const names = this.scdTagNames(typed || (/\{([^}]*)\}/.exec(expression)?.[1] ?? expression));
+    if (!names.length) {
+      return;
+    }
+    const rounded = Math.round(value * 1000) / 1000;
+    this.runtime.writeTag(names.find(n => this.runtime.tag(n, false)) ?? names[1] ?? names[0], rounded);
+    const live = names.find(n => !Number.isFinite(Number(n)) && this.liveTagRaw(n).found);
+    if (live) {
+      this.liveTags[this.liveTagKeyOf(live) ?? live] = rounded;
+      if (toServer) {
+        void this.writeLiveTag(live, true, String(rounded));
+      }
+    }
+  }
+
+  /** Touch: the press action, the repeat action every repeat rate while held, and the release action. */
+  private scdPress(row: any): void {
+    if (this.scdYes(row.CONFIRM_ACTION) && typeof window !== "undefined" && !window.confirm("Do you want to run this action?")) {
+      return;
+    }
+    const press = String(row.PRESS_ACTION ?? "").trim();
+    if (press) {
+      void this.runCommandString(press);
+    }
+    const repeat = String(row.REPEAT_ACTION ?? "").trim();
+    const every = Math.max(50, (this.scdNumber(row.REPEAT_RATE) || 0.25) * 1000);
+    this.scdTouch = { row, timer: repeat ? setInterval(() => void this.runCommandString(repeat), every) : null };
+  }
+
+  /** Hyperlink: opens the address (a web page or a file) of the expression or the browse boxes. */
+  private scdOpenLink(row: any): void {
+    const text = String(row.EXPRESSION ?? "").trim();
+    const value = this.scdEvaluate(text);
+    const looksLikeAddress = (a: string): boolean => /^(https?:|file:|www\.|[a-z]:\\|\\\\|\/)/i.test(a);
+    let address = typeof value === "string" ? value.trim() : "";
+    if (!address && looksLikeAddress(text.replace(/^"(.*)"$/, "$1"))) {
+      address = text.replace(/^"(.*)"$/, "$1");
+    }
+    if (!address) {
+      address = String(row.BROWSE_WEB || row.BROWSE_FILE || "").trim().replace(/^"(.*)"$/, "$1");
+    }
+    if (address && typeof window !== "undefined") {
+      window.open(/^www\./i.test(address) ? `https://${address}` : address, "_blank");
+    }
   }
 
   public toggleAnimationRun(): void {
@@ -6992,6 +7682,7 @@ let stmt1 = `
   and A.ANIMATION_TYPE = B.ANIMATION_TYPE
   and  A.SHAPE_ID = C.SHAPE_ID
   and A.ANIMATION_TYPE = C.ANIMATION_TYPE
+  and A.ENABLED = 'Y'
   and A.SHAPE_ID in (${shapesIDs})
 `;
 let stmt2 = `
@@ -7001,6 +7692,7 @@ let stmt2 = `
     and A.ANIMATION_TYPE = B.ANIMATION_TYPE
     and  A.SHAPE_ID = C.SHAPE_ID
     and A.ANIMATION_TYPE = C.ANIMATION_TYPE
+    and A.ENABLED = 'Y'
     and A.SHAPE_ID in (${shapesIDs})
 `;
 let stmt3 = `
@@ -7009,6 +7701,7 @@ let stmt3 = `
     where A.SHAPE_ID = B.SHAPE_ID
     and A.ANIMATION_TYPE = B.ANIMATION_TYPE
     and a.ANIMATION_TYPE in ('Visibility', 'Hyperlink')
+    and A.ENABLED = 'Y'
     and A.SHAPE_ID in (${shapesIDs})
 `;
 let stmt4 = `
@@ -7016,6 +7709,7 @@ let stmt4 = `
     SCD_ANIMATION A, SCD_ANIMATION_TOUCH B
     where A.SHAPE_ID = B.SHAPE_ID
     and A.ANIMATION_TYPE = B.ANIMATION_TYPE
+    and A.ENABLED = 'Y'
     and A.SHAPE_ID in (${shapesIDs})
 `;
 let body = [
@@ -7115,10 +7809,10 @@ let dataShapesInfo = await this.starServices.execSQLBody(this, bodyShapesInfo, "
   let animShapesInfo = await this.starServices.execSQLBody(this, animBody, "");
     if (this.paramConfig.DEBUG_FLAG) console.log("loadShapesData:animShapesInfo[0].data:",JSON.stringify( animShapesInfo));
     if (typeof animShapesInfo[0].data != "undefined"){
-      let animShapesInfoArr = this.processAnimationData(animShapesInfo);
-
+      this.animShapesInfoArr = this.processAnimationData(animShapesInfo);
+      this.updateScdAnimation();
       if (this.paramConfig.DEBUG_FLAG) {
-        console.log("loadShapesData:animShapesInfoArr:", JSON.stringify(animShapesInfoArr));
+        console.log("loadShapesData:animShapesInfoArr:", this.animShapesInfoArr);
       }      
     } 
   
@@ -7426,7 +8120,7 @@ public buildHierarchy(rows) {
         
         finalResult.push(builtNode);
     }
-    console.log("rows:", rows,"finalResult:", finalResult )
+    //console.log("rows:", rows,"finalResult:", finalResult )
     return finalResult;
 }
 
@@ -7440,7 +8134,7 @@ public onItemSelectItem (menuType,event){
   private currentShapeId: string = "";
   public  currentShapeType: string = "";
   private pressTimer: any = null;
-  public isEditMode: boolean = true;
+  
   public showDiagramToolBar: boolean = true;
   
   // Context Menu properties
@@ -7646,7 +8340,7 @@ public detectPartAtClick(clickX: number, clickY: number, event): void {
     console.log("diagramMenus:", diagramMenus, this.dbRows)
     const result = this.buildHierarchy(diagramMenus);
     this.items = result;
-    console.log("this.items:", this.items)
+    //console.log("this.items:", this.items)
 
   }
   
@@ -7671,7 +8365,7 @@ public detectPartAtClick(clickX: number, clickY: number, event): void {
       this.ShapeMenu = this.buildHierarchy(ShapeMenu);
       
       //this.diagramMenus = data[0].data;
-      if (this.paramConfig.DEBUG_FLAG) console.log("getMenu:this.diagramMenus:", this.diagramMenus);
+      //if (this.paramConfig.DEBUG_FLAG) console.log("getMenu:this.diagramMenus:", this.diagramMenus);
     }
   }
   public restructureMenuData(data) {
@@ -8330,15 +9024,16 @@ private async handlePropertyDialogSave(): Promise<void> {
   // Exactly like mdi-window's handleSaveAction
   const config = new componentConfigDef();
   config.masterSaved = true;
+  console.log('handlePropertyDialogSave: masterSaved sent to component',config);
 
   // Assign to the component's setComponentConfig_Input setter
   // This calls handleComponentConfig which detects masterSaved and calls saveChanges
   componentInstance.setComponentConfig_Input = config;
 
-  console.log('handlePropertyDialogSave: masterSaved sent to component');
+  console.log('handlePropertyDialogSave: masterSaved sent to component',{...componentInstance});
 
   // Wait a moment for the save to complete
-  await this.starServices.sleep(500);
+  await this.starServices.sleep(800);
 
   // Close the dialog after save
   this.closePropertyDialog();

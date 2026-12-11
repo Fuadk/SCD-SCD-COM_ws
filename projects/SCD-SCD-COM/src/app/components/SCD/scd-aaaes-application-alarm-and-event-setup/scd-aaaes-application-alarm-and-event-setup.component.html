@@ -41,8 +41,8 @@
     <form class="form-layout" class="k-form k-form-horizontal" [formGroup]="form" (click)="ON_CLICK(form.value)">
     <!--fieldset class="form-fieldset"  class="k-form-fieldset" [disabled]="!componentConfig.enabled "-->
     <fieldset class="form-fieldset"  class="k-form-fieldset" >
-    <kendo-tabstrip  [keepTabContent]="true" [tabAlignment]="alignment">
-      <kendo-tabstrip-tab  [selected]="true" >
+    <kendo-tabstrip  #tabstrip  [keepTabContent]="true" [tabAlignment]="alignment">
+      <kendo-tabstrip-tab  [selected]="true" *ngIf="FormStepsArr[1].visible" >
         <ng-template   kendoTabTitle>
          <legend>{{FormStepsArr.length > 0   ? FormStepsArr[1].CODETEXT_LANG 
 			:  this.starServices.getNLS([],"SCD_AAAES_APPLICATION_ALARM_AND_EVENT_SETUP.scdalarmScdAaaesApplicationAlarmAndEventSetup.component_title","Application Alarm and Event Setup") }}
