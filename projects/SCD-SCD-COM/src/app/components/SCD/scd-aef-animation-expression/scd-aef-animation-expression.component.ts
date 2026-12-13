@@ -698,7 +698,7 @@ async WHEN_OUTPUT(ComponentConfig){
       }
       if (ComponentConfig.masterReadCompleted != null) {
         this.isSearch = false;
-        this.isChild = true;
+        //this.isChild = true; Causing problems to master if it has a master and a child
         this.executeQuery(this.form.getRawValue())
       }
       if (ComponentConfig.clearComponent == true) {

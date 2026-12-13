@@ -688,7 +688,6 @@ public disableDISPLAY_DATA = false;
       const text = this.liveTagText(d.connValue);
       const min = this.liveTagValue(d.connMin);
       const max = this.liveTagValue(d.connMax);
-      console.log("applyLiveTags:only:",value)
       // A list whose Value tag is "Alarms" lists the alarms of the server.
       const items = listKinds.includes(d.libraryKind) && String(d.connValue ?? "").trim().toLowerCase() === "alarms"
         ? this.alarmRows() : undefined;
@@ -1848,7 +1847,7 @@ function formatChanges(changes) {
             return;
         }
         //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :changes:", changes);
-       console.log("opcua:on received data from scada :changes:", changes);
+        //console.log("opcua:on received data from scada :changes:", changes);
         let eventsArr = formatChanges(changes);
         // let Keys = Object.keys(this.expData);
          //console.log("opcua:on received data from scada :eventsArr:",  eventsArr, this.expData);
@@ -1893,8 +1892,8 @@ function formatChanges(changes) {
             let shape_id = expData.SHAPE_TYPE + ":" + expData.SHAPE_ID;
             //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule shape_id:', shape_id);
             const liveShape = this.diagram.getShapeById(shape_id);
-            // if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :pre shape_id:", shape_id, 
-            //                 "liveShape:",liveShape);
+            //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :pre shape_id:", shape_id, 
+             //               "liveShape:",liveShape);
             liveShape.dataItem.dataItem.displayValue = value.toString();
                           if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :post shape_id:", shape_id, "liveShape:",liveShape);
                           liveShape.redrawVisual();
@@ -2043,7 +2042,7 @@ public serversMappReversed = {};
 public latestTime;
 private showTime(id) {
 	let curTime = Date.now();
-	console.log("scdEvaluate:step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
+	//console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
 	this.latestTime = curTime;
 }
 
@@ -2054,13 +2053,11 @@ private ON_RECEIVED_new(changes: ScadaChangeEvent[]): void {
     for (const change of changes ?? []) {
       if (change.type === "tag" && change.tagName) {
         let value = change.newValue?.value;
-       
         if (value === undefined) {
           value = change.oldValue?.value;
         }
         this.latestTags[change.tagName] = value === undefined ? 0 : value;
         // A tag seen for the first time is shown at once; later changes follow the update rate.
-         
         if (!(change.tagName in this.liveTags)) {
           this.liveTags[change.tagName] = this.latestTags[change.tagName];
           newTags = true;
@@ -2070,14 +2067,11 @@ private ON_RECEIVED_new(changes: ScadaChangeEvent[]): void {
         this.liveAlarms = Array.isArray(change.fullData) ? change.fullData : [];
         alarmsChanged = true;
       }
-      if (change.tagName == "Local:Square")
-          console.log("ON_RECEIVED:value:",change.tagName,tagsChanged)
     }
     // Alarms are shown as they arrive.
     if (alarmsChanged || newTags) {
       this.applyLiveTags();
     }
-    
     if (tagsChanged) {
       this.scheduleTagUpdate();
     }
@@ -2719,6 +2713,9 @@ public visualTemplate = (options: any): Group => {
   private scdTimer: any = null;
   /** What the animations of a shape show now, by its data item. */
   private scdStates = new WeakMap<object, any>();
+  /** Animation states indexed by stable database shape ID for visualTemplate. */
+  private scdStatesById = new Map<string, any>();
+
   /** The colours / visibility / fill last drawn, by shape id: a shape is redrawn only when they change. */
   private scdLooks = new Map<string, string>();
   /** "Read from tags" minimum and maximum: read once, when the animation starts. */
@@ -2953,7 +2950,7 @@ public visualTemplate = (options: any): Group => {
       const truth = typeof v === "string" ? v.trim() !== "" : this.scdNumber(v) !== 0;
       s.hidden = /^\s*in/i.test(String(visibility.EXPRESSION_STATE ?? "")) ? truth : !truth;
     }
-    console.log("s.fill:",anims)
+
     const colors = anims["color"];
     if (colors) {
       // The colour of the highest slot whose value the expression has reached; below all slots the shape keeps its own colours.
@@ -2968,7 +2965,6 @@ public visualTemplate = (options: any): Group => {
         const second = Math.floor(now / (Math.max(0.1, rate) * 500)) % 2 === 1;
         if (String(slot.SLOT_VALUE_FILL_STYLE ?? "").trim().toLowerCase() !== "original") {
           s.fill = this.scdYes(slot.SLOT_VALUE_FILL_BLINK) && second ? slot.SLOT_VALUE_FILL_BLINK_COLOR : slot.SLOT_VALUE_FILL;
-          console.log("s.fill:",s.fill)
         }
         s.line = this.scdYes(slot.SLOT_VALUE_LINE_BLINK) && second ? slot.SLOT_VALUE_LINE_BLINK_COLOR : slot.SLOT_VALUE_LINE;
       }
@@ -3032,12 +3028,11 @@ public visualTemplate = (options: any): Group => {
       }
       this.scdStates.set(d, s);
       const look = JSON.stringify([s.hidden, s.fill, s.line, s.fillPct, s.fillDir, s.insideOnly]);
-      let id1 = String(shape.id);
-      let array = id1.split(":");
-      let id = array[1];
-      
+      let id = String(shape.id);
+      //let array = id1.split(":");
+      //let id = array[1];
+      console.log("scdTick: shape.id:", id, "look:", look, "s:", s, "this.scdLooks:", this.scdLooks);
       if (this.scdLooks.get(id) !== look) {
-        console.log("scdTick: shape.id:", id, "look:", look, "s:", s, "this.scdLooks:", this.scdLooks);
         this.scdLooks.set(id, look);
         
         this.redrawAnimated(shape);
@@ -3350,6 +3345,7 @@ public visualTemplate = (options: any): Group => {
     setTimeout(() => this.refreshFieldSelection());
     this.animState = new WeakMap();
     if (this.animationRunning) {
+      this.runtime.reset();
       for (const shape of (this.diagram?.diagramShapes || []) as any[]) {
         const a = this.shapeDataItem(shape)?.animation;
         if (a) {
@@ -4248,7 +4244,36 @@ public onStagePointerDown(event: PointerEvent): void {
       this.acceptInputEdit(false);
     }
   }
-
+  @HostListener("document:keydown", ["$event"])
+public onKeyWhileEditingInput(event: KeyboardEvent): void {
+    const box = this.inputEditorRef?.nativeElement;
+    const target = event.target as HTMLElement | null;
+    if (!this.inputEdit || !box || target === box || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (!(target === document.body || target?.closest?.("kendo-diagram, .diagram-stage"))) {
+      return;
+    }
+    if (event.key === "Enter" || event.key === "Tab" || event.key === "Escape") {
+      this.onInputEditorKeydown(event);
+      return;
+    }
+    box.focus({ preventScroll: true });
+    let start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? start;
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      if (start === end) { start = Math.max(0, start - 1); }
+      box.setRangeText("", start, end, "end");
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    } else if (event.key.length === 1) {
+      event.preventDefault();
+      if (box.value.length - (end - start) < box.maxLength) {
+        box.setRangeText(event.key, start, end, "end");
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+  }
   public onInputEditorKeydown(event: KeyboardEvent): void {
     if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
@@ -8120,7 +8145,7 @@ public buildHierarchy(rows) {
         
         finalResult.push(builtNode);
     }
-    //console.log("rows:", rows,"finalResult:", finalResult )
+    console.log("rows:", rows,"finalResult:", finalResult )
     return finalResult;
 }
 
@@ -8340,7 +8365,7 @@ public detectPartAtClick(clickX: number, clickY: number, event): void {
     console.log("diagramMenus:", diagramMenus, this.dbRows)
     const result = this.buildHierarchy(diagramMenus);
     this.items = result;
-    //console.log("this.items:", this.items)
+    console.log("this.items:", this.items)
 
   }
   
@@ -8365,7 +8390,7 @@ public detectPartAtClick(clickX: number, clickY: number, event): void {
       this.ShapeMenu = this.buildHierarchy(ShapeMenu);
       
       //this.diagramMenus = data[0].data;
-      //if (this.paramConfig.DEBUG_FLAG) console.log("getMenu:this.diagramMenus:", this.diagramMenus);
+      if (this.paramConfig.DEBUG_FLAG) console.log("getMenu:this.diagramMenus:", this.diagramMenus);
     }
   }
   public restructureMenuData(data) {
@@ -9024,16 +9049,15 @@ private async handlePropertyDialogSave(): Promise<void> {
   // Exactly like mdi-window's handleSaveAction
   const config = new componentConfigDef();
   config.masterSaved = true;
-  console.log('handlePropertyDialogSave: masterSaved sent to component',config);
 
   // Assign to the component's setComponentConfig_Input setter
   // This calls handleComponentConfig which detects masterSaved and calls saveChanges
   componentInstance.setComponentConfig_Input = config;
 
-  console.log('handlePropertyDialogSave: masterSaved sent to component',{...componentInstance});
+  console.log('handlePropertyDialogSave: masterSaved sent to component');
 
   // Wait a moment for the save to complete
-  await this.starServices.sleep(800);
+  await this.starServices.sleep(500);
 
   // Close the dialog after save
   this.closePropertyDialog();
