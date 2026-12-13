@@ -1,7 +1,7 @@
 import { Component, Input, Output,ViewChild, EventEmitter,
    HostListener ,ViewContainerRef, ComponentRef, AfterViewInit, 
    OnDestroy, ChangeDetectorRef,ElementRef } from '@angular/core';
-import { CommandRuntime } from "./command-runtime";
+import { CommandRuntime,plainTagName } from "./command-runtime";
 import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
 import { DialogService } from '@progress/kendo-angular-dialog';
 import { geometry, LinearGradient, Path as DrawPath, Group as DrawGroup } from "@progress/kendo-drawing";
@@ -371,6 +371,11 @@ public disableDISPLAY_DATA = false;
      // this.reapplySavedBounds();
       this.syncInspectorFromSelection();
       this.updateScdAnimation();
+      this.listenForScriptEvents(true);
+      this.runDisplayEvent("Load");
+      if (this.scriptsRunning) {
+        this.runDisplayEvent("AnimationStart");
+      }
       // if (this.restoredFromStorage) {
       //   this.statusMessage = "Restored saved diagram state.";
       // }
@@ -510,7 +515,7 @@ public disableDISPLAY_DATA = false;
    * that name). A plain number typed in the box is used as it is.
    */
   private liveTagRaw(name: any): { found: boolean; raw?: any } {
-    const wanted = String(name ?? "").trim().toLowerCase();
+    const wanted = plainTagName(name).toLowerCase();
     if (!wanted) {
       return { found: false };
     }
@@ -635,7 +640,7 @@ public disableDISPLAY_DATA = false;
 
   /** The full key ("Server:Tag") of the tag a name stands for, or undefined. */
   private liveTagKeyOf(name: any): string | undefined {
-    const wanted = String(name ?? "").trim().toLowerCase();
+    const wanted = plainTagName(name).toLowerCase();
     if (!wanted || Number.isFinite(Number(wanted))) {
       return undefined;
     }
@@ -699,6 +704,9 @@ public disableDISPLAY_DATA = false;
       }
       Object.defineProperty(d, "__live", { value: next, enumerable: false, writable: true, configurable: true });
       this.redrawAnimated(shape);
+      if (this.scriptsRunning && this.INPUT_KINDS.includes(d.libraryKind) && prev?.text !== next?.text) {
+        setTimeout(() => this.runDisplayEvent("AfterInputFieldUpload", { shapeId: String(shape.id), value: next?.text }));
+      }
     }
   }
 
@@ -754,6 +762,8 @@ public disableDISPLAY_DATA = false;
     return `OPC UA connected, ${count} tags.${this.alarmSummary}`;
   }
   public ngOnDestroy(): void {
+    this.unloadScripts();
+    this.listenForScriptEvents(false);
     // Unsubscribe the event once not needed.
     this.scadaSubscriptions.forEach(subscription => subscription.unsubscribe());
     this.scadaSubscriptions = [];
@@ -1039,11 +1049,11 @@ public disableDISPLAY_DATA = false;
 
      
       if (!this.FORM_TRIGGER_FAILURE) {
-	        await this.KEY_COMMIT();
-	      if (this.FORM_TRIGGER_FAILURE == true){
-		this.starServices.endTrans(this, false);
-		 return;
-		}
+            await this.KEY_COMMIT();
+          if (this.FORM_TRIGGER_FAILURE == true){
+        this.starServices.endTrans(this, false);
+         return;
+        }
          this.starServices.callGetSaveAttachemts("save","",this);
          this.starServices.callGetSaveWebCam("save","",this);
          let form1 = this.starServices.stringifyMultiSelectFields(this,form);
@@ -1061,7 +1071,7 @@ public userLang = "EN" ;
 public lookupArrDef:any =[];
 public setlookupArrDef(){
 this.lookupArrDef =[	{"statment":"SELECT APPLICATION_ID CODE, APPLICATION_NAME CODETEXT_LANG  FROM SCD_APPLICATION  order by CODETEXT_LANG ",
-			"lkpArrName":"lkpArrAPPLICATION_ID"}];
+            "lkpArrName":"lkpArrAPPLICATION_ID"}];
  if (this.lookupArrDef.length > 0)
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
@@ -1910,7 +1920,7 @@ function formatChanges(changes) {
       ;
       if (Object.keys(eventsArr).length != 0)
         this.showTime("ON_RECEIVED")
-	this.ON_RECEIVED_new(changes);
+    this.ON_RECEIVED_new(changes);
   }
 
   async  PRE_INSERT(formGroup){
@@ -2041,9 +2051,9 @@ public serversMappReversed = {};
 
 public latestTime;
 private showTime(id) {
-	let curTime = Date.now();
-	//console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
-	this.latestTime = curTime;
+    let curTime = Date.now();
+    //console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
+    this.latestTime = curTime;
 }
 
 private ON_RECEIVED_new(changes: ScadaChangeEvent[]): void {
@@ -2332,11 +2342,6 @@ public visualTemplate = (options: any): Group => {
     // The animations from the database (animShapesInfoArr) change colours, visibility and fill while they run.
     const raw = options?.dataItem?.dataItem ?? options?.dataItem;
     const scd = raw && this.scdTimer !== null ? this.scdStates.get(raw) : undefined;
-    console.log("scdTick:s:visualTemplate:", {
-    raw,
-    scd,
-    hasDrawing: !!(group as any).drawingElement
-  });
     if (scd) {
       this.scdApplyLook(group, scd, options);
     }
@@ -2719,7 +2724,7 @@ public visualTemplate = (options: any): Group => {
   /** What the animations of a shape show now, by its data item. */
   private scdStates = new WeakMap<object, any>();
   /** Animation states indexed by stable database shape ID for visualTemplate. */
-private scdStatesById = new Map<string, any>();
+  private scdStatesById = new Map<string, any>();
 
   /** The colours / visibility / fill last drawn, by shape id: a shape is redrawn only when they change. */
   private scdLooks = new Map<string, string>();
@@ -2732,9 +2737,20 @@ private scdStatesById = new Map<string, any>();
     return this._isEditMode;
   }
   public set isEditMode(value: boolean) {
-    this._isEditMode = !!value;
+    const next = !!value;
+    const was = this.scriptsRunning;
+    const will = !next || this.animationRunning;
+    if (was && !will) {
+      this.runDisplayEvent("BeforeAnimationStop");
+    }
+    this._isEditMode = next;
     this.updateScdAnimation();
-    console.log("isEditMode set:", this._isEditMode, "animShapesInfoArr.length:", this._animShapesInfoArr.length);
+    if (!was && will) {
+      this.runDisplayEvent("AnimationStart");
+    } else if (was && !will) {
+      this.scriptFocus = null;
+      this.runDisplayEvent("AfterAnimationStop");
+    }
   }
 
   public get animShapesInfoArr(): any[] {
@@ -3027,7 +3043,6 @@ private scdStatesById = new Map<string, any>();
     const now = Date.now();
     for (const { shape, d, anims } of this.scdEntries()) {
       const s = this.scdStateOf(anims, now);
-      console.log("scdTick:s:",s)
       if (this.scdDrag?.shape === shape) {
         // While the slider is dragged it follows the pointer.
         s[this.scdDrag.axis === "x" ? "sliderX" : "sliderY"] = this.scdDrag.offset;
@@ -3037,7 +3052,7 @@ private scdStatesById = new Map<string, any>();
       let id = String(shape.id);
       //let array = id1.split(":");
       //let id = array[1];
-      
+      console.log("scdTick: shape.id:", id, "look:", look, "s:", s, "this.scdLooks:", this.scdLooks);
       if (this.scdLooks.get(id) !== look) {
         this.scdLooks.set(id, look);
         
@@ -3057,7 +3072,10 @@ private scdStatesById = new Map<string, any>();
     const paint = (node: any, fill?: string, line?: string): void => {
       if (!isText(node) && node?.options?.get) {
         const f = node.options.get("fill.color");
-        if (fill && f && f !== "transparent" && f !== "none") {
+        if (fill && node.scdBackground) {
+          node.options.set("fill", { color: fill, opacity: 1 });
+          node.options.set("opacity", 1);
+        } else if (fill && f && f !== "transparent" && f !== "none") {
           node.options.set("fill.color", fill);
         }
         const st = node.options.get("stroke.color");
@@ -3304,7 +3322,7 @@ private scdStatesById = new Map<string, any>();
       return;
     }
     const rounded = Math.round(value * 1000) / 1000;
-    this.runtime.writeTag(names.find(n => this.runtime.tag(n, false)) ?? names[1] ?? names[0], rounded);
+    this.runtime.writeTag(names.find(n => this.runtime.tag(n, false)) ?? plainTagName(names[0]), rounded);
     const live = names.find(n => !Number.isFinite(Number(n)) && this.liveTagRaw(n).found);
     if (live) {
       this.liveTags[this.liveTagKeyOf(live) ?? live] = rounded;
@@ -3344,9 +3362,247 @@ private scdStatesById = new Map<string, any>();
       window.open(/^www\./i.test(address) ? `https://${address}` : address, "_blank");
     }
   }
+  // ---------------- Display and General scripts (JavaScript) ----------------
+  // "General" holds functions that an action can call (Button command or Touch action: MyFunction() or Call MyFunction).
+  // The other entries run when that event happens on the display. Load and Unload run always; all other events run
+  // only while the display is running (Edit mode off, or Run Animation).
+
+  public readonly displayEventNames = [
+    "Activate", "AfterAnimationStop", "AfterInputFieldUpload", "AfterLanguageChange", "AnimationStart",
+    "BeforeAnimationStop", "BeforeInputFieldDownload", "BeforeLanguageChange", "Click", "DblClick", "Deactivate",
+    "ElementGotFocus", "ElementLostFocus", "KeyDown", "KeyUp", "Load", "MouseDown", "MouseUp", "Resize", "Unload"
+  ];
+  private readonly SCRIPTS_KEY = "svgedit3.displayScripts";
+  public displayScripts: { general: string; events: Record<string, string> } = this.readDisplayScripts();
+  /** Which script the text area shows. */
+  public scriptSlot = "General";
+  /** The last message or error of a script, shown in the status bar. */
+  public scriptMessage = "";
+  /** A place for scripts to keep values between events (app.data). */
+  private readonly scriptData: Record<string, any> = {};
+  private scriptDepth = 0;
+  private scriptFocus: string | null = null;
+  private scriptPress: { x: number; y: number } | null = null;
+  private scriptLastClick = 0;
+  private scriptUnloaded = false;
+
+  private readDisplayScripts(): { general: string; events: Record<string, string> } {
+    try {
+      const saved = JSON.parse(localStorage.getItem("svgedit3.displayScripts") ?? "null");
+      return { general: String(saved?.general ?? ""), events: { ...(saved?.events ?? {}) } };
+    } catch {
+      return { general: "", events: {} };
+    }
+  }
+
+  public get scriptText(): string {
+    return this.scriptSlot === "General" ? this.displayScripts.general : this.displayScripts.events[this.scriptSlot] ?? "";
+  }
+
+  public setScriptText(text: string): void {
+    if (this.scriptSlot === "General") {
+      this.displayScripts.general = text;
+    } else {
+      this.displayScripts.events[this.scriptSlot] = text;
+    }
+    this.scriptMessage = "";
+    try {
+      localStorage.setItem(this.SCRIPTS_KEY, JSON.stringify(this.displayScripts));
+    } catch {
+      // the script just is not remembered
+    }
+  }
+
+  /** Whether the text area of an entry has code, to mark it in the list. */
+  public hasScript(slot: string): boolean {
+    return !!(slot === "General" ? this.displayScripts.general : this.displayScripts.events[slot])?.trim();
+  }
+
+  /** The display is running: Edit mode is off, or Run Animation is on. */
+  public get scriptsRunning(): boolean {
+    return !this._isEditMode || this.animationRunning;
+  }
+
+  /** Runs the script of a display event, when there is one. */
+  public runDisplayEvent(name: string, info: Record<string, any> = {}): void {
+    const body = this.displayScripts.events[name]?.trim();
+    // The depth limit stops a script that keeps raising its own event.
+    if (!body || this.scriptDepth > 5) {
+      return;
+    }
+    this.scriptDepth++;
+    try {
+      new Function("app", "event", `${this.displayScripts.general}\n;${body}`)(this.scriptApp(), { name, ...info });
+    } catch (e) {
+      this.scriptMessage = `Script ${name}: ${(e as Error).message}`;
+      console.error(this.scriptMessage, e);
+    } finally {
+      this.scriptDepth--;
+    }
+  }
+
+  /** Calls a function of the General script for an action; undefined when there is no such function. */
+  private callScriptFunction(name: string, args: string): string | undefined {
+    if (!this.displayScripts.general.trim()) {
+      return undefined;
+    }
+    const code = `${this.displayScripts.general}\n;if (typeof ${name} !== "function") { return null; } return { value: ${name}(${args}) };`;
+    const result = new Function("app", "event", code)(this.scriptApp(), { name: "Action" });
+    if (!result) {
+      return undefined;
+    }
+    return result.value === undefined ? `${name} run` : `${name} -> ${result.value}`;
+  }
+
+  /** What a script can use as "app". */
+  private scriptApp(): any {
+    return {
+      getTag: (name: string) => this.scdTagValue(name),
+      setTag: (name: string, value: any) => this.setScriptTag(name, value),
+      run: (command: string) => this.runCommandString(command),
+      message: (text: any) => { this.scriptMessage = String(text); },
+      getProperty: (object: string, property: string) => this.objectProperty(object, property),
+      setProperty: (object: string, property: string, value: any) => this.setObjectProperty(object, property, value),
+      data: this.scriptData
+    };
+  }
+
+  private setScriptTag(name: string, value: any): void {
+    const names = this.scdTagNames(name);
+    if (!names.length) {
+      return;
+    }
+    const live = names.find(n => !Number.isFinite(Number(n)) && this.liveTagRaw(n).found);
+    if (live) {
+      this.liveTags[this.liveTagKeyOf(live) ?? live] = value;
+      void this.writeLiveTag(live, typeof value !== "string", String(value));
+    }
+    this.runtime.writeTag(names.find(n => this.runtime.tag(n, false)) ?? plainTagName(names[0]), value);
+  }
+
+  /** The shape under the pointer (the top one), and the pointer in diagram coordinates. */
+  private scriptPointerInfo(event: PointerEvent): { x?: number; y?: number; shapeId: string | null } {
+    const p = this.pointerToModel(event);
+    if (!p) {
+      return { shapeId: null };
+    }
+    const shape = [...((this.diagram?.diagramShapes || []) as any[])].reverse().find(s => {
+      const b = typeof s?.bounds === "function" ? s.bounds() : null;
+      const state = this.scdStates.get(this.shapeDataItem(s) ?? {}) || {};
+      if (!b || state.hidden) {
+        return false;
+      }
+      const x = b.x + (state.posX || 0) + (state.sliderX || 0);
+      const y = b.y + (state.posY || 0) + (state.sliderY || 0);
+      return p.x >= x && p.x <= x + b.width && p.y >= y && p.y <= y + b.height;
+    });
+    return { x: p.x, y: p.y, shapeId: shape ? String(shape.id) : null };
+  }
+
+  private setScriptFocus(shapeId: string | null): void {
+    const before = this.scriptFocus;
+    if (before === shapeId) {
+      return;
+    }
+    this.scriptFocus = shapeId;
+    if (before !== null) {
+      this.runDisplayEvent("ElementLostFocus", { shapeId: before });
+    }
+    if (shapeId !== null) {
+      this.runDisplayEvent("ElementGotFocus", { shapeId });
+    }
+  }
+
+  private onStageEvent(event: Event): boolean {
+    return this.scriptsRunning && !!(event.target as Element)?.closest?.(".diagram-stage");
+  }
+
+  private scriptPointerDown = (event: PointerEvent): void => {
+    this.scriptPress = null;
+    if (!this.onStageEvent(event)) {
+      return;
+    }
+    const info = this.scriptPointerInfo(event);
+    this.scriptPress = { x: event.clientX, y: event.clientY };
+    this.setScriptFocus(info.shapeId);
+    this.runDisplayEvent("MouseDown", { ...info, button: event.button });
+  };
+
+  private scriptPointerUp = (event: PointerEvent): void => {
+    const press = this.scriptPress;
+    this.scriptPress = null;
+    if (!this.onStageEvent(event)) {
+      return;
+    }
+    const info = { ...this.scriptPointerInfo(event), button: event.button };
+    this.runDisplayEvent("MouseUp", info);
+    // A click is a press and release at the same place: the browser drops its own click when a shape is redrawn under it.
+    if (press && event.button === 0 && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 5) {
+      const now = Date.now();
+      this.runDisplayEvent("Click", info);
+      if (now - this.scriptLastClick < 400) {
+        this.runDisplayEvent("DblClick", info);
+        this.scriptLastClick = 0;
+      } else {
+        this.scriptLastClick = now;
+      }
+    }
+  };
+
+  private scriptKey = (event: KeyboardEvent): void => {
+    const target = event.target as HTMLElement | null;
+    // Keys typed in the menu (the script text area too) belong to the menu, not to the display.
+    const inMenu = !!target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && !target.closest(".diagram-stage");
+    if (!this.scriptsRunning || inMenu) {
+      return;
+    }
+    this.runDisplayEvent(event.type === "keydown" ? "KeyDown" : "KeyUp", { key: event.key, shapeId: this.scriptFocus });
+  };
+
+  private scriptWindowFocus = (): void => { if (this.scriptsRunning) { this.runDisplayEvent("Activate"); } };
+  private scriptWindowBlur = (): void => { if (this.scriptsRunning) { this.runDisplayEvent("Deactivate"); } };
+  private scriptWindowResize = (): void => {
+    if (this.scriptsRunning) {
+      this.runDisplayEvent("Resize", { width: window.innerWidth, height: window.innerHeight });
+    }
+  };
+
+  private listenForScriptEvents(on: boolean): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const method = on ? "addEventListener" : "removeEventListener";
+    document[method]("pointerdown", this.scriptPointerDown as EventListener, true);
+    document[method]("pointerup", this.scriptPointerUp as EventListener, true);
+    document[method]("keydown", this.scriptKey as EventListener, true);
+    document[method]("keyup", this.scriptKey as EventListener, true);
+    window[method]("focus", this.scriptWindowFocus);
+    window[method]("blur", this.scriptWindowBlur);
+    window[method]("resize", this.scriptWindowResize);
+  }
+
+  private unloadScripts(): void {
+    if (!this.scriptUnloaded) {
+      this.scriptUnloaded = true;
+      this.runDisplayEvent("Unload");
+    }
+  }
 
   public toggleAnimationRun(): void {
+    const was = this.scriptsRunning;
+    if (this.animationRunning && this._isEditMode) {
+      this.runDisplayEvent("BeforeAnimationStop");
+    }
     this.animationRunning = !this.animationRunning;
+    // After the shapes are started or stopped, not in the middle of it.
+    setTimeout(() => {
+      if (!was && this.scriptsRunning) {
+        this.runDisplayEvent("AnimationStart");
+      } else if (was && !this.scriptsRunning) {
+        this.scriptFocus = null;
+        this.runDisplayEvent("AfterAnimationStop");
+      }
+    });
     this.closeInputEdit("");
     setTimeout(() => this.refreshFieldSelection());
     this.animState = new WeakMap();
@@ -4066,6 +4322,12 @@ public onStagePointerDown(event: PointerEvent): void {
   public runtime = new CommandRuntime({
     beep: () => this.beep(),
     tagsChanged: () => this.syncTagBoundShapes(),
+    callFunction: (name, args) => this.callScriptFunction(name, args),
+    languageChange: (stage, language) => {
+      if (this.scriptsRunning) {
+        this.runDisplayEvent(stage === "before" ? "BeforeLanguageChange" : "AfterLanguageChange", { language });
+      }
+    },
     inputs: () => this.inputShapes().map(({ shape, d }) => ({
       id: String(shape.id), tag: String(d.connValue ?? ""), numeric: d.libraryKind === "numericInput", value: String(d.inputValue ?? "")
     })),
@@ -4125,6 +4387,9 @@ public onStagePointerDown(event: PointerEvent): void {
         : this.INPUT_KINDS.includes(d.libraryKind) ? "inputValue" : "";
       if (key && String(d[key] ?? "") !== String(tag.value)) {
         this.patchShapes([shape], { [key]: String(tag.value) });
+        if (this.scriptsRunning && key === "inputValue") {
+          setTimeout(() => this.runDisplayEvent("AfterInputFieldUpload", { shapeId: String(shape.id), value: String(tag.value) }));
+        }
       }
     }
   }
@@ -4405,6 +4670,9 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
     // An input bound to a tag writes the value to that tag.
     const tagName = String(d.connValue ?? "").trim();
     if (tagName && this.animationRunning) {
+      if (close) {
+        this.runDisplayEvent("BeforeInputFieldDownload", { shapeId: String(shape.id), tag: tagName, value });
+      }
       this.runtime.writeTag(tagName, numeric ? Number(value) : value);
       // Only the accepted value goes to the server, not every key typed on the way to it.
       if (close) {
@@ -5771,6 +6039,8 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
       if (!filled) {
         frameRect.options.opacity = 0.001;
       }
+      // The background of the display: a colour animation fills it even when it has no fill of its own.
+      (frameRect as any).drawingElement.scdBackground = true;
       group.append(frameRect);
     }
     const justify = this.dbKey(d.justification);
@@ -6821,14 +7091,14 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   // The toolbar is shown one tab at a time (like the ribbon of Word or a CAD program).
   public readonly toolbarPageTitles = [
     "Edit and add shapes", "Values and animation", "Shape look", "Text and Tag Label", "Buttons", "Graphs and lists",
-    "Display settings"
+    "Display settings", "Scripts"
   ];
   public toolbarPage = this.readToolbarPage();
 
   private readToolbarPage(): number {
     try {
       const saved = Number(localStorage.getItem("svgedit3.toolbarPage"));
-      return Number.isFinite(saved) && saved >= 1 && saved <= 7 ? Math.round(saved) : 1;
+      return Number.isFinite(saved) && saved >= 1 && saved <= 8 ? Math.round(saved) : 1;
     } catch {
       return 1;
     }
@@ -8780,90 +9050,90 @@ public valueChange_del(value: any): void {
       this.winState = "maximized";
     }
 
-    	switch (shapeType) {
-		case '42': 
-		return ScdAnimationPropertiesComponent; 
-		case '1': 
-		return ScdPushButtonPropertiesComponent; 
-		case '10': 
-		return ScdSymbolStatesPropertiesComponent; 
-		case '11': 
-		return ScdSymbolPropertiesComponent; 
-		case '12': 
-		return ScdListIndicatorPropertiesComponent; 
-		case '13': 
-		return ScdListIndicatorStatesPropertiesComponent; 
-		case '14': 
-		return ScdBarGraphPropertiesComponent; 
-		case '15': 
-		return ScdGaugePropertiesComponent; 
-		case '16': 
-		return ScdScalePropertiesComponent; 
-		case '17': 
-		return ScdArrowButtonPropertiesComponent; 
-		case '18': 
-		return ScdArrowTimingPropertiesComponent; 
-		case '19': 
-		return ScdArrowPropertiesComponent; 
-		case '2': 
-		return ScdTextPropertiesComponent; 
-		case '20': 
-		return ScdControlListSelectorPropertiesComponent; 
-		case '21': 
-		return ScdDisplayListSelectorPropertiesComponent; 
-		case '22': 
-		return ScdMessageDatePropertiesComponent; 
-		case '23': 
-		return ScdTagLabelPropertiesComponent; 
-		case '24': 
-		return ScdBrowserPropertiesComponent; 
-		case '25': 
-		return ScdPilotedListSelectorPropertiesComponent; 
-		case '27': 
-		return ScdNumericInputPropertiesComponent; 
-		case '28': 
-		return ScdDisplaySettingsScreenComponent; 
-		case '29': 
-		return ScdSymbolfactoryplusComponent; 
-		case '3': 
-		return ScdShapePropertiesComponent; 
-		case '30': 
-		return ScdDisplayKeysScreenComponent; 
-		case '31': 
-		return ScdJavascriptCodeScreenComponent; 
-		case '32': 
-		return ScdGridPropertiesSettingsComponent; 
-		case '33': 
-		return ScdAllAlarmsComponent; 
-		case '34': 
-		return ScdArrowButtonTimingComponent; 
-		case '35': 
-		return ScdNavigationButtonPropertiesComponent; 
-		case '36': 
-		return ScdRampButtonTimingComponent; 
-		case '37': 
-		return ScdLocalMessagePropertiesComponent; 
-		case '38': 
-		return ScdAlarmAndEventBannerPropertiesComponent; 
-		case '39': 
-		return ScdAlarmAndEventSummaryPropertiesComponent; 
-		case '4': 
-		return ScdButtonPropertiesComponent; 
-		case '40': 
-		return ScdAlarmAndEventLogViewerPropertiesComponent; 
-		case '41': 
-		return ScdAlarmStatusExplorerComponent; 
-		case '5': 
-		return ScdNumericDisplayPropertiesComponent; 
-		case '7': 
-		return ScdStringDisplayPropertiesComponent; 
-		case '8': 
-		return ScdStringInputPropertiesComponent; 
-		case '9': 
-		return ScdMultistateIndicatorPropertiesComponent; 
-	default:
-	return null;
-	}
+        switch (shapeType) {
+        case '42': 
+        return ScdAnimationPropertiesComponent; 
+        case '1': 
+        return ScdPushButtonPropertiesComponent; 
+        case '10': 
+        return ScdSymbolStatesPropertiesComponent; 
+        case '11': 
+        return ScdSymbolPropertiesComponent; 
+        case '12': 
+        return ScdListIndicatorPropertiesComponent; 
+        case '13': 
+        return ScdListIndicatorStatesPropertiesComponent; 
+        case '14': 
+        return ScdBarGraphPropertiesComponent; 
+        case '15': 
+        return ScdGaugePropertiesComponent; 
+        case '16': 
+        return ScdScalePropertiesComponent; 
+        case '17': 
+        return ScdArrowButtonPropertiesComponent; 
+        case '18': 
+        return ScdArrowTimingPropertiesComponent; 
+        case '19': 
+        return ScdArrowPropertiesComponent; 
+        case '2': 
+        return ScdTextPropertiesComponent; 
+        case '20': 
+        return ScdControlListSelectorPropertiesComponent; 
+        case '21': 
+        return ScdDisplayListSelectorPropertiesComponent; 
+        case '22': 
+        return ScdMessageDatePropertiesComponent; 
+        case '23': 
+        return ScdTagLabelPropertiesComponent; 
+        case '24': 
+        return ScdBrowserPropertiesComponent; 
+        case '25': 
+        return ScdPilotedListSelectorPropertiesComponent; 
+        case '27': 
+        return ScdNumericInputPropertiesComponent; 
+        case '28': 
+        return ScdDisplaySettingsScreenComponent; 
+        case '29': 
+        return ScdSymbolfactoryplusComponent; 
+        case '3': 
+        return ScdShapePropertiesComponent; 
+        case '30': 
+        return ScdDisplayKeysScreenComponent; 
+        case '31': 
+        return ScdJavascriptCodeScreenComponent; 
+        case '32': 
+        return ScdGridPropertiesSettingsComponent; 
+        case '33': 
+        return ScdAllAlarmsComponent; 
+        case '34': 
+        return ScdArrowButtonTimingComponent; 
+        case '35': 
+        return ScdNavigationButtonPropertiesComponent; 
+        case '36': 
+        return ScdRampButtonTimingComponent; 
+        case '37': 
+        return ScdLocalMessagePropertiesComponent; 
+        case '38': 
+        return ScdAlarmAndEventBannerPropertiesComponent; 
+        case '39': 
+        return ScdAlarmAndEventSummaryPropertiesComponent; 
+        case '4': 
+        return ScdButtonPropertiesComponent; 
+        case '40': 
+        return ScdAlarmAndEventLogViewerPropertiesComponent; 
+        case '41': 
+        return ScdAlarmStatusExplorerComponent; 
+        case '5': 
+        return ScdNumericDisplayPropertiesComponent; 
+        case '7': 
+        return ScdStringDisplayPropertiesComponent; 
+        case '8': 
+        return ScdStringInputPropertiesComponent; 
+        case '9': 
+        return ScdMultistateIndicatorPropertiesComponent; 
+    default:
+    return null;
+    }
 
   }
   /////////
@@ -11541,6 +11811,7 @@ public selectedContainerMax = 100;
   // drawn visual when the Diagram is created, which can be a few pixels off the
   // saved size, so they are re-applied once the Diagram exists.
   private savedBounds = new Map<string, { x: number; y: number; width: number; height: number }>();
+   //private readonly beforeUnloadHandler = (): void => { this.unloadScripts(); this.persistStateNow(); };
 
 // Add these methods for the toolbar functionality
 

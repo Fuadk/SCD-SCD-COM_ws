@@ -6,8 +6,26 @@
  * model and returns a one-line result. Commands that touch the diagram itself (input fields, objects, key presses, the
  * beep) go through the RuntimeHost the diagram gives in.
  */
+/**
+ * A tag typed as {[Server] Name.VAL} gives "Server:Name", or just "Name" for [Local] (and for {Name.VAL}).
+ * Any other text (Prosys:Square, Square, Alarm:Source, a number) is returned as it is.
+ */
+export function plainTagName(text: any): string {
+  const typed = String(text ?? "").trim();
+  const m = /^\{?\s*\[([^\]{}]*)\]\s*([^{}\[\]]+?)\s*\}?$/.exec(typed) ?? /^\{\s*()([^{}\[\]]+?)\s*\}$/.exec(typed);
+  if (!m) {
+    return typed;
+  }
+  const server = m[1].trim();
+  const name = m[2].replace(/\.VAL$/i, "");
+  return server && server.toLowerCase() !== "local" ? `${server}:${name}` : name;
+}
 
 export interface RuntimeHost {
+  /** A function of the General script, called by an action; undefined when there is no such function. */
+  callFunction?(name: string, args: string): string | undefined;
+  /** Around the Language command. */
+  languageChange?(stage: "before" | "after", language: string): void;
   beep(): void;
   /** Tag values changed: shapes bound to tags should redraw. */
   tagsChanged(): void;
@@ -101,7 +119,7 @@ export class CommandRuntime {
   }
 
   private cleanTagName(name: string): string {
-    return name.trim().replace(/^\{(.*)\}$/, "$1").replace(/^"(.*)"$/, "$1");
+    return plainTagName(name.trim().replace(/^"(.*)"$/, "$1")).replace(/^\{(.*)\}$/, "$1");
   }
 
   /** Writes a value to a tag; numbers are kept inside the tag's minimum and maximum. */
@@ -166,7 +184,13 @@ export class CommandRuntime {
     if (lower === "if") { return this.cmdIf(rest); }
     const handler = this.handlers[lower];
     if (handler) { return handler.call(this, rest, text); }
-    if (/^[^\s=<>]+\s*=/.test(text) || name.includes("=")) { return this.cmdEqual(text); }
+    if (/^(\{[^{}]*\}|[^\s=<>]+)\s*=/.test(text) || name.includes("=")) { return this.cmdEqual(text); }
+        // MyFunction(), MyFunction(1, "a") or Call MyFunction: a function of the General script.
+    const call = /^(call\s+)?([A-Za-z_$][\w$]*)\s*(?:\(([\s\S]*)\))?$/i.exec(text);
+    if (call && (call[1] || call[3] !== undefined)) {
+      const result = this.host.callFunction?.(call[2], call[3] ?? "");
+      if (result !== undefined) { return result; }
+    }
     throw new CommandError(`Unknown command "${name}"`);
   }
 
@@ -179,7 +203,7 @@ export class CommandRuntime {
       const end = s.indexOf('"', 1);
       if (end > 0) { return [s.slice(1, end), s.slice(end + 1).trim()]; }
     }
-    const m = /^\S+/.exec(s);
+    const m = /^(\{[^{}]*\}|\S+)/.exec(s);   // {[Local] Name.VAL} is one argument
     return m ? [m[0], s.slice(m[0].length).trim()] : ["", ""];
   }
 
@@ -561,7 +585,9 @@ export class CommandRuntime {
     language: (rest) => {
       const id = this.require(rest.trim(), "The language ID");
       if (!/^[a-z]{2}-[A-Z]{2}$/.test(id)) { throw new CommandError("The language ID must look like en-US"); }
+      this.host.languageChange?.("before", id);
       this.language = id;
+      this.host.languageChange?.("after", id);
       return `Language ${id}`;
     },
     key: (rest) => {

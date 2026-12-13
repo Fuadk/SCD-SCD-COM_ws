@@ -843,7 +843,7 @@ function flatEqual(a: any, b: any): boolean {
 }
     if (this.form.dirty == true){
     
-    const equal = flatEqual(this.form.value, this.originalData);
+    const equal = this.starlib1.flatEqual(this.form.value, this.originalData);
     console.log("on_change:", equal,  this.form.value,this.originalData)
     let masterParams ={
       data:{

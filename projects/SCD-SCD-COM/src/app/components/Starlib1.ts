@@ -892,4 +892,24 @@ return Array.from(byServer.values())
     }
     return retVal;
   }
+  public flatEqual(a: any, b: any): boolean {
+     function norm(v: any): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") {
+    // treat NaN consistently
+    if (Number.isNaN(v)) return "NaN";
+    return String(v);
+  }
+  if (typeof v === "boolean") return String(v);   // "true"/"false"
+  if (typeof v === "string") return v.trim();     // drop stray whitespace
+  // objects/arrays: fall back to JSON so two different objects don't collapse
+  try { return JSON.stringify(v); } catch { return String(v); }
+}
+  const ak = Object.keys(a ?? {}), bk = Object.keys(b ?? {});
+  if (ak.length !== bk.length) return false;
+  return ak.every(k =>
+    Object.prototype.hasOwnProperty.call(b, k) &&
+    norm(a[k]) === norm(b[k])
+  );
+}
 }

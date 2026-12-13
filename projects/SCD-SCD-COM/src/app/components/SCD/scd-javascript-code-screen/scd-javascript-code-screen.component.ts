@@ -46,8 +46,10 @@ export class ScdJavascriptCodeScreenComponent implements OnInit {
   public form_1_SCD_JAVASCRIPT_CODE : scdjavascriptCodeScdJcsJavascriptCode;
   public  SCD_JAVASCRIPT_CODEGrid_0Config : componentConfigDef;
   public  hide_comp_1 = false
+  public  comp_title_1 = "Functions";
   public  SCD_JAVASCRIPT_CODEForm_1Config : componentConfigDef;
   public  hide_comp_2 = false
+  public  comp_title_2 = "Javascript Code";
   public PDFfileName = this.title + ".PDF";
   public routineAuth = "ScdJavascriptCodeScreen";
 
@@ -90,6 +92,7 @@ export class ScdJavascriptCodeScreenComponent implements OnInit {
    this.SCD_JAVASCRIPT_CODEGrid_0Config.title = this.starServices.getNLS([],"scd_javascript_code_screen.scd_javascript_code_screen.compsTitleID1","Functions");
    this.SCD_JAVASCRIPT_CODEGrid_0Config.isMaster = true;
    this.SCD_JAVASCRIPT_CODEGrid_0Config.isSearchScreen = this.isSearchScreen;
+   this.SCD_JAVASCRIPT_CODEGrid_0Config.masterSelector = 'app-scd-javascript-code-screen';
 	if (this.visibleOK_BTNS) 
    	this.SCD_JAVASCRIPT_CODEGrid_0Config.showToolBar = !this.visibleOK_BTNS; 
    if (typeof this['steps']  !== 'undefined') {
@@ -104,6 +107,7 @@ export class ScdJavascriptCodeScreenComponent implements OnInit {
    this.SCD_JAVASCRIPT_CODEForm_1Config.isChild = true;
    this.SCD_JAVASCRIPT_CODEForm_1Config.masterSelector = 'app-scd-javascript-code-screen';
    this.SCD_JAVASCRIPT_CODEForm_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_JAVASCRIPT_CODEForm_1Config.screenTitle = this.comp_title_2; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_JAVASCRIPT_CODEForm_1Config.navigable = false;
      //this.SCD_JAVASCRIPT_CODEForm_1Config.insertable = true;
@@ -197,19 +201,27 @@ export class ScdJavascriptCodeScreenComponent implements OnInit {
     this.formValidationChangedOutput.emit(formValidation)
   }
   public onComponentConfig_Output(ComponentConfig)
-  {
-  if (typeof ComponentConfig !== 'undefined'){
-    this.setComponentConfig_Output.emit(ComponentConfig);
-    if (ComponentConfig.hideComponents != null) { 
-      for (let i=0; i < ComponentConfig.hideComponents.length;i++){
-        let comp = ComponentConfig.hideComponents[i];
-        let comp_name = 'hide_comp_' + comp;
-        this[comp_name] = !this[comp_name];
-      }
-    }
-  }
-}
-  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
+
+	{
+		if (typeof ComponentConfig !== 'undefined') {
+			this.setComponentConfig_Output.emit(ComponentConfig);
+			if (ComponentConfig.hideComponents != null) {
+				for (let i = 2; i < 20; i++) {
+					let comp_name = 'hide_comp_' + i;
+					if (typeof this[comp_name] !== 'undefined') {
+						this[comp_name] = true;
+					}
+				}
+				for (let i = 0; i < ComponentConfig.hideComponents.length; i++) {
+					let comp = ComponentConfig.hideComponents[i];
+					this.selectedTab = comp;
+					let comp_name = 'hide_comp_' + comp;
+					this[comp_name] = false;
+				}
+			}
+		}
+	}
+	  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
     this.handleComponentConfig(ComponentConfig);
     } 
     public setSteps(object){
@@ -256,6 +268,10 @@ export class ScdJavascriptCodeScreenComponent implements OnInit {
        if (ComponentConfig.showToolBar != null) {
               this.SCD_JAVASCRIPT_CODEGrid_0Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_JAVASCRIPT_CODEForm_1Config.showToolBar = ComponentConfig.showToolBar;
+       }
+       if (ComponentConfig.screenTitle != null) {
+              this.SCD_JAVASCRIPT_CODEGrid_0Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_JAVASCRIPT_CODEForm_1Config.screenTitle = ComponentConfig.screenTitle;
        }
        if (ComponentConfig.masterSelector != null) {
               this.SCD_JAVASCRIPT_CODEGrid_0Config.masterSelector = ComponentConfig.masterSelector;
