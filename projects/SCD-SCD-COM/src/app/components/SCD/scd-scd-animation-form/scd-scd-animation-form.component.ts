@@ -32,6 +32,7 @@ declare function getParamConfig():any;
 })
 
 
+
 export class ScdAnimationScdScdAnimationFormFormComponent {
   @ViewChild("tabstrip") public tabstrip: TabStripComponent;
   public title =  this.starServices.getNLS([],"SCD_SCD_ANIMATION_FORM.scdanimationScdScdAnimationForm.component_title","SCD ANIMATION FORM");

@@ -249,6 +249,7 @@ export class ScdDisplayScdScdDisplayDiagramDiagramComponent implements AfterView
   public  executeQueryresult:any;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
   public  isAPPLICATION_IDEnable : boolean = true;
@@ -661,7 +662,7 @@ public disableDISPLAY_DATA = false;
 
   /** Shapes connected to a tag (Value tag, and Minimum / Maximum tag or number) take the live value of the tag. */
   private applyLiveTags(only?: any[]): void {
-    console.log("applyLiveTags: only=", only?.map(s => s.id ?? s));
+    //console.log("applyLiveTags: only=", only?.map(s => s.id ?? s));
     if (!this.diagram) {
       return;
     }
@@ -1175,7 +1176,8 @@ async WHEN_OUTPUT(ComponentConfig){
       }
       if (ComponentConfig.masterReadCompleted != null) {
         this.isSearch = false;
-        this.isChild = true;
+        this.isChildMaster = true;
+        //this.isChild = true;
         this.executeQuery(this.form.getRawValue())
       }
       if (ComponentConfig.clearComponent == true) {
@@ -1896,7 +1898,7 @@ function formatChanges(changes) {
             securityCodes: ['A', 'D'],   // ← substitute with real session data if available
           };
           try {
-            if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule execute:', context);
+            //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule execute:', context);
             const value = rule.execute(context);
             //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule executed successfully. Result:', value);
             let shape_id = expData.SHAPE_TYPE + ":" + expData.SHAPE_ID;
@@ -1905,7 +1907,7 @@ function formatChanges(changes) {
             //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :pre shape_id:", shape_id, 
              //               "liveShape:",liveShape);
             liveShape.dataItem.dataItem.displayValue = value.toString();
-                          if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :post shape_id:", shape_id, "liveShape:",liveShape);
+                          //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :post shape_id:", shape_id, "liveShape:",liveShape);
                           liveShape.redrawVisual();
 
           } catch (err) {
@@ -9367,8 +9369,51 @@ private closePropertyDialog(): void {
   // Force change detection
   this.cdr.detectChanges();
   this.updateShapeInfoArr(closedShapeType, closedShapeId)
+this.updateShapeAnim(closedShapeId);
 }
+async updateShapeAnim(shapesIDs){
+  let animBody = this.buildGetAnimationData(shapesIDs);
+  let animShapesInfo = await this.starServices.execSQLBody(this, animBody, "");
+    if (this.paramConfig.DEBUG_FLAG) console.log("updateShapeAnim:animShapesInfo[0].data:",JSON.stringify( animShapesInfo));
+    if (typeof animShapesInfo[0].data != "undefined"){
+      const newAnimationData = this.processAnimationData(animShapesInfo);
 
+      console.log("New animation data:", newAnimationData);
+
+      newAnimationData.forEach(newItem => {
+
+        const index = this.animShapesInfoArr.findIndex(
+          x => Number(x.SHAPE_ID) === Number(newItem.SHAPE_ID)
+        );
+
+        if (index !== -1) {
+
+          // Merge animation types, preserving existing ones
+          this.animShapesInfoArr[index] = {
+            ...this.animShapesInfoArr[index],
+            animations: {
+              ...this.animShapesInfoArr[index].animations,
+              ...newItem.animations
+            }
+          };
+
+        } else {
+
+          // Add the shape if it doesn't already exist
+          this.animShapesInfoArr.push(newItem);
+
+        }
+      });
+
+      // Reassign array (useful for Angular change detection)
+      this.animShapesInfoArr = [...this.animShapesInfoArr];
+
+      console.log(
+        "Updated animation data:",
+        JSON.parse(JSON.stringify(this.animShapesInfoArr))
+      );    
+    } 
+}
   /**
    * Listen to outputs from the property dialog component
    * Similar to the pattern in mdi-window but using ViewContainerRef

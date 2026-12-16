@@ -930,7 +930,7 @@ public delete(Page: string): Observable<GridDataResult> {
           "Val": 0
         };
         setParamConfig(paramConfig);
-    if (object.isChild == true) {
+    if (object.isChild == true || object.isChildMaster == true) {
       if (object.isSearch != true) {
         //object.form.reset();
         object.form.reset(object.formInitialValues);
@@ -1632,7 +1632,6 @@ public delete(Page: string): Observable<GridDataResult> {
     //object.saveCompletedOutput.emit(object.grid.data);
     }
   public saveChanges_grid(grid: any, object:any): void {
-     if (this.paramConfig.DEBUG_FLAG) console.log("object.grid.data:", object.grid.data,object.grid.data.data );
     if ((object.grid.data == null) || (typeof object.grid.data.data == "undefined")) {
         return;
       }
@@ -1777,7 +1776,7 @@ public delete(Page: string): Observable<GridDataResult> {
       setParamConfig(paramConfig);
       if (object.paramConfig.DEBUG_FLAG) console.log("  " + object.masterKeyName, object.masterKeyArr);
     if (object.paramConfig.DEBUG_FLAG) console.log("object.isChild:", object.isChild, " object.isSearch :", object.isSearch)
-    if (object.isChild == true) {
+    if (object.isChild == true || object.isChildMaster == true) {
       if (object.isSearch != true) {
           grid = object.gridInitialValues;
         if (object.paramConfig.DEBUG_FLAG) console.log("here1");

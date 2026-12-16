@@ -75,6 +75,7 @@ export class ScdAnimationColorSlotScdAcsgAnimationColorSlotsGridComponent implem
   public isNew!: boolean;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   
   			public  isSHAPE_IDEnable : boolean = true; 
@@ -721,7 +722,8 @@ async WHEN_OUTPUT(ComponentConfig){
 	 if (ComponentConfig.masterReadCompleted != null) {
             if (typeof this.grid !== "undefined") {
               this.isSearch = false;
-              this.isChild = true;
+              this.isChildMaster = true;
+              //this.isChild = true; Causing problems to master if it has a master and a child
                this.executeQuery(this.grid)
             }
           }
@@ -811,7 +813,10 @@ if (existingIndex !== -1) {
         this.masterKeyArr, this.masterKeyNameArr)
     }
     else{
-        this.FORM_TRIGGER_FAILURE = false;
+        if ( this.grid.isEditing() == true)  
+            this.FORM_TRIGGER_FAILURE = true;
+        else
+            this.FORM_TRIGGER_FAILURE = false;
     console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:COLOR:Found:", 
     animationType, this.animationType,
         this.masterKeyArr, this.masterKeyNameArr)

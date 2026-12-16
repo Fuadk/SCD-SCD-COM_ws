@@ -62,6 +62,7 @@ export class ScdAnimationExpressionScdAefAnimationExpressionFormComponent {
   public  executeQueryresult:any;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
   public  isANIMATION_TYPEEnable : boolean = true;
@@ -698,6 +699,7 @@ async WHEN_OUTPUT(ComponentConfig){
       }
       if (ComponentConfig.masterReadCompleted != null) {
         this.isSearch = false;
+        this.isChildMaster = true;
         //this.isChild = true; Causing problems to master if it has a master and a child
         this.executeQuery(this.form.getRawValue())
       }
@@ -820,35 +822,16 @@ switch (this.animationType) {
 
 }
 async ON_CHANGE(){
-  function norm(v: any): string {
-  if (v === null || v === undefined) return "";
-  if (typeof v === "number") {
-    // treat NaN consistently
-    if (Number.isNaN(v)) return "NaN";
-    return String(v);
-  }
-  if (typeof v === "boolean") return String(v);   // "true"/"false"
-  if (typeof v === "string") return v.trim();     // drop stray whitespace
-  // objects/arrays: fall back to JSON so two different objects don't collapse
-  try { return JSON.stringify(v); } catch { return String(v); }
-}
-
-function flatEqual(a: any, b: any): boolean {
-  const ak = Object.keys(a ?? {}), bk = Object.keys(b ?? {});
-  if (ak.length !== bk.length) return false;
-  return ak.every(k =>
-    Object.prototype.hasOwnProperty.call(b, k) &&
-    norm(a[k]) === norm(b[k])
-  );
-}
-    if (this.form.dirty == true){
+  if (this.form.dirty == true){
     
     const equal = this.starlib1.flatEqual(this.form.value, this.originalData);
-    console.log("on_change:", equal,  this.form.value,this.originalData)
+    //console.log("on_change:", equal,  JSON.stringify(this.form.value) ,this.originalData)
+    let match = this.insertCMD.match(/^INSERT_(.+)$/i);
     let masterParams ={
       data:{
       action : "onChange",
-      equal : equal,
+      changedRow : this.form.value,
+      table : match[1],
       ANIMATION_TYPE : this.animationType,
       }
     }
@@ -877,20 +860,23 @@ if (existingIndex !== -1) {
     console.log("WHEN_NOTIFY:PRE_QUERY:animation:formGroup:",
         this.animationType, this.masterKeyArr, this.masterKeyNameArr, formGroup);
     let animationType = this.masterKeyArr[existingIndex];
-    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP", 
-    animationType, this.animationType,
+    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP",
+        animationType, this.animationType,
         this.masterKeyArr, this.masterKeyNameArr)
     if (animationType != this.animationType) {
         this.FORM_TRIGGER_FAILURE = true;
-        console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP:Found Not:", 
-    animationType, this.animationType,
-        this.masterKeyArr, this.masterKeyNameArr)
+        console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP:Found Not:",
+            animationType, this.animationType,
+            this.masterKeyArr, this.masterKeyNameArr)
     }
-    else{
-        this.FORM_TRIGGER_FAILURE = false;
-    console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP:Found:", 
-    animationType, this.animationType,
-        this.masterKeyArr, this.masterKeyNameArr)
+    else {
+        if (this.form.dirty == true)
+            this.FORM_TRIGGER_FAILURE = true;
+        else
+            this.FORM_TRIGGER_FAILURE = false;
+        console.log("WHEN_NOTIFY:PRE_QUERY:animation:animationType:EXP:Found:",
+            animationType, this.animationType,
+            this.masterKeyArr, this.masterKeyNameArr)
     }
 }
    

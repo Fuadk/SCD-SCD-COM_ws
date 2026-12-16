@@ -73,10 +73,10 @@
 		</kendo-grid-column>
 
 	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ENABLED"
- *ngIf=visibleENABLED      [editable]=" !(disabledColumns.indexOf('ENABLED') > -1)  "
+ *ngIf=visibleENABLED    [class]="{'codeColumn': true}"  [editable]=" !(disabledColumns.indexOf('ENABLED') > -1)  "
 
  [hidden]="hiddenColumns.indexOf('ENABLED') > -1" 		 title="{{starServices.getNLS([],'SCD_ADG_ANIMATIONS.scdanimationScdAdgAnimations.ENABLED','Used')}}"  [width]="50">
-		<ng-template kendoGridCellTemplate let-dataItem> <span     > 
+		<ng-template kendoGridCellTemplate let-dataItem> <span    [class]="{'codeColumn': true}" > 
 		 {{dataItem.ENABLED}} 
  		 </span>	</ng-template>
 		 <ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">

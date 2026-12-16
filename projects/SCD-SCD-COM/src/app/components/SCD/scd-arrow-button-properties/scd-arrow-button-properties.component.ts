@@ -307,6 +307,7 @@ export class ScdArrowButtonPropertiesComponent implements OnInit {
               this.SCD_ARROW_BUTTON_GENERALFormdivs_1Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ARROW_BUTTON_LABELFormdivs_2Config.masterSelector = ComponentConfig.masterSelector;
        }
+       
       if (ComponentConfig.masterSaved != null)//here1
       {
        this.SCD_SHAPEForm_0Config.masterSaved = ComponentConfig.masterSaved;

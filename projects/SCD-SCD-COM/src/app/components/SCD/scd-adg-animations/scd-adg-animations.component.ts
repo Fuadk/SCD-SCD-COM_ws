@@ -696,7 +696,7 @@ async WHEN_OUTPUT(ComponentConfig){
 	 if (ComponentConfig.masterReadCompleted != null) {
             if (typeof this.grid !== "undefined") {
               this.isSearch = false;
-              this.isChild = true;
+              //this.isChild = true; Causing problems to master if it has a master and a child
                this.executeQuery(this.grid)
             }
           }
@@ -718,14 +718,14 @@ async WHEN_OUTPUT(ComponentConfig){
 public hiddenColumns: string[] = [];
 public disabledColumns: string[] = [];
 async WHEN_NOTIFY(ComponentConfig){
-    if (ComponentConfig.masterParams != null) {
+     if (ComponentConfig.masterParams != null) {
       let masterParams = ComponentConfig.masterParams;
       console.log("WHEN_NOTIFY:ComponentConfig.masterParams:", ComponentConfig.masterParams)
       if (masterParams.data.action == "onChange") {
-        const equal: boolean = masterParams.data.equal;
+        let changed = this.hasAnimationChanged(masterParams.data.table,masterParams.data.changedRow);
         const targetType = masterParams.data.ANIMATION_TYPE;
         let ENABLED;
-        if (!equal)
+        if (changed)
           ENABLED = "Y";
         else
           ENABLED = "N";
@@ -736,6 +736,7 @@ async WHEN_NOTIFY(ComponentConfig){
         this.editedRowIndex  = rowIndex;
         currentRows[rowIndex]['ENABLED'] = ENABLED;
         let updatedRow = currentRows[rowIndex];
+        console.log("WHEN_NOTIFY:updatedRow:",updatedRow,"rowIndex:",rowIndex, "ENABLED:",ENABLED, "changed:",changed);
         updatedRow['_QUERY'] = this.updateCMD;
         this.formGroup = createFormGroup(updatedRow);
         this.formGroup.markAsDirty();
@@ -849,7 +850,14 @@ async POST_QUERY(formGroup:any, P_INDEX:any){
  
 }
  public ROW_CLASS = (context: RowClassArgs) => {
-    
+    //console.log("context.dataItem.ENABLED:", context.dataItem.ENABLED)
+switch (context.dataItem.ENABLED) {
+    case "Y":
+        return { green: true };
+    default:
+        return {};
+}
+
     return{};
   };
 
@@ -950,6 +958,38 @@ async WHEN_VALIDATE_ITEM_ANIMATION_TYPE(formGroup) {
  }
 public SHAPE_ID = null;
 public shapeType = null;
+
+private readonly PRESENCE_FIELDS: Record<string, string[]> = {
+    SCD_ANIMATION_EXPRESSION: ["EXPRESSION"],
+    SCD_ANIMATION_TOUCH:      ["PRESS_ACTION", "REPEAT_ACTION", "RELEASE_ACTION"],
+    SCD_ANIMATION_RANGE:      [],   // ← fill in when known
+    SCD_ANIMATION_COLOR_SLOT: [],   // ← fill in when known
+};
+
+public hasAnimationChanged(
+    arg1: string | Array<{ table: string; row: any }>,
+    arg2?: any
+): boolean {
+    const pairs: Array<{ table: string; row: any }> =
+        typeof arg1 === "string" ? [{ table: arg1, row: arg2 }] : arg1;
+
+    if (!pairs || pairs.length === 0) return false;
+
+    return pairs.some(({ table, row }) => {
+        const fields = this.PRESENCE_FIELDS[String(table ?? "").toUpperCase()];
+        if (!fields || fields.length === 0) return false;
+
+        const rows: any[] = Array.isArray(row) ? row : [row];
+        return rows.some(r =>
+            r != null && fields.some(f => !this._isBlank(r[f]))
+        );
+    });
+}
+
+private _isBlank(v: any): boolean {
+    return v === null || v === undefined ||
+        (typeof v === "string" && v.trim() === "");
+}
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;
