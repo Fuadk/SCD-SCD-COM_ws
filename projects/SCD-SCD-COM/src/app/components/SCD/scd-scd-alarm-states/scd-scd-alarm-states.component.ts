@@ -75,11 +75,13 @@ export class ScdAlarmStatesScdScdAlarmStatesGridComponent implements OnInit,OnDe
   public isNew!: boolean;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   
   		public  isSTATE_IDEnable : boolean = true; 
 public  isSHAPE_IDEnable : boolean = true; 
 
+  
   public  isFilterable : boolean = false;
   public  isColumnMenu : boolean = false;
   public  gridHeight = "";
@@ -311,7 +313,8 @@ public compSelector = 'app-scd-scd-alarm-states';
 
     if (!this.uploadimage && this.formGroup && this.formGroup.valid &&
         !matches(e.target, '#grid tbody *, #grid .k-grid-toolbar .k-button, .k-link') &&
-        !isTimePickerPopup && !isTimePickerSetButton && this.editedRowIndex != null) {
+        !isTimePickerPopup && !isTimePickerSetButton 
+        && (this.editedRowIndex != null && typeof this.editedRowIndex != "undefined" ) ) {
         this.saveCurrent();
     }
     else if (typeof this.formGroup !== "undefined") {
@@ -322,6 +325,8 @@ public compSelector = 'app-scd-scd-alarm-states';
   
 
   public addHandler(): void {
+    if (this.paramConfig.DEBUG_FLAG) console.log("addHandler:this.gridInitialValues:", 
+        {...this.gridInitialValues});
     this.isNew = true;
     if (this.isSearch != true){
       this.setInitialValues();
@@ -397,7 +402,7 @@ public compSelector = 'app-scd-scd-alarm-states';
    async callBackFunction(data:any) {
       if (data.total === 0)
          return;
-
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:", JSON.stringify(data));
       let GridData:any;
       GridData = Object.assign([], this.grid.data);
       setTimeout(() => {
@@ -458,8 +463,9 @@ public compSelector = 'app-scd-scd-alarm-states';
 
   }
    async  executeQuery (grid : GridComponent){
-    if (this.formGroup)
-       this.PRE_QUERY(this.formGroup.value);
+    this.PRE_QUERY(this.formGroup?.value ?? {});
+   if (this.FORM_TRIGGER_FAILURE == true)
+         return;
     if ( (this.WhereClause != "") && (this.isSearch != true) )
     {
       this.formattedWhere = this.WhereClause;
@@ -472,6 +478,8 @@ public compSelector = 'app-scd-scd-alarm-states';
     if ( (typeof grid !== "undefined") && (typeof grid.autoSize == "undefined") )
       this.starServices.removeNonValidColumns(newGrid,formGroup.value);
     this.starServices.executeQuery_grid( newGrid,this);
+    if (this.paramConfig.DEBUG_FLAG) console.log("this.gridInitialValues:executeQuery:2:", 
+        {...this.gridInitialValues});
     this.editableMode = false;
   } 
 
@@ -627,6 +635,15 @@ this.lookupArrDef =[];
 public printScreen(){
   window.print();
 }
+public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
    public handleComponentConfig(ComponentConfig:any) {
 
       if (typeof ComponentConfig !== "undefined") {
@@ -693,7 +710,8 @@ public printScreen(){
 	 if (ComponentConfig.masterReadCompleted != null) {
             if (typeof this.grid !== "undefined") {
               this.isSearch = false;
-              this.isChild = true;
+              this.isChildMaster = true;
+              //this.isChild = true; Causing problems to master if it has a master and a child
                this.executeQuery(this.grid)
             }
           }

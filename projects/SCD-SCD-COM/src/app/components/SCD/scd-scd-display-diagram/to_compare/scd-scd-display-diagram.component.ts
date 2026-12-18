@@ -249,6 +249,7 @@ export class ScdDisplayScdScdDisplayDiagramDiagramComponent implements AfterView
   public  executeQueryresult:any;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
   public  isAPPLICATION_IDEnable : boolean = true;
@@ -661,7 +662,7 @@ public disableDISPLAY_DATA = false;
 
   /** Shapes connected to a tag (Value tag, and Minimum / Maximum tag or number) take the live value of the tag. */
   private applyLiveTags(only?: any[]): void {
-    console.log("applyLiveTags: only=", only?.map(s => s.id ?? s));
+    //console.log("applyLiveTags: only=", only?.map(s => s.id ?? s));
     if (!this.diagram) {
       return;
     }
@@ -1049,11 +1050,11 @@ public disableDISPLAY_DATA = false;
 
      
       if (!this.FORM_TRIGGER_FAILURE) {
-            await this.KEY_COMMIT();
-          if (this.FORM_TRIGGER_FAILURE == true){
-        this.starServices.endTrans(this, false);
-         return;
-        }
+          await this.KEY_COMMIT();
+        if (this.FORM_TRIGGER_FAILURE == true){
+    this.starServices.endTrans(this, false);
+     return;
+    }
          this.starServices.callGetSaveAttachemts("save","",this);
          this.starServices.callGetSaveWebCam("save","",this);
          let form1 = this.starServices.stringifyMultiSelectFields(this,form);
@@ -1071,7 +1072,7 @@ public userLang = "EN" ;
 public lookupArrDef:any =[];
 public setlookupArrDef(){
 this.lookupArrDef =[	{"statment":"SELECT APPLICATION_ID CODE, APPLICATION_NAME CODETEXT_LANG  FROM SCD_APPLICATION  order by CODETEXT_LANG ",
-            "lkpArrName":"lkpArrAPPLICATION_ID"}];
+      "lkpArrName":"lkpArrAPPLICATION_ID"}];
  if (this.lookupArrDef.length > 0)
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
@@ -1175,7 +1176,8 @@ async WHEN_OUTPUT(ComponentConfig){
       }
       if (ComponentConfig.masterReadCompleted != null) {
         this.isSearch = false;
-        this.isChild = true;
+        this.isChildMaster = true;
+        //this.isChild = true;
         this.executeQuery(this.form.getRawValue())
       }
       if (ComponentConfig.clearComponent == true) {
@@ -1732,8 +1734,12 @@ if (type === "shapeBoundsChange") {
   
   if (!shape || !bounds) return;
   
-  // Use the new sync method
-  this.syncRuntimeShapeToModel(shape);
+  // Kendo updates its runtime Shape first. Mirror the final bounds and
+  // rotation into this.shapes so the application state remains saveable.
+  if (event?.item) {
+    this.lockLinkedBounds(event.item);
+    this.syncRuntimeShapeToModel(event.item);
+  }
   return;
 }
     // ===== SELECT =====
@@ -1896,7 +1902,7 @@ function formatChanges(changes) {
             securityCodes: ['A', 'D'],   // ← substitute with real session data if available
           };
           try {
-            if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule execute:', context);
+            //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule execute:', context);
             const value = rule.execute(context);
             //if(this.paramConfig.DEBUG_FLAG) console.log('opcua:Rule executed successfully. Result:', value);
             let shape_id = expData.SHAPE_TYPE + ":" + expData.SHAPE_ID;
@@ -1905,7 +1911,7 @@ function formatChanges(changes) {
             //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :pre shape_id:", shape_id, 
              //               "liveShape:",liveShape);
             liveShape.dataItem.dataItem.displayValue = value.toString();
-                          if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :post shape_id:", shape_id, "liveShape:",liveShape);
+                          //if(this.paramConfig.DEBUG_FLAG) console.log("opcua:on received data from scada :post shape_id:", shape_id, "liveShape:",liveShape);
                           liveShape.redrawVisual();
 
           } catch (err) {
@@ -1920,7 +1926,7 @@ function formatChanges(changes) {
       ;
       if (Object.keys(eventsArr).length != 0)
         this.showTime("ON_RECEIVED")
-    this.ON_RECEIVED_new(changes);
+  this.ON_RECEIVED_new(changes);
   }
 
   async  PRE_INSERT(formGroup){
@@ -2051,9 +2057,9 @@ public serversMappReversed = {};
 
 public latestTime;
 private showTime(id) {
-    let curTime = Date.now();
-    //console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
-    this.latestTime = curTime;
+  let curTime = Date.now();
+  //console.log("step:", id, ":", (curTime - this.latestTime), curTime, this.latestTime);
+  this.latestTime = curTime;
 }
 
 private ON_RECEIVED_new(changes: ScadaChangeEvent[]): void {
@@ -2765,7 +2771,8 @@ public visualTemplate = (options: any): Group => {
   public updateScdAnimation(): void {
  
     this.stopScdAnimation();
-    if (this._isEditMode || !this._animShapesInfoArr.length || !this.diagram || typeof document === "undefined") {
+    const inheriting = ((this.diagram?.diagramShapes || []) as any[]).some(s => this.goLinkOf(s) && this.scdInheritedAnimations(s));
+    if (this._isEditMode || (!this._animShapesInfoArr.length && !inheriting) || !this.diagram || typeof document === "undefined") {
       return;
     }
     console.log("updateScdAnimation: isEditMode:", this._isEditMode, "animShapesInfoArr.length:", 
@@ -2820,7 +2827,16 @@ public visualTemplate = (options: any): Group => {
     const shapes = (this.diagram?.diagramShapes || []) as any[];
     const idOf = (shape: any): string => String(shape?.id ?? shape?.options?.id ?? "");
     const out: { shape: any; d: any; anims: Record<string, any[]> }[] = [];
-    for (const info of this._animShapesInfoArr) {
+    // A shape linked to a Global Object gets the animations of it (with its own expressions, or none of them).
+    const inherited = new Map<string, any>();
+    for (const shape of shapes) {
+      const animations = this.scdInheritedAnimations(shape);
+      if (animations) {
+        inherited.set(idOf(shape), { SHAPE_ID: idOf(shape), animations });
+      }
+    }
+    const infos = [...inherited.values(), ...this._animShapesInfoArr.filter(i => !inherited.has(String(i?.SHAPE_ID ?? "").trim()))];
+    for (const info of infos) {
       const id = String(info?.SHAPE_ID ?? "").trim();
       if (!id) {
         continue;
@@ -3587,6 +3603,406 @@ public visualTemplate = (options: any): Group => {
       this.runDisplayEvent("Unload");
     }
   }
+  // ---------------- Global Objects ----------------
+  // A Global Object is a shape (or several shapes, kept as one group) saved with setup properties. A shape added from it
+  // is linked to it: only its location can be changed, except for the properties whose link is set to False / Do not link.
+
+  public readonly goAnimationOptions = [
+    { value: "none", label: "Do not link" },
+    { value: "with", label: "Link with expressions" },
+    { value: "without", label: "Link without expressions" }
+  ];
+  private readonly GO_KEY = "svgedit3.globalObjects";
+  /** The connections of a shape: its Value, Minimum and Maximum tags. */
+  private readonly GO_CONNECTION_KEYS = ["connValue", "connMin", "connMax", "listTagValue"];
+  /** Values a linked shape always takes while it runs (typed input, tag text, tooltip with live values). */
+  private readonly GO_RUNTIME_KEYS = ["inputValue", "displayValue", "buttonState"];
+  public globalObjects: any[] = this.readGlobalObjects();
+  public goDraft = { name: "", linkAnimation: "with", linkConnections: true, linkSize: true, linkToolTipText: true };
+  public goSelectedId = "";
+  public goMessage = "";
+  private goRestoring = false;
+
+  private readGlobalObjects(): any[] {
+    try {
+      const saved = JSON.parse(localStorage.getItem("svgedit3.globalObjects") ?? "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveGlobalObjects(): void {
+    try {
+      localStorage.setItem(this.GO_KEY, JSON.stringify(this.globalObjects));
+    } catch {
+      // the Global Objects just are not remembered
+    }
+  }
+
+  public get selectedGlobalObject(): any | undefined {
+    return this.globalObjects.find(g => g.id === this.goSelectedId);
+  }
+
+  /** The Global Object a shape is linked to: { id, name, link: { animation, connections, size, toolTipText } }. */
+  private goLinkOf(shape: any): any | null {
+    return this.shapeDataItem(shape)?.globalObject ?? null;
+  }
+
+  public get linkedSelection(): { name: string }[] {
+    return this.selectedShapes().map(s => this.goLinkOf(s)).filter(Boolean);
+  }
+
+  /**
+   * The selected shapes an edit may change. A linked shape is left out, except where its link is False / Do not link:
+   * "panel" (the properties panels: its connections are free), "size", "animation", and "free" (never a linked shape).
+   */
+  private editableShapes(aspect: "panel" | "size" | "animation" | "free" = "panel"): any[] {
+    return this.selectedShapes().filter(shape => {
+      const info = this.goLinkOf(shape);
+      if (!info) {
+        return true;
+      }
+      return aspect === "size" ? !info.link.size
+        : aspect === "animation" ? info.link.animation !== "with"
+        : aspect === "panel" ? !info.link.connections
+        : false;
+    });
+  }
+
+  /** What a patch may change on a linked shape. */
+  private goAllowedPatch(info: any, patch: Record<string, any>): Record<string, any> {
+    const allowed = new Set<string>(this.GO_RUNTIME_KEYS);
+    if (!info.link.connections) {
+      this.GO_CONNECTION_KEYS.forEach(k => allowed.add(k));
+    }
+    if (!info.link.toolTipText) {
+      ["tooltipBase", "tooltipText", "tooltip"].forEach(k => allowed.add(k));
+    }
+    if (!info.link.size) {
+      allowed.add("width");
+      allowed.add("height");
+    }
+    return Object.fromEntries(Object.entries(patch).filter(([key]) => allowed.has(key)));
+  }
+
+  /** The status line for a selected linked shape. */
+  private linkedStatus(shape: any): string {
+    const info = this.goLinkOf(shape);
+    return info ? `Linked to Global Object "${info.name}": only its location can be changed (Global Objects tab > Break link).` : "";
+  }
+
+  /** The shape or shapes of the selection as one model, with its animations from the database. */
+  private snapshotGlobalModel(selected: any[]): { model: any; animations: any } {
+    selected.forEach(shape => this.syncRuntimeShapeToModel(shape));
+    const boxes = selected.map(shape => shape.bounds());
+    const minX = Math.min(...boxes.map(b => b.x));
+    const minY = Math.min(...boxes.map(b => b.y));
+    const width = Math.max(...boxes.map(b => b.x + b.width)) - minX;
+    const height = Math.max(...boxes.map(b => b.y + b.height)) - minY;
+    if (selected.length === 1) {
+      const shape = selected[0];
+      const base = this.modelForShape(shape);
+      const model: any = base ? this.clonePlain(base) : (this.createModelFromRuntimeShape(shape) || {});
+      delete model.visual;
+      model.x = 0;
+      model.y = 0;
+      model.width = width;
+      model.height = height;
+      model.rotation = { angle: this.readRotation(shape) };
+      model.dataItem ??= {};
+      const data = model.dataItem?.dataItem ?? model.dataItem;
+      data.width = width;
+      data.height = height;
+      delete data.globalObject;
+      const entry = this._animShapesInfoArr.find(i => String(i?.SHAPE_ID) === String(shape.id));
+      return { model, animations: entry?.animations ? this.clonePlain(entry.animations) : null };
+    }
+    // Several shapes: one group, the way Group makes it, without changing the diagram.
+    const children = selected.map((shape, index) => {
+      const b = shape.bounds();
+      const base = this.modelForShape(shape);
+      const child: any = base ? this.clonePlain(base) : (this.createModelFromRuntimeShape(shape) || {});
+      child.id = String(child.id || `group-child-${index + 1}`);
+      child.x = b.x - minX;
+      child.y = b.y - minY;
+      child.width = b.width;
+      child.height = b.height;
+      child.rotation = { angle: this.readRotation(shape) };
+      child.dataItem = this.clonePlain(this.shapeDataItem(shape) ?? child.dataItem ?? {});
+      const childData = child.dataItem?.dataItem ?? child.dataItem;
+      if (childData && typeof childData === "object") {
+        childData.width = b.width;
+        childData.height = b.height;
+        delete childData.globalObject;
+      }
+      delete child.visual;
+      return child;
+    });
+    return {
+      animations: null,
+      model: {
+        id: "group", type: "rectangle", x: 0, y: 0, width, height,
+        dataItem: {
+          type: "group", title: `Group (${children.length} shapes)`, groupChildren: children,
+          groupOriginalWidth: width, groupOriginalHeight: height, width, height, editorStyle: { flipX: 1, flipY: 1 }
+        }
+      }
+    };
+  }
+
+  /** Makes a Global Object of the selected shape(s), with the setup chosen in the tab. */
+  public createGlobalObject(): void {
+    const selected = this.selectedShapes().filter(shape => !this.goLinkOf(shape));
+    const name = this.goDraft.name.trim();
+    if (!selected.length) {
+      this.goMessage = "Select the shape or shapes (not linked to another Global Object) first.";
+    } else if (!name) {
+      this.goMessage = "Type a name for the Global Object.";
+    } else if (this.globalObjects.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+      this.goMessage = `A Global Object named "${name}" exists already.`;
+    } else {
+      const snap = this.snapshotGlobalModel(selected);
+      const next = Math.max(0, ...this.globalObjects.map(g => Number(String(g.id).replace(/\D/g, "")) || 0)) + 1;
+      const go = {
+        id: `GO_${next}`, name, model: snap.model, animations: snap.animations,
+        setup: {
+          linkAnimation: this.goDraft.linkAnimation, linkConnections: !!this.goDraft.linkConnections,
+          linkSize: !!this.goDraft.linkSize, linkToolTipText: !!this.goDraft.linkToolTipText
+        }
+      };
+      this.globalObjects = [...this.globalObjects, go];
+      this.goSelectedId = go.id;
+      this.goDraft.name = "";
+      this.saveGlobalObjects();
+      this.goMessage = `Global Object "${name}" made from ${selected.length} shape${selected.length === 1 ? "" : "s"}.`;
+    }
+    this.statusMessage = this.goMessage;
+  }
+
+  /** A setup property of the chosen Global Object; it is used for the shapes made from it from now on. */
+  public setGoSetup(key: string, value: any): void {
+    const go = this.selectedGlobalObject;
+    if (go) {
+      go.setup[key] = key === "linkAnimation" ? value : !!value;
+      this.saveGlobalObjects();
+    }
+  }
+
+  /** Adds a shape linked to the chosen Global Object, with the setup it has now. */
+  public addGlobalObjectToDiagram(): void {
+    const go = this.selectedGlobalObject;
+    if (!go || !this.diagram) {
+      this.goMessage = "Choose a Global Object first.";
+      this.statusMessage = this.goMessage;
+      return;
+    }
+    const position = this.nextInsertPosition();
+    const model = this.clonePlain(go.model);
+    model.dataItem ??= {};
+    const data = model.dataItem?.dataItem ?? model.dataItem;
+    model.id = this.uniqueShapeId(String(data.libraryKind || (data.type === "group" ? "group" : "shape")));
+    model.x = position.x;
+    model.y = position.y;
+    data.globalObject = {
+      id: go.id, name: go.name, size: { width: model.width, height: model.height },
+      link: {
+        animation: go.setup.linkAnimation, connections: !!go.setup.linkConnections,
+        size: !!go.setup.linkSize, toolTipText: !!go.setup.linkToolTipText
+      }
+    };
+    (this.shapes as any[]).push(model);
+    const runtime = this.diagram.addShape(model, true);
+    runtime.bounds(new Rect(position.x, position.y, model.width, model.height));
+    runtime.updateModel?.(true);
+    const runtimeData = this.shapeDataItem(runtime);
+    if (runtimeData && runtimeData !== data) {
+      runtimeData.globalObject = this.clonePlain(data.globalObject);
+    }
+    this.diagram.deselect();
+    this.diagram.select(runtime);
+    this.syncRuntimeShapeToModel(runtime);
+    this.schedulePersistState();
+    this.updateScdAnimation();
+    this.goMessage = `"${go.name}" added to the diagram. Only its location can be changed.`;
+    this.statusMessage = this.goMessage;
+    setTimeout(() => this.syncInspectorFromSelection(false));
+  }
+
+  /** Replaces the chosen Global Object by the selected shape(s) and brings its linked shapes up to date. */
+  public updateGlobalObjectFromSelection(): void {
+    const go = this.selectedGlobalObject;
+    const selected = this.selectedShapes().filter(shape => !this.goLinkOf(shape));
+    if (!go) {
+      this.goMessage = "Choose a Global Object first.";
+    } else if (!selected.length) {
+      this.goMessage = "Select the shape or shapes (not linked to a Global Object) that are the new look of it.";
+    } else {
+      const snap = this.snapshotGlobalModel(selected);
+      go.model = snap.model;
+      go.animations = snap.animations;
+      this.saveGlobalObjects();
+      const linked = ((this.diagram?.diagramShapes || []) as any[]).filter(s => this.goLinkOf(s)?.id === go.id);
+      linked.forEach(shape => this.resyncLinkedShape(shape, go));
+      this.schedulePersistState();
+      this.updateScdAnimation();
+      this.goMessage = `Global Object "${go.name}" updated; ${linked.length} linked shape${linked.length === 1 ? "" : "s"} followed it.`;
+    }
+    this.statusMessage = this.goMessage;
+  }
+
+  /** A linked shape takes the Global Object again, except for the properties whose link is False / Do not link. */
+  private resyncLinkedShape(shape: any, go: any): void {
+    const old = this.shapeDataItem(shape);
+    const info = old?.globalObject;
+    if (!old || !info) {
+      return;
+    }
+    const next = this.clonePlain(go.model.dataItem?.dataItem ?? go.model.dataItem ?? {});
+    const keep = (keys: string[]): void => keys.forEach(k => { if (k in old) { next[k] = this.clonePlain(old[k]); } else { delete next[k]; } });
+    if (!info.link.connections) { keep(this.GO_CONNECTION_KEYS); }
+    if (!info.link.toolTipText) { keep(["tooltipText", "tooltipBase", "tooltip"]); }
+    if (info.link.animation === "none") {
+      keep(["animation"]);
+    } else if (info.link.animation === "without" && next.animation) {
+      next.animation.tag = old.animation?.tag ?? "";
+    }
+    const b = shape.bounds();
+    const width = info.link.size ? go.model.width : b.width;
+    const height = info.link.size ? go.model.height : b.height;
+    next.width = width;
+    next.height = height;
+    next.globalObject = { ...this.clonePlain(info), name: go.name, size: { width, height } };
+    const model = this.modelForShape(shape);
+    const modelData = model?.dataItem?.dataItem ?? model?.dataItem;
+    // The same objects are changed in place, so the diagram keeps pointing at them.
+    for (const target of new Set([old, modelData].filter(Boolean))) {
+      Object.keys(target).forEach(k => delete (target as any)[k]);
+      Object.assign(target, this.clonePlain(next));
+    }
+    this.goRestoring = true;
+    try {
+      shape.bounds(new Rect(b.x, b.y, width, height));
+      shape.updateModel?.(true);
+    } finally {
+      this.goRestoring = false;
+    }
+    this.syncRuntimeShapeToModel(shape);
+    this.refreshCustomShape(shape);
+  }
+
+  /** Removes the chosen Global Object; the shapes made from it become normal shapes. */
+  public deleteGlobalObject(): void {
+    const go = this.selectedGlobalObject;
+    if (!go) {
+      return;
+    }
+    const linked = ((this.diagram?.diagramShapes || []) as any[]).filter(s => this.goLinkOf(s)?.id === go.id);
+    this.releaseShapes(linked);
+    this.globalObjects = this.globalObjects.filter(g => g.id !== go.id);
+    this.goSelectedId = "";
+    this.saveGlobalObjects();
+    this.goMessage = `Global Object "${go.name}" deleted; ${linked.length} linked shape${linked.length === 1 ? " is a normal shape" : "s are normal shapes"} now.`;
+    this.statusMessage = this.goMessage;
+  }
+
+  /** Breaks the link of the selected shapes: they become normal shapes and keep what they inherited. */
+  public breakGlobalLink(): void {
+    const linked = this.selectedShapes().filter(shape => this.goLinkOf(shape));
+    if (!linked.length) {
+      this.goMessage = "Select a shape that is linked to a Global Object.";
+    } else {
+      this.releaseShapes(linked);
+      this.goMessage = `Link broken: ${linked.length} shape${linked.length === 1 ? " is a normal shape" : "s are normal shapes"} now.`;
+      setTimeout(() => this.syncInspectorFromSelection(false));
+    }
+    this.statusMessage = this.goMessage;
+  }
+
+  private releaseShapes(shapes: any[]): void {
+    // Animations from the database that the shape got from its Global Object become its own.
+    const own: any[] = [];
+    for (const shape of shapes) {
+      const inherited = this.scdInheritedAnimations(shape);
+      if (inherited) {
+        own.push({ SHAPE_ID: String(shape.id), animations: inherited });
+      }
+    }
+    for (const shape of shapes) {
+      const model = this.modelForShape(shape);
+      const modelData = model?.dataItem?.dataItem ?? model?.dataItem;
+      for (const target of [this.shapeDataItem(shape), modelData]) {
+        if (target) {
+          delete target.globalObject;
+        }
+      }
+    }
+    this.schedulePersistState();
+    if (own.length) {
+      const ids = new Set(own.map(o => o.SHAPE_ID));
+      this.animShapesInfoArr = [...this._animShapesInfoArr.filter(i => !ids.has(String(i?.SHAPE_ID))), ...own];
+    }
+  }
+
+  /** The database animations a linked shape gets from its Global Object (null when it gets none). */
+  private scdInheritedAnimations(shape: any): Record<string, any[]> | null {
+    const info = this.goLinkOf(shape);
+    if (!info || info.link.animation === "none") {
+      return null;
+    }
+    const go = this.globalObjects.find(g => g.id === info.id);
+    if (!go?.animations) {
+      return null;
+    }
+    const mine = this._animShapesInfoArr.find(i => String(i?.SHAPE_ID) === String(shape.id))?.animations || {};
+    const out: Record<string, any[]> = {};
+    for (const [type, rows] of Object.entries(go.animations as Record<string, any[]>)) {
+      out[type] = (Array.isArray(rows) ? rows : [rows]).map(row => {
+        const copy = this.clonePlain(row);
+        copy.SHAPE_ID = shape.id;
+        if (info.link.animation === "without" && type.toLowerCase() !== "touch") {
+          // Link without expressions: the settings are the Global Object's, the expression is the shape's own.
+          const own = (mine[type] || [])[0];
+          copy.EXPRESSION = own?.EXPRESSION ?? "";
+          copy.TAG = own?.TAG ?? "\"\"";
+          if (!String(copy.EXPRESSION).trim()) {
+            copy.ENABLED = "N";
+          }
+        }
+        return copy;
+      });
+    }
+    return out;
+  }
+
+  /** A linked shape keeps its size and angle when it is resized or turned (its link to the size is on). */
+  private lockLinkedBounds(shape: any): void {
+    const info = this.goLinkOf(shape);
+    const model = this.modelForShape(shape);
+    if (!info || !model || this.goRestoring || typeof shape?.bounds !== "function") {
+      return;
+    }
+    const b = shape.bounds();
+    const sizeChanged = info.link.size && (Math.abs(b.width - model.width) > 0.5 || Math.abs(b.height - model.height) > 0.5);
+    const angle = Number(model.rotation?.angle) || 0;
+    const turned = Math.abs(this.readRotation(shape) - angle) > 0.5;
+    if (!sizeChanged && !turned) {
+      return;
+    }
+    this.goRestoring = true;
+    try {
+      if (sizeChanged) {
+        shape.bounds(new Rect(model.x, model.y, model.width, model.height));
+      }
+      if (turned && typeof shape.rotate === "function") {
+        shape.rotate(angle);
+      }
+      shape.updateModel?.(true);
+    } finally {
+      this.goRestoring = false;
+    }
+    this.statusMessage = `Linked to Global Object "${info.name}": only its location can be changed.`;
+  }
 
   public toggleAnimationRun(): void {
     const was = this.scriptsRunning;
@@ -3980,7 +4396,7 @@ public onAnimationTypeChange(): void {
   }
 /** Value tag / Maximum tag of the selected Container, Bar Graph or Gauge. */
   public applyContainerTag(key: string): void {
-    const shapes = this.selectedShapes().filter(shape => ["container", "barGraph", "gauge"].includes(this.shapeDataItem(shape)?.libraryKind));
+    const shapes = this.editableShapes().filter(shape => ["container", "barGraph", "gauge"].includes(this.shapeDataItem(shape)?.libraryKind));
     if (!shapes.length) {
       this.statusMessage = "Select a Container, Bar Graph or Gauge first.";
       return;
@@ -4005,7 +4421,7 @@ public onAnimationTypeChange(): void {
   }
   /** Save the Animation panel settings on every selected shape. */
 public applyAnimation(): void {
-    const shapes = this.selectedShapes();
+    const shapes = this.editableShapes("animation");
     if (!shapes.length) {
       this.statusMessage = "Select a shape first, then choose its animation.";
       return;
@@ -4018,12 +4434,15 @@ public applyAnimation(): void {
       }
       // Update in place so the shape keeps its running state (the polling timer
       // notices the change and redraws on its next tick).
-      dataItem.animation = Object.assign(dataItem.animation ?? {}, this.clonePlain(config));
+      // Linked without expressions: only the tag is the shape's own.
+      const onlyTag = this.goLinkOf(shape)?.link?.animation === "without";
+      const applied = onlyTag ? { ...(dataItem.animation ?? {}), tag: config.tag } : config;
+      dataItem.animation = Object.assign(dataItem.animation ?? {}, this.clonePlain(applied));
       const model = this.modelForShape(shape);
       if (model) {
         model.dataItem ??= {};
         const modelData = model.dataItem?.dataItem ?? model.dataItem;
-        modelData.animation = this.clonePlain(config);
+        modelData.animation = this.clonePlain(applied);
       }
     }
     this.schedulePersistState();
@@ -4259,7 +4678,7 @@ public onStagePointerDown(event: PointerEvent): void {
   public lastCommandResult = "";
 
   private selectedCommandButtons(): any[] {
-    return this.selectedShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "button");
+    return this.editableShapes("free").filter(shape => this.shapeDataItem(shape)?.libraryKind === "button");
   }
 
   public get hasCommandButton(): boolean {
@@ -6551,11 +6970,11 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   public selectedScaleMax = 100;
 
   public get hasScaleShape(): boolean {
-    return this.selectedShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "scale");
+    return this.editableShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "scale");
   }
 
   public applySelectedScale(): void {
-    const shapes = this.selectedShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "scale");
+    const shapes = this.editableShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "scale");
     if (!shapes.length) {
       this.statusMessage = "Select a Scale first.";
       return;
@@ -6584,12 +7003,12 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   public selectedListIndex = 0;
 
   public get hasListShape(): boolean {
-    return this.selectedShapes().some(shape =>
+    return this.editableShapes().some(shape =>
       this.LIST_KINDS.includes(this.shapeDataItem(shape)?.libraryKind));
   }
 
   private applyListPatch(patch: { items?: string[]; text?: string; index?: number }): void {
-    const shapes = this.selectedShapes().filter(shape =>
+    const shapes = this.editableShapes().filter(shape =>
       this.LIST_KINDS.includes(this.shapeDataItem(shape)?.libraryKind));
     if (!shapes.length) {
       this.statusMessage = "Select a List Indicator or a List Selector first.";
@@ -6720,7 +7139,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
 
 
   private propertyShapes(): any[] {
-    return this.selectedShapes().filter(shape => {
+    return this.editableShapes().filter(shape => {
       const dataItem = this.shapeDataItem(shape);
       return dataItem?.dbShape && [...this.SURFACE_KINDS, ...this.LINE_KINDS,
         ...this.KEYPAD_KINDS, ...this.GRAPH_KINDS, ...this.LIST_KINDS, ...this.MULTI_KINDS, ...this.MESSAGE_KINDS]
@@ -7091,14 +7510,14 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   // The toolbar is shown one tab at a time (like the ribbon of Word or a CAD program).
   public readonly toolbarPageTitles = [
     "Edit and add shapes", "Values and animation", "Shape look", "Text and Tag Label", "Buttons", "Graphs and lists",
-    "Display settings", "Scripts"
+    "Display settings", "Scripts", "Global Objects"
   ];
   public toolbarPage = this.readToolbarPage();
 
   private readToolbarPage(): number {
     try {
       const saved = Number(localStorage.getItem("svgedit3.toolbarPage"));
-      return Number.isFinite(saved) && saved >= 1 && saved <= 8 ? Math.round(saved) : 1;
+      return Number.isFinite(saved) && saved >= 1 && saved <= 9 ? Math.round(saved) : 1;
     } catch {
       return 1;
     }
@@ -7126,27 +7545,30 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   }
     /** Disabled: the shape is drawn dimmed and ignores the mouse while the animation runs. */
   public get selectedDisabled(): boolean {
-    return this.selectedShapes().some(shape => this.isDbYes(this.shapeDataItem(shape)?.disabled));
+    return this.editableShapes("free").some(shape => this.isDbYes(this.shapeDataItem(shape)?.disabled));
   }
 
   public get canDisable(): boolean {
-    return this.selectedShapes().some(shape => !!this.shapeDataItem(shape)?.libraryKind);
+    return this.editableShapes("free").some(shape => !!this.shapeDataItem(shape)?.libraryKind);
   }
 
   public onDisabledChange(value: boolean): void {
-    const shapes = this.selectedShapes().filter(shape => !!this.shapeDataItem(shape)?.libraryKind);
+     const shapes = this.editableShapes("free").filter(shape => !!this.shapeDataItem(shape)?.libraryKind);
     this.patchShapes(shapes, { disabled: !!value });
   }
 
   /** Write a patch onto the data item and model of each shape, then redraw it. */
-  private patchShapes(shapes: any[], patch: Record<string, any>): void {
+  private patchShapes(shapes: any[], patch: Record<string, any>, internal = false): void {
     for (const shape of shapes) {
       const dataItem = this.shapeDataItem(shape);
       const model = this.modelForShape(shape);
       const modelData = model?.dataItem?.dataItem ?? model?.dataItem;
-      Object.assign(dataItem, patch);
+      // A shape linked to a Global Object takes only the changes its links allow.
+      const link = this.goLinkOf(shape);
+      const change = link && !internal ? this.goAllowedPatch(link, patch) : patch;
+      Object.assign(dataItem, change);
       if (modelData) {
-        Object.assign(modelData, patch);
+        Object.assign(modelData, change);
       }
       this.refreshCustomShape(shape);
     }
@@ -7163,7 +7585,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   public textProps: any = { textColor: "#000000", alignment: "MM", wordWrap: true, sizeToFit: true, backStyle: "Transparent" };
 
   private textShapes(): any[] {
-    return this.selectedShapes().filter(shape => {
+    return this.editableShapes().filter(shape => {
       const dataItem = this.shapeDataItem(shape);
       return dataItem?.dbShape && dataItem.libraryKind === "text";
     });
@@ -7219,7 +7641,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   };
 
   private fieldShapes(): any[] {
-    return this.selectedShapes().filter(shape => {
+    return this.editableShapes().filter(shape => {
       const dataItem = this.shapeDataItem(shape);
       return dataItem?.dbShape && this.FIELD_KINDS.includes(dataItem.libraryKind);
     });
@@ -7280,7 +7702,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   }
 
   public applyTagProp(key: string): void {
-    const shapes = this.selectedShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "tagLabel");
+    const shapes = this.editableShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "tagLabel");
     if (!shapes.length) {
       this.statusMessage = "Select a Tag Label first.";
       return;
@@ -7364,7 +7786,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   };
 
   private graphShapes(kinds: string[]): any[] {
-    return this.selectedShapes().filter(shape => {
+    return this.editableShapes().filter(shape => {
       const dataItem = this.shapeDataItem(shape);
       return dataItem?.dbShape && kinds.includes(dataItem.libraryKind);
     });
@@ -7425,7 +7847,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
       if (d.connValue) { lines.push(`Value: ${d.connValue}`); }
       if (d.connMin) { lines.push(`Minimum: ${d.connMin}`); }
       if (d.connMax) { lines.push(`Maximum: ${d.connMax}`); }
-      this.patchShapes([shape], { tooltipBase: d.tooltipBase, tooltipText: lines.filter(Boolean).join("\n"), tooltip: { visible: true } });
+      this.patchShapes([shape], { tooltipBase: d.tooltipBase, tooltipText: lines.filter(Boolean).join("\n"), tooltip: { visible: true } }, true);
     }
   }
 
@@ -7719,11 +8141,11 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
   }
 
   public get hasLabelShape(): boolean {
-    return this.selectedShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "tagLabel");
+    return this.editableShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "tagLabel");
   }
 
   public applySelectedLabelText(): void {
-    const shapes = this.selectedShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "tagLabel");
+    const shapes = this.editableShapes().filter(shape => this.shapeDataItem(shape)?.libraryKind === "tagLabel");
     if (!shapes.length) {
       this.statusMessage = "Select a Tag Label first.";
       return;
@@ -7746,7 +8168,7 @@ private applyDrawingTransform(group: Group, style?:ShapeEditorStyle): void {
 
   /** True when a Container, Bar Graph or Gauge is selected (they use Value / Max). */
   public get hasLevelShape(): boolean {
-    return this.selectedShapes().some(shape =>
+    return this.editableShapes().some(shape =>
       ["container", "barGraph", "gauge"].includes(this.shapeDataItem(shape)?.libraryKind));
   }
   public get hasSelection(): boolean {
@@ -9050,90 +9472,90 @@ public valueChange_del(value: any): void {
       this.winState = "maximized";
     }
 
-        switch (shapeType) {
-        case '42': 
-        return ScdAnimationPropertiesComponent; 
-        case '1': 
-        return ScdPushButtonPropertiesComponent; 
-        case '10': 
-        return ScdSymbolStatesPropertiesComponent; 
-        case '11': 
-        return ScdSymbolPropertiesComponent; 
-        case '12': 
-        return ScdListIndicatorPropertiesComponent; 
-        case '13': 
-        return ScdListIndicatorStatesPropertiesComponent; 
-        case '14': 
-        return ScdBarGraphPropertiesComponent; 
-        case '15': 
-        return ScdGaugePropertiesComponent; 
-        case '16': 
-        return ScdScalePropertiesComponent; 
-        case '17': 
-        return ScdArrowButtonPropertiesComponent; 
-        case '18': 
-        return ScdArrowTimingPropertiesComponent; 
-        case '19': 
-        return ScdArrowPropertiesComponent; 
-        case '2': 
-        return ScdTextPropertiesComponent; 
-        case '20': 
-        return ScdControlListSelectorPropertiesComponent; 
-        case '21': 
-        return ScdDisplayListSelectorPropertiesComponent; 
-        case '22': 
-        return ScdMessageDatePropertiesComponent; 
-        case '23': 
-        return ScdTagLabelPropertiesComponent; 
-        case '24': 
-        return ScdBrowserPropertiesComponent; 
-        case '25': 
-        return ScdPilotedListSelectorPropertiesComponent; 
-        case '27': 
-        return ScdNumericInputPropertiesComponent; 
-        case '28': 
-        return ScdDisplaySettingsScreenComponent; 
-        case '29': 
-        return ScdSymbolfactoryplusComponent; 
-        case '3': 
-        return ScdShapePropertiesComponent; 
-        case '30': 
-        return ScdDisplayKeysScreenComponent; 
-        case '31': 
-        return ScdJavascriptCodeScreenComponent; 
-        case '32': 
-        return ScdGridPropertiesSettingsComponent; 
-        case '33': 
-        return ScdAllAlarmsComponent; 
-        case '34': 
-        return ScdArrowButtonTimingComponent; 
-        case '35': 
-        return ScdNavigationButtonPropertiesComponent; 
-        case '36': 
-        return ScdRampButtonTimingComponent; 
-        case '37': 
-        return ScdLocalMessagePropertiesComponent; 
-        case '38': 
-        return ScdAlarmAndEventBannerPropertiesComponent; 
-        case '39': 
-        return ScdAlarmAndEventSummaryPropertiesComponent; 
-        case '4': 
-        return ScdButtonPropertiesComponent; 
-        case '40': 
-        return ScdAlarmAndEventLogViewerPropertiesComponent; 
-        case '41': 
-        return ScdAlarmStatusExplorerComponent; 
-        case '5': 
-        return ScdNumericDisplayPropertiesComponent; 
-        case '7': 
-        return ScdStringDisplayPropertiesComponent; 
-        case '8': 
-        return ScdStringInputPropertiesComponent; 
-        case '9': 
-        return ScdMultistateIndicatorPropertiesComponent; 
-    default:
-    return null;
-    }
+      switch (shapeType) {
+    case '42': 
+    return ScdAnimationPropertiesComponent; 
+    case '1': 
+    return ScdPushButtonPropertiesComponent; 
+    case '10': 
+    return ScdSymbolStatesPropertiesComponent; 
+    case '11': 
+    return ScdSymbolPropertiesComponent; 
+    case '12': 
+    return ScdListIndicatorPropertiesComponent; 
+    case '13': 
+    return ScdListIndicatorStatesPropertiesComponent; 
+    case '14': 
+    return ScdBarGraphPropertiesComponent; 
+    case '15': 
+    return ScdGaugePropertiesComponent; 
+    case '16': 
+    return ScdScalePropertiesComponent; 
+    case '17': 
+    return ScdArrowButtonPropertiesComponent; 
+    case '18': 
+    return ScdArrowTimingPropertiesComponent; 
+    case '19': 
+    return ScdArrowPropertiesComponent; 
+    case '2': 
+    return ScdTextPropertiesComponent; 
+    case '20': 
+    return ScdControlListSelectorPropertiesComponent; 
+    case '21': 
+    return ScdDisplayListSelectorPropertiesComponent; 
+    case '22': 
+    return ScdMessageDatePropertiesComponent; 
+    case '23': 
+    return ScdTagLabelPropertiesComponent; 
+    case '24': 
+    return ScdBrowserPropertiesComponent; 
+    case '25': 
+    return ScdPilotedListSelectorPropertiesComponent; 
+    case '27': 
+    return ScdNumericInputPropertiesComponent; 
+    case '28': 
+    return ScdDisplaySettingsScreenComponent; 
+    case '29': 
+    return ScdSymbolfactoryplusComponent; 
+    case '3': 
+    return ScdShapePropertiesComponent; 
+    case '30': 
+    return ScdDisplayKeysScreenComponent; 
+    case '31': 
+    return ScdJavascriptCodeScreenComponent; 
+    case '32': 
+    return ScdGridPropertiesSettingsComponent; 
+    case '33': 
+    return ScdAllAlarmsComponent; 
+    case '34': 
+    return ScdArrowButtonTimingComponent; 
+    case '35': 
+    return ScdNavigationButtonPropertiesComponent; 
+    case '36': 
+    return ScdRampButtonTimingComponent; 
+    case '37': 
+    return ScdLocalMessagePropertiesComponent; 
+    case '38': 
+    return ScdAlarmAndEventBannerPropertiesComponent; 
+    case '39': 
+    return ScdAlarmAndEventSummaryPropertiesComponent; 
+    case '4': 
+    return ScdButtonPropertiesComponent; 
+    case '40': 
+    return ScdAlarmAndEventLogViewerPropertiesComponent; 
+    case '41': 
+    return ScdAlarmStatusExplorerComponent; 
+    case '5': 
+    return ScdNumericDisplayPropertiesComponent; 
+    case '7': 
+    return ScdStringDisplayPropertiesComponent; 
+    case '8': 
+    return ScdStringInputPropertiesComponent; 
+    case '9': 
+    return ScdMultistateIndicatorPropertiesComponent; 
+  default:
+  return null;
+  }
 
   }
   /////////
@@ -9367,8 +9789,51 @@ private closePropertyDialog(): void {
   // Force change detection
   this.cdr.detectChanges();
   this.updateShapeInfoArr(closedShapeType, closedShapeId)
+this.updateShapeAnim(closedShapeId);
 }
+async updateShapeAnim(shapesIDs){
+  let animBody = this.buildGetAnimationData(shapesIDs);
+  let animShapesInfo = await this.starServices.execSQLBody(this, animBody, "");
+    if (this.paramConfig.DEBUG_FLAG) console.log("updateShapeAnim:animShapesInfo[0].data:",JSON.stringify( animShapesInfo));
+    if (typeof animShapesInfo[0].data != "undefined"){
+      const newAnimationData = this.processAnimationData(animShapesInfo);
 
+      console.log("New animation data:", newAnimationData);
+
+      newAnimationData.forEach(newItem => {
+
+        const index = this.animShapesInfoArr.findIndex(
+          x => Number(x.SHAPE_ID) === Number(newItem.SHAPE_ID)
+        );
+
+        if (index !== -1) {
+
+          // Merge animation types, preserving existing ones
+          this.animShapesInfoArr[index] = {
+            ...this.animShapesInfoArr[index],
+            animations: {
+              ...this.animShapesInfoArr[index].animations,
+              ...newItem.animations
+            }
+          };
+
+        } else {
+
+          // Add the shape if it doesn't already exist
+          this.animShapesInfoArr.push(newItem);
+
+        }
+      });
+
+      // Reassign array (useful for Angular change detection)
+      this.animShapesInfoArr = [...this.animShapesInfoArr];
+
+      console.log(
+        "Updated animation data:",
+        JSON.parse(JSON.stringify(this.animShapesInfoArr))
+      );    
+    } 
+}
   /**
    * Listen to outputs from the property dialog component
    * Similar to the pattern in mdi-window but using ViewContainerRef
@@ -9591,7 +10056,7 @@ private readonly shapeTablesMap: Record<string, string[]> = {
   'Arrow Vertical':       ['SCD_SHAPE_GENERAL'],
   'Button':               ['SCD_BUTTON_GENERAL', 'SCD_BUTTON_ACTION','SCD_BUTTON_APPEARANCE', 'SCD_BUTTON_APPEARANCE', 'SCD_BUTTON_APPEARANCE'],
   'Banner':               ['SCD_ALARM_GENERAL_BANNER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
-  'Summary':              ['SCD_ALARM_APPEARANCE','SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT','SCD_ALARM_BEHAVIOR'],
+  'Summary':              ['SCD_ALARM_APPEARANCE','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT','SCD_ALARM_BEHAVIOR'],
   'Log Viewer':           ['SCD_ALARM_GENERAL_LOG_VIEWER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
   'Status Explorer':      ['SCD_ALARM_GENERAL_STATUS_EXPLORER'],
   'ANY':                  ['SCD_ANIMATION','SCD_ANIMATION_EXPRESSION','SCD_ANIMATION_RANGE','SCD_ANIMATION_TOUCH','SCD_ANIMATION_COLOR_SLOT'],
@@ -9672,7 +10137,13 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
             useshapeType = shapeType;
         }
         if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && (shapeType == "Summary") ) {
-            useshapeType = shapeType;
+            if (ALARM_COLUMNS == 0)
+              useshapeType = shapeType;
+            if (ALARM_COLUMNS == 1)
+              useshapeType = "Toolbar";
+            if (ALARM_COLUMNS == 2)
+              useshapeType = "Status Bar Panel";
+            ALARM_COLUMNS++;
         }
 
         let TableDefauls = await this.starlib1.setShapeDefaults(tables[i], useshapeType);
@@ -11666,7 +12137,45 @@ private runtimeShapeId(shape: any): string {
 
   return id === undefined || id === null ? "" : String(id);
 }
+private resizeShape(shape: any, width: number, height: number): void {
+    const before = shape.bounds();
 
+    // redraw() accepts ShapeOptions and is the supported way to redefine a
+    // shape's width/height. Kendo then applies its normal resize/scale behavior
+    // to the compound custom visual as well.
+    if (typeof shape.redraw === "function") {
+      shape.redraw({ width, height });
+    }
+
+    // Keep the requested model bounds explicit as a compatibility fallback for
+    // custom visuals/versions where redraw() updates the visual before bounds.
+    shape.bounds(new Rect(before.x, before.y, width, height));
+
+    if (shape.options) {
+      shape.options.width = width;
+      shape.options.height = height;
+    }
+
+    // When the Diagram wraps the original ShapeOptions in dataItem, persist the
+    // values there too so later visual redraws retain the requested dimensions.
+    const rawDataItem = shape?.dataItem;
+    if (rawDataItem && typeof rawDataItem === "object") {
+      if ("width" in rawDataItem) {
+        rawDataItem.width = width;
+      }
+      if ("height" in rawDataItem) {
+        rawDataItem.height = height;
+      }
+    }
+
+    shape.refreshConnections?.();
+    this.syncRuntimeShapeToModel(shape);
+  }
+
+  /**
+   * Finds the application-side ShapeOptions object for a live Kendo Shape.
+   * this.shapes is what the app saves/reloads, so it is the persistence model.
+   */
 private modelForShape(shape: any): any | null {
   const id = this.runtimeShapeId(shape);
   if (id) {
@@ -11811,7 +12320,7 @@ public selectedContainerMax = 100;
   // drawn visual when the Diagram is created, which can be a few pixels off the
   // saved size, so they are re-applied once the Diagram exists.
   private savedBounds = new Map<string, { x: number; y: number; width: number; height: number }>();
-   //private readonly beforeUnloadHandler = (): void => { this.unloadScripts(); this.persistStateNow(); };
+  //private readonly beforeUnloadHandler = (): void => { this.unloadScripts(); this.persistStateNow(); };
 
 // Add these methods for the toolbar functionality
 
@@ -11993,7 +12502,7 @@ public alignToGrid(): void {
 
 
 public applyStrokeColor(): void {
-    const shapes = this.selectedShapes();
+    const shapes = this.editableShapes("free");
     if (!shapes.length) {
       this.statusMessage = "Select at least one shape before changing its color.";
       return;
@@ -12117,7 +12626,7 @@ public applyStrokeColor(): void {
   }
 
   public applyFillColor(): void {
-    const shapes = this.selectedShapes();
+    const shapes = this.editableShapes("free");
     if (!shapes.length) {
       this.statusMessage = "Select at least one shape before changing its fill.";
       return;
@@ -12146,7 +12655,7 @@ public applyStrokeColor(): void {
       return;
     }
 
-    const shapes = this.selectedShapes();
+    const shapes = this.editableShapes("free");
     if (!shapes.length) {
       this.statusMessage = "Select at least one shape before rotating it.";
       return;
@@ -12666,7 +13175,7 @@ private persistEditorStyle(shape: any, style:ShapeEditorStyle): void {
     setTimeout(() => this.syncInspectorFromSelection(false));
   }
    private toggleFlip(axis: "horizontal" | "vertical"): void {
-    const shapes = this.selectedShapes();
+    const shapes = this.editableShapes("free");
     if (!shapes.length) {
       this.statusMessage = `Select at least one shape to flip ${axis}.`;
       return;
@@ -12767,7 +13276,7 @@ private persistEditorStyle(shape: any, style:ShapeEditorStyle): void {
       const hint = shapes.length === 1 && this.animationRunning
         ? this.listSelectorHint(this.shapeDataItem(shapes[0])?.libraryKind) : "";
       this.statusMessage = hint || (shapes.length === 1
-        ? "1 shape selected."
+        ? this.linkedStatus(shapes[0]) || "1 shape selected."
         : `${shapes.length} shapes selected.`);
     }
   }
@@ -13033,7 +13542,7 @@ private persistEditorStyle(shape: any, style:ShapeEditorStyle): void {
 private applySelectedRichTextFormatting(
     patch: { fontFamily?: string; fontSize?: number }
   ): void {
-    const shapes = this.selectedShapes().filter(shape => {
+    const shapes = this.editableShapes("free").filter(shape => {
       const kind = this.shapeDataItem(shape)?.libraryKind;
       return kind === "richText" || kind === "text" || kind === "tagLabel" || this.LIST_KINDS.includes(kind);
     });
@@ -13122,7 +13631,7 @@ private applySelectedRichTextFormatting(
   }
 
   private applySelectedContainerFill(patch: { value?: number; max?: number }): void {
-    const shapes = this.selectedShapes().filter(
+    const shapes = this.editableShapes("free").filter(
       shape => ["container", "barGraph", "gauge"].includes(this.shapeDataItem(shape)?.libraryKind)
     );
 
@@ -13166,6 +13675,46 @@ private applySelectedRichTextFormatting(
 
     this.statusMessage = `Container fill set to ${Math.round(lastRatio * 100)}%.`;
   }
+  public applyWidth(): void {
+    const width = Number(this.selectedWidth);
+    if (!Number.isFinite(width) || width < 20) {
+      this.statusMessage = "Width must be at least 20 pixels.";
+      return;
+    }
+
+    const shapes = this.editableShapes("size");
+    if (!shapes.length) {
+      this.statusMessage = "Select at least one shape before changing its width.";
+      return;
+    }
+
+    for (const shape of shapes) {
+      const bounds = shape.bounds();
+      this.resizeShape(shape, width, bounds.height);
+    }
+    this.statusMessage = `Width set to ${width}px.`;
+    setTimeout(() => this.syncInspectorFromSelection(false));
+  }
+  public applyHeight(): void {
+    const height = Number(this.selectedHeight);
+    if (!Number.isFinite(height) || height < 20) {
+      this.statusMessage = "Height must be at least 20 pixels.";
+      return;
+    }
+
+    const shapes = this.editableShapes("size");
+    if (!shapes.length) {
+      this.statusMessage = "Select at least one shape before changing its height.";
+      return;
+    }
+
+    for (const shape of shapes) {
+      const bounds = shape.bounds();
+      this.resizeShape(shape, bounds.width, height);
+    }
+    this.statusMessage = `Height set to ${height}px.`;
+    setTimeout(() => this.syncInspectorFromSelection(false));
+  }
   public rotateRight(): void {
     this.rotateSelectedBy(90);
   }
@@ -13174,7 +13723,7 @@ private applySelectedRichTextFormatting(
     this.rotateSelectedBy(-90);
   }
   private rotateSelectedBy(delta: number): void {
-    const shapes = this.selectedShapes();
+    const shapes = this.editableShapes("free");
     if (!shapes.length) {
       this.statusMessage = `Select at least one shape to rotate ${delta > 0 ? "right" : "left"}.`;
       return;

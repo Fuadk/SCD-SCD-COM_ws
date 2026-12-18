@@ -1,3 +1,87 @@
+ export class scdalarmEventScdScdAlarmEventGridBanner{
+	public ALARM_ID = '';
+	public ALARM_PRIORITY = '';
+	public SEVERITY = '';
+	public ALARM_STATE = '';
+	public EVENT_TIME = '';
+	public IN_ALARM_TIME = '';
+	public ACKNOWLDGE_TIME = '';
+	public OUT_OF_ALARM_TIME = '';
+	public ALARM_AREA = '';
+	public SERVER_NAME = '';
+	public ALARM_GROUP = '';
+	public ALARM_NAME = '';
+	public ALARM_SHORT_NAME = '';
+	public CONDITION_NAME = '';
+	public ALARM_MESSAGE = '';
+	public CUURNET_VALUE = '';
+	public LAST_VALUE_EXCEEDED = '';
+	public TAG_1_VALUE = '';
+	public TAG_2_VALUE = '';
+	public TAG_3_VALUE = '';
+	public TAG_4_VALUE = '';
+	public ALARM_COUNT = '';
+	public ALARM_CLASS = '';
+	public EVENT_CATEGORY = '';
+
+}
+
+ export class scdalarmEventScdScdAlarmEventForm{
+	public ALARM_ID = '';
+	public ALARM_PRIORITY = '';
+	public SEVERITY = '';
+	public ALARM_STATE = '';
+	public EVENT_TIME = '';
+	public IN_ALARM_TIME = '';
+	public ACKNOWLDGE_TIME = '';
+	public OUT_OF_ALARM_TIME = '';
+	public ALARM_AREA = '';
+	public SERVER_NAME = '';
+	public ALARM_GROUP = '';
+	public ALARM_NAME = '';
+	public ALARM_SHORT_NAME = '';
+	public CONDITION_NAME = '';
+	public ALARM_MESSAGE = '';
+	public CUURNET_VALUE = '';
+	public LAST_VALUE_EXCEEDED = '';
+	public TAG_1_VALUE = '';
+	public TAG_2_VALUE = '';
+	public TAG_3_VALUE = '';
+	public TAG_4_VALUE = '';
+	public ALARM_COUNT = '';
+	public ALARM_CLASS = '';
+	public EVENT_CATEGORY = '';
+
+}
+
+ export class scdalarmEventScdScdAlarmEventGrid{
+	public ALARM_ID = '';
+	public ALARM_PRIORITY = '';
+	public SEVERITY = '';
+	public ALARM_STATE = '';
+	public EVENT_TIME = '';
+	public IN_ALARM_TIME = '';
+	public ACKNOWLDGE_TIME = '';
+	public OUT_OF_ALARM_TIME = '';
+	public ALARM_AREA = '';
+	public SERVER_NAME = '';
+	public ALARM_GROUP = '';
+	public ALARM_NAME = '';
+	public ALARM_SHORT_NAME = '';
+	public CONDITION_NAME = '';
+	public ALARM_MESSAGE = '';
+	public CUURNET_VALUE = '';
+	public LAST_VALUE_EXCEEDED = '';
+	public TAG_1_VALUE = '';
+	public TAG_2_VALUE = '';
+	public TAG_3_VALUE = '';
+	public TAG_4_VALUE = '';
+	public ALARM_COUNT = '';
+	public ALARM_CLASS = '';
+	public EVENT_CATEGORY = '';
+
+}
+
  export class scdanimationScdScdAnimationForm{
 	public ANIMATION_ID = '';
 	public SHAPE_ID = '';

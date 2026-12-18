@@ -88,20 +88,6 @@
 
 </ng-template>
 </kendo-tabstrip-tab>
-       <kendo-tabstrip-tab>
-       <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_log_viewer_properties.scd_alarm_and_event_log_viewer_properties.compsTitleID7","Sort") }}</legend>
-       </ng-template>
-       <ng-template kendoTabContent>
-        <app-scd-scd-alarm-sort [detail_Input]="form_6_SCD_ALARM_SORT"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 7)"
-                      (saveCompletedOutput)="saveCompletedHandler2($event)"
-                      (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARM_SORTForm_6Config">
-        </app-scd-scd-alarm-sort >
-
-</ng-template>
-</kendo-tabstrip-tab>
    </kendo-tabstrip> 
     </div>   
 <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; margin-top: 8px;">

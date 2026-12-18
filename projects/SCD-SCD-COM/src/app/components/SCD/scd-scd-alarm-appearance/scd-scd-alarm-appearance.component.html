@@ -240,12 +240,12 @@
 		     adaptiveMode="auto"  width="100" [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' " > 		{{starServices.formatthisDate(form.value.BKG_COLOR_CH, paramConfig.DateTimeFormat,paramConfig.dateLocale)}} 	</p>
 	</kendo-formfield>
 
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelFONT_CHTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFONT_CH >
+	<div class="form-field"  [ngClass]="(labelFONT_CHTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFONT_CH >
 		<button  (valueChange)="onValueChange_FONT_CH($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_CH_Hint','Please enter Font Ch.')" 
- iconClass="fas fa-"  *ngIf=visibleFONT_CH 		(click)="ON_CLICK_FONT_CH($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_CH_Hint','Please enter Font Ch.')" 
+ [icon]="''" 		(click)="ON_CLICK_FONT_CH($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_CH','Font Ch')}}</button>
-	</kendo-formfield>
+	</div>
 
 
 </div>
@@ -289,12 +289,12 @@
 		     adaptiveMode="auto"  width="100" [ngClass]="customerFacing ?  'summaryClass' : 'form-field-date' " > 		{{starServices.formatthisDate(form.value.SELECTION_BACKGROUND_COLOR, paramConfig.DateTimeFormat,paramConfig.dateLocale)}} 	</p>
 	</kendo-formfield>
 
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelFONT_RTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFONT_RT >
+	<div class="form-field"  [ngClass]="(labelFONT_RTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFONT_RT >
 		<button  (valueChange)="onValueChange_FONT_RT($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_RT_Hint','Please enter Font Rt.')" 
- iconClass="fas fa-"  *ngIf=visibleFONT_RT 		(click)="ON_CLICK_FONT_RT($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_RT_Hint','Please enter Font Rt.')" 
+ [icon]="''" 		(click)="ON_CLICK_FONT_RT($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_RT','Font Rt')}}</button>
-	</kendo-formfield>
+	</div>
 
 
 </div>
@@ -363,12 +363,12 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelFONT_DPTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFONT_DP >
+	<div class="form-field"  [ngClass]="(labelFONT_DPTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleFONT_DP >
 		<button  (valueChange)="onValueChange_FONT_DP($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_DP_Hint','Please enter Font Dp.')" 
- iconClass="fas fa-"  *ngIf=visibleFONT_DP 		(click)="ON_CLICK_FONT_DP($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_DP_Hint','Please enter Font Dp.')" 
+ [icon]="''" 		(click)="ON_CLICK_FONT_DP($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.FONT_DP','Font Dp')}}</button>
-	</kendo-formfield>
+	</div>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelHEIGHT_PERCENTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleHEIGHT_PERCENT >
 		<kendo-label *ngIf="(!labelHEIGHT_PERCENTTop && !isPhonePortrait) && labelHEIGHT_PERCENTVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.HEIGHT_PERCENT','Height Percent')"></kendo-label>
@@ -385,19 +385,19 @@
 		<legend *ngIf="FormStepsArr[6].visible" class="divTitle">{{FormStepsArr[6].CODETEXT_LANG}}</legend>
 		<div *ngIf="FormStepsArr[6].visible"  class="form-div">
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelCONFIG_ALARM_STATUS_EXPLORERTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCONFIG_ALARM_STATUS_EXPLORER >
+	<div class="form-field"  [ngClass]="(labelCONFIG_ALARM_STATUS_EXPLORERTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleCONFIG_ALARM_STATUS_EXPLORER >
 		<button  (valueChange)="onValueChange_CONFIG_ALARM_STATUS_EXPLORER($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.CONFIG_ALARM_STATUS_EXPLORER_Hint','Please enter Config Alarm Status Explorer.')" 
- iconClass="fas fa-"  *ngIf=visibleCONFIG_ALARM_STATUS_EXPLORER 		(click)="ON_CLICK_CONFIG_ALARM_STATUS_EXPLORER($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.CONFIG_ALARM_STATUS_EXPLORER_Hint','Please enter Config Alarm Status Explorer.')" 
+ [icon]="''" 		(click)="ON_CLICK_CONFIG_ALARM_STATUS_EXPLORER($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.CONFIG_ALARM_STATUS_EXPLORER','Config Alarm Status Explorer')}}</button>
-	</kendo-formfield>
+	</div>
 
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelDEFAULT_POINT_FONTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleDEFAULT_POINT_FONT >
+	<div class="form-field"  [ngClass]="(labelDEFAULT_POINT_FONTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleDEFAULT_POINT_FONT >
 		<button  (valueChange)="onValueChange_DEFAULT_POINT_FONT($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.DEFAULT_POINT_FONT_Hint','Please enter Default Point Font.')" 
- iconClass="fas fa-"  *ngIf=visibleDEFAULT_POINT_FONT 		(click)="ON_CLICK_DEFAULT_POINT_FONT($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.DEFAULT_POINT_FONT_Hint','Please enter Default Point Font.')" 
+ [icon]="''" 		(click)="ON_CLICK_DEFAULT_POINT_FONT($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.DEFAULT_POINT_FONT','Default Point Font')}}</button>
-	</kendo-formfield>
+	</div>
 
 
 </div>

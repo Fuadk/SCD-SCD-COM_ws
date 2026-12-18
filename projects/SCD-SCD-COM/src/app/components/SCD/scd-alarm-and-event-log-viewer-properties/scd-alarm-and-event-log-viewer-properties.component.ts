@@ -1,5 +1,5 @@
 import { Component, OnInit, Output,Input, EventEmitter, HostListener } from '@angular/core';
-import {  scdshapeScdTpCommonScreen  ,scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs  ,scdalarmColumnsScdAclAlarmColumns    ,scdalarmScdAlarmDisplayFiltersProperties  ,scdalarmScdAlarmStatesProperties  ,scdalarmSortScdScdAlarmSort  , componentConfigDef} from '@modeldir/model';
+import {  scdshapeScdTpCommonScreen  ,scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs  ,scdalarmColumnsScdAclAlarmColumns    ,scdalarmScdAlarmDisplayFiltersProperties  ,scdalarmScdAlarmStatesProperties  , componentConfigDef} from '@modeldir/model';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subscription } from 'rxjs';
 import { starServices } from 'starlib';
@@ -48,21 +48,24 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
   public grid_3_SCD_ALARM_COLUMNS : scdalarmColumnsScdAclAlarmColumns;
   public formtabs_4_SCD_ALARM : scdalarmScdAlarmDisplayFiltersProperties;
   public formtabs_5_SCD_ALARM : scdalarmScdAlarmStatesProperties;
-  public form_6_SCD_ALARM_SORT : scdalarmSortScdScdAlarmSort;
   public  SCD_SHAPEForm_0Config : componentConfigDef;
   public  hide_comp_1 = false
+  public  comp_title_1 = "Common";
   public  SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config : componentConfigDef;
   public  hide_comp_2 = false
+  public  comp_title_2 = "General";
   public  SCD_ALARM_COLUMNSGrid_2Config : componentConfigDef;
   public  hide_comp_3 = false
+  public  comp_title_3 = "Columns";
   public  SCD_ALARM_COLUMNSGrid_3Config : componentConfigDef;
   public  hide_comp_4 = false
+  public  comp_title_4 = "Toolbar";
   public  SCD_ALARMFormtabs_4Config : componentConfigDef;
   public  hide_comp_5 = false
+  public  comp_title_5 = "Display Filters";
   public  SCD_ALARMFormtabs_5Config : componentConfigDef;
   public  hide_comp_6 = false
-  public  SCD_ALARM_SORTForm_6Config : componentConfigDef;
-  public  hide_comp_7 = false
+  public  comp_title_6 = "States";
   public PDFfileName = this.title + ".PDF";
   public routineAuth = "ScdAlarmAndEventLogViewerProperties";
 
@@ -105,6 +108,7 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
    this.SCD_SHAPEForm_0Config.title = this.starServices.getNLS([],"scd_alarm_and_event_log_viewer_properties.scd_alarm_and_event_log_viewer_properties.compsTitleID1","Common");
    this.SCD_SHAPEForm_0Config.isMaster = true;
    this.SCD_SHAPEForm_0Config.isSearchScreen = this.isSearchScreen;
+   this.SCD_SHAPEForm_0Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
 	if (this.visibleOK_BTNS) 
    	this.SCD_SHAPEForm_0Config.showToolBar = !this.visibleOK_BTNS; 
    if (typeof this['steps']  !== 'undefined') {
@@ -119,6 +123,7 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
    this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.isChild = true;
    this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
    this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.screenTitle = this.comp_title_2; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.navigable = false;
      //this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.insertable = true;
@@ -129,6 +134,7 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
    this.SCD_ALARM_COLUMNSGrid_2Config.isChild = true;
    this.SCD_ALARM_COLUMNSGrid_2Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
    this.SCD_ALARM_COLUMNSGrid_2Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_COLUMNSGrid_2Config.screenTitle = this.comp_title_3; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_COLUMNSGrid_2Config.navigable = false;
      //this.SCD_ALARM_COLUMNSGrid_2Config.insertable = true;
@@ -139,6 +145,7 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
    this.SCD_ALARM_COLUMNSGrid_3Config.isChild = true;
    this.SCD_ALARM_COLUMNSGrid_3Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
    this.SCD_ALARM_COLUMNSGrid_3Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_COLUMNSGrid_3Config.screenTitle = this.comp_title_4; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_COLUMNSGrid_3Config.navigable = false;
      //this.SCD_ALARM_COLUMNSGrid_3Config.insertable = true;
@@ -149,6 +156,7 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
    this.SCD_ALARMFormtabs_4Config.isChild = true;
    this.SCD_ALARMFormtabs_4Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
    this.SCD_ALARMFormtabs_4Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_4Config.screenTitle = this.comp_title_5; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_4Config.navigable = false;
      //this.SCD_ALARMFormtabs_4Config.insertable = true;
@@ -159,20 +167,11 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
    this.SCD_ALARMFormtabs_5Config.isChild = true;
    this.SCD_ALARMFormtabs_5Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
    this.SCD_ALARMFormtabs_5Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_5Config.screenTitle = this.comp_title_6; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_5Config.navigable = false;
      //this.SCD_ALARMFormtabs_5Config.insertable = true;
      //this.SCD_ALARMFormtabs_5Config.removeable = true;
-   }
-   this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
-   this.SCD_ALARM_SORTForm_6Config.title = this.starServices.getNLS([],"scd_alarm_and_event_log_viewer_properties.scd_alarm_and_event_log_viewer_properties.compsTitleID7","Sort");
-   this.SCD_ALARM_SORTForm_6Config.isChild = true;
-   this.SCD_ALARM_SORTForm_6Config.masterSelector = 'app-scd-alarm-and-event-log-viewer-properties';
-   this.SCD_ALARM_SORTForm_6Config.showToolBar = !this.visibleOK_BTNS; 
-   if (typeof this['steps']  !== 'undefined') {
-     this.SCD_ALARM_SORTForm_6Config.navigable = false;
-     //this.SCD_ALARM_SORTForm_6Config.insertable = true;
-     //this.SCD_ALARM_SORTForm_6Config.removeable = true;
    }
   }
   public ngOnDestroy(): void {
@@ -194,8 +193,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
     	this.SCD_ALARMFormtabs_4Config.formattedWhere  = form_SCD_SHAPE;
     	this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
     	this.SCD_ALARMFormtabs_5Config.formattedWhere  = form_SCD_SHAPE;
-    	this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
-    	this.SCD_ALARM_SORTForm_6Config.formattedWhere  = form_SCD_SHAPE;
     	return;
 	  }
     //this.formdivs_1_SCD_ALARM_GENERAL_LOG_VIEWER = new scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs();
@@ -263,19 +260,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
      //this.SCD_ALARMFormtabs_5Config.removeable = true;
      //this.SCD_ALARMFormtabs_5Config.updateable = true;
    }
-    //this.form_6_SCD_ALARM_SORT = new scdalarmSortScdScdAlarmSort();
-    //for (let i = 0; i< masterKeyNameArr.length; i++){
-    //   this.form_6_SCD_ALARM_SORT[masterKeyNameArr[i]] = masterKeyArr[i];
-    //}
-    this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
-    this.SCD_ALARM_SORTForm_6Config.masterKeyArr =  [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID];
-    this.SCD_ALARM_SORTForm_6Config.masterKeyNameArr =  ["SHAPE_ID","DISPLAY_ID"];
-    this.SCD_ALARM_SORTForm_6Config.masterReadCompleted = true;
-   if (typeof this['steps'] !== 'undefined') {
-     this.SCD_ALARM_SORTForm_6Config.queryable = false;
-     //this.SCD_ALARM_SORTForm_6Config.removeable = true;
-     //this.SCD_ALARM_SORTForm_6Config.updateable = true;
-   }
   }
   async clearCompletedHandler( form_SCD_SHAPE) {
      //await this.starServices.sleep(200);
@@ -288,8 +272,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
     this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
      //await this.starServices.sleep(200);
     this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
-     //await this.starServices.sleep(200);
-    this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
   }
   public keyNameArr = ["SHAPE_ID","DISPLAY_ID"];
 
@@ -328,10 +310,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
   	this.SCD_ALARMFormtabs_5Config = new componentConfigDef(); 
   	this.SCD_ALARMFormtabs_5Config = componentConfig; 
    }
-   if ( (pageNo + 1) == 7){
-  	this.SCD_ALARM_SORTForm_6Config = new componentConfigDef(); 
-  	this.SCD_ALARM_SORTForm_6Config = componentConfig; 
-   }
  } 
   public saveCompletedHandler( form_SCD_SHAPE) {
  let key:any = [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID]; 
@@ -361,11 +339,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
     this.SCD_ALARMFormtabs_5Config.masterKeyArr =  [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID];
     this.SCD_ALARMFormtabs_5Config.masterKeyNameArr =  ["SHAPE_ID","DISPLAY_ID"];
   
-    this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
-    this.SCD_ALARM_SORTForm_6Config.masterSaved = form_SCD_SHAPE;
-    this.SCD_ALARM_SORTForm_6Config.masterKeyArr =  [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID];
-    this.SCD_ALARM_SORTForm_6Config.masterKeyNameArr =  ["SHAPE_ID","DISPLAY_ID"];
-  
     this.saveTriggerOutput.emit(form_SCD_SHAPE);
   } 
       }
@@ -392,19 +365,27 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
     this.formValidationChangedOutput.emit(formValidation)
   }
   public onComponentConfig_Output(ComponentConfig)
-  {
-  if (typeof ComponentConfig !== 'undefined'){
-    this.setComponentConfig_Output.emit(ComponentConfig);
-    if (ComponentConfig.hideComponents != null) { 
-      for (let i=0; i < ComponentConfig.hideComponents.length;i++){
-        let comp = ComponentConfig.hideComponents[i];
-        let comp_name = 'hide_comp_' + comp;
-        this[comp_name] = !this[comp_name];
-      }
-    }
-  }
-}
-  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
+
+	{
+		if (typeof ComponentConfig !== 'undefined') {
+			this.setComponentConfig_Output.emit(ComponentConfig);
+			if (ComponentConfig.hideComponents != null) {
+				for (let i = 2; i < 20; i++) {
+					let comp_name = 'hide_comp_' + i;
+					if (typeof this[comp_name] !== 'undefined') {
+						this[comp_name] = true;
+					}
+				}
+				for (let i = 0; i < ComponentConfig.hideComponents.length; i++) {
+					let comp = ComponentConfig.hideComponents[i];
+					this.selectedTab = comp;
+					let comp_name = 'hide_comp_' + comp;
+					this[comp_name] = false;
+				}
+			}
+		}
+	}
+	  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
     this.handleComponentConfig(ComponentConfig);
     } 
     public setSteps(object){
@@ -448,9 +429,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
              this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
              this.SCD_ALARMFormtabs_5Config.languageChanged = ComponentConfig.languageChanged;
              this.SCD_ALARMFormtabs_5Config.title = this.starServices.getNLS([],"scd_alarm_and_event_log_viewer_properties.scd_alarm_and_event_log_viewer_properties.compsTitleID6","States");
-             this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
-             this.SCD_ALARM_SORTForm_6Config.languageChanged = ComponentConfig.languageChanged;
-             this.SCD_ALARM_SORTForm_6Config.title = this.starServices.getNLS([],"scd_alarm_and_event_log_viewer_properties.scd_alarm_and_event_log_viewer_properties.compsTitleID7","Sort");
            this.setSteps(this);
            }, 500);
        }
@@ -461,7 +439,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
        this.SCD_ALARM_COLUMNSGrid_3Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_4Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_5Config = new componentConfigDef();
-       this.SCD_ALARM_SORTForm_6Config = new componentConfigDef();
    		
        if (ComponentConfig.masterParams != null) {
               this.SCD_SHAPEForm_0Config.masterParams = ComponentConfig.masterParams;
@@ -470,7 +447,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
               this.SCD_ALARM_COLUMNSGrid_3Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_4Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_5Config.masterParams = ComponentConfig.masterParams;
-              this.SCD_ALARM_SORTForm_6Config.masterParams = ComponentConfig.masterParams;
    		
        }
        if (ComponentConfig.showToolBar != null) {
@@ -480,7 +456,14 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
               this.SCD_ALARM_COLUMNSGrid_3Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_4Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_5Config.showToolBar = ComponentConfig.showToolBar;
-              this.SCD_ALARM_SORTForm_6Config.showToolBar = ComponentConfig.showToolBar;
+       }
+       if (ComponentConfig.screenTitle != null) {
+              this.SCD_SHAPEForm_0Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_GENERAL_LOG_VIEWERFormdivs_1Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_COLUMNSGrid_2Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_COLUMNSGrid_3Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_4Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_5Config.screenTitle = ComponentConfig.screenTitle;
        }
        if (ComponentConfig.masterSelector != null) {
               this.SCD_SHAPEForm_0Config.masterSelector = ComponentConfig.masterSelector;
@@ -489,7 +472,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
               this.SCD_ALARM_COLUMNSGrid_3Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_4Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_5Config.masterSelector = ComponentConfig.masterSelector;
-              this.SCD_ALARM_SORTForm_6Config.masterSelector = ComponentConfig.masterSelector;
        }
       if (ComponentConfig.masterSaved != null)//here1
       {
@@ -503,7 +485,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
        this.SCD_ALARM_COLUMNSGrid_3Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_4Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_5Config.newRec = ComponentConfig.newRec;
-       this.SCD_ALARM_SORTForm_6Config.newRec = ComponentConfig.newRec;
       }
       if (ComponentConfig.clearScreen != null)
       {
@@ -513,7 +494,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
        this.SCD_ALARM_COLUMNSGrid_3Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_4Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_5Config.clearScreen = ComponentConfig.clearScreen;
-       this.SCD_ALARM_SORTForm_6Config.clearScreen = ComponentConfig.clearScreen;
 	   }
       if ((ComponentConfig.masterKeyArr != null) && (ComponentConfig.masterKeyNameArr != null) )
       {
@@ -554,12 +534,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
          if (ComponentConfig.masterReadCompleted != null) 
          {
              this.SCD_ALARMFormtabs_5Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
-          }
-         this.SCD_ALARM_SORTForm_6Config.masterKeyArr = ComponentConfig.masterKeyArr;
-         this.SCD_ALARM_SORTForm_6Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
-         if (ComponentConfig.masterReadCompleted != null) 
-         {
-             this.SCD_ALARM_SORTForm_6Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
        }
       }
@@ -603,14 +577,6 @@ export class ScdAlarmAndEventLogViewerPropertiesComponent implements OnInit {
   }
   public  formtabs_5_SCD_ALARMOpen() { 
     this.formtabs_5_SCD_ALARMOpened = true;  
-  }
-  
-  public form_6_SCD_ALARM_SORTOpened = false;
-  public  form_6_SCD_ALARM_SORTClose() { 
-    this.form_6_SCD_ALARM_SORTOpened = false;  
-  }
-  public  form_6_SCD_ALARM_SORTOpen() { 
-    this.form_6_SCD_ALARM_SORTOpened = true;  
   }
   
  

@@ -52,20 +52,28 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
   public form_7_SCD_ALARM_SORT : scdalarmSortScdScdAlarmSort;
   public  SCD_SHAPEForm_0Config : componentConfigDef;
   public  hide_comp_1 = false
+  public  comp_title_1 = "Common";
   public  SCD_ALARM_GENERAL_BANNERFormdivs_1Config : componentConfigDef;
   public  hide_comp_2 = false
+  public  comp_title_2 = "General";
   public  SCD_ALARM_COLUMNSGrid_2Config : componentConfigDef;
   public  hide_comp_3 = false
+  public  comp_title_3 = "Columns";
   public  SCD_ALARM_COLUMNSGrid_3Config : componentConfigDef;
   public  hide_comp_4 = false
+  public  comp_title_4 = "Status Bar Panel";
   public  SCD_ALARM_COLUMNSGrid_4Config : componentConfigDef;
   public  hide_comp_5 = false
+  public  comp_title_5 = "Status Bar Button";
   public  SCD_ALARMFormtabs_5Config : componentConfigDef;
   public  hide_comp_6 = false
+  public  comp_title_6 = "Event Subscriptions";
   public  SCD_ALARMFormtabs_6Config : componentConfigDef;
   public  hide_comp_7 = false
+  public  comp_title_7 = "States";
   public  SCD_ALARM_SORTForm_7Config : componentConfigDef;
   public  hide_comp_8 = false
+  public  comp_title_8 = "Sort";
   public PDFfileName = this.title + ".PDF";
   public routineAuth = "ScdAlarmAndEventBannerProperties";
 
@@ -108,6 +116,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_SHAPEForm_0Config.title = this.starServices.getNLS([],"scd_alarm_and_event_banner_properties.scd_alarm_and_event_banner_properties.compsTitleID1","Common");
    this.SCD_SHAPEForm_0Config.isMaster = true;
    this.SCD_SHAPEForm_0Config.isSearchScreen = this.isSearchScreen;
+   this.SCD_SHAPEForm_0Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
 	if (this.visibleOK_BTNS) 
    	this.SCD_SHAPEForm_0Config.showToolBar = !this.visibleOK_BTNS; 
    if (typeof this['steps']  !== 'undefined') {
@@ -122,6 +131,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.isChild = true;
    this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.screenTitle = this.comp_title_2; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.navigable = false;
      //this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.insertable = true;
@@ -132,6 +142,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARM_COLUMNSGrid_2Config.isChild = true;
    this.SCD_ALARM_COLUMNSGrid_2Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARM_COLUMNSGrid_2Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_COLUMNSGrid_2Config.screenTitle = this.comp_title_3; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_COLUMNSGrid_2Config.navigable = false;
      //this.SCD_ALARM_COLUMNSGrid_2Config.insertable = true;
@@ -142,6 +153,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARM_COLUMNSGrid_3Config.isChild = true;
    this.SCD_ALARM_COLUMNSGrid_3Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARM_COLUMNSGrid_3Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_COLUMNSGrid_3Config.screenTitle = this.comp_title_4; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_COLUMNSGrid_3Config.navigable = false;
      //this.SCD_ALARM_COLUMNSGrid_3Config.insertable = true;
@@ -152,6 +164,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARM_COLUMNSGrid_4Config.isChild = true;
    this.SCD_ALARM_COLUMNSGrid_4Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARM_COLUMNSGrid_4Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_COLUMNSGrid_4Config.screenTitle = this.comp_title_5; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_COLUMNSGrid_4Config.navigable = false;
      //this.SCD_ALARM_COLUMNSGrid_4Config.insertable = true;
@@ -162,6 +175,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARMFormtabs_5Config.isChild = true;
    this.SCD_ALARMFormtabs_5Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARMFormtabs_5Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_5Config.screenTitle = this.comp_title_6; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_5Config.navigable = false;
      //this.SCD_ALARMFormtabs_5Config.insertable = true;
@@ -172,6 +186,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARMFormtabs_6Config.isChild = true;
    this.SCD_ALARMFormtabs_6Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARMFormtabs_6Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_6Config.screenTitle = this.comp_title_7; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_6Config.navigable = false;
      //this.SCD_ALARMFormtabs_6Config.insertable = true;
@@ -182,6 +197,7 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
    this.SCD_ALARM_SORTForm_7Config.isChild = true;
    this.SCD_ALARM_SORTForm_7Config.masterSelector = 'app-scd-alarm-and-event-banner-properties';
    this.SCD_ALARM_SORTForm_7Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARM_SORTForm_7Config.screenTitle = this.comp_title_8; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARM_SORTForm_7Config.navigable = false;
      //this.SCD_ALARM_SORTForm_7Config.insertable = true;
@@ -431,19 +447,27 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
     this.formValidationChangedOutput.emit(formValidation)
   }
   public onComponentConfig_Output(ComponentConfig)
-  {
-  if (typeof ComponentConfig !== 'undefined'){
-    this.setComponentConfig_Output.emit(ComponentConfig);
-    if (ComponentConfig.hideComponents != null) { 
-      for (let i=0; i < ComponentConfig.hideComponents.length;i++){
-        let comp = ComponentConfig.hideComponents[i];
-        let comp_name = 'hide_comp_' + comp;
-        this[comp_name] = !this[comp_name];
-      }
-    }
-  }
-}
-  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
+
+	{
+		if (typeof ComponentConfig !== 'undefined') {
+			this.setComponentConfig_Output.emit(ComponentConfig);
+			if (ComponentConfig.hideComponents != null) {
+				for (let i = 2; i < 20; i++) {
+					let comp_name = 'hide_comp_' + i;
+					if (typeof this[comp_name] !== 'undefined') {
+						this[comp_name] = true;
+					}
+				}
+				for (let i = 0; i < ComponentConfig.hideComponents.length; i++) {
+					let comp = ComponentConfig.hideComponents[i];
+					this.selectedTab = comp;
+					let comp_name = 'hide_comp_' + comp;
+					this[comp_name] = false;
+				}
+			}
+		}
+	}
+	  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
     this.handleComponentConfig(ComponentConfig);
     } 
     public setSteps(object){
@@ -526,6 +550,16 @@ export class ScdAlarmAndEventBannerPropertiesComponent implements OnInit {
               this.SCD_ALARMFormtabs_5Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_6Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARM_SORTForm_7Config.showToolBar = ComponentConfig.showToolBar;
+       }
+       if (ComponentConfig.screenTitle != null) {
+              this.SCD_SHAPEForm_0Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_GENERAL_BANNERFormdivs_1Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_COLUMNSGrid_2Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_COLUMNSGrid_3Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_COLUMNSGrid_4Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_5Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_6Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARM_SORTForm_7Config.screenTitle = ComponentConfig.screenTitle;
        }
        if (ComponentConfig.masterSelector != null) {
               this.SCD_SHAPEForm_0Config.masterSelector = ComponentConfig.masterSelector;

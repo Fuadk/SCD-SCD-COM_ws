@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener,ViewChild } from '@angular/core';
+import { TabStripComponent} from "@progress/kendo-angular-layout";
 import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
 import { starServices } from 'starlib';
 import { Starlib1 } from '../../Starlib1';
@@ -61,6 +62,7 @@ declare function getParamConfig():any;
 
 
 export class ScdAlarmAppearanceScdScdAlarmAppearanceFormdivsComponent {
+  @ViewChild("tabstrip") public tabstrip: TabStripComponent;
   public title =  this.starServices.getNLS([],"SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance.component_title","SCD ALARM APPEARANCE");
   public compTitleMsg =  "SCD_SCD_ALARM_APPEARANCE.scdalarmAppearanceScdScdAlarmAppearance";
   public routineName = "ScdAlarmAppearanceScdScdAlarmAppearanceFormdivs";
@@ -82,6 +84,7 @@ export class ScdAlarmAppearanceScdScdAlarmAppearanceFormdivsComponent {
   public  executeQueryresult:any;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
   public  isSHAPE_IDEnable : boolean = true;
@@ -322,7 +325,7 @@ public variableFONT_LABEL_CH;
     this.onChanges();
     this.setlookupArrDef();
     this.form.reset(this.formInitialValues);
-    this.onNew(this.form);
+    //this.onNew(this.form); //Causes children to lose events. If needed add it in WHEN_NEW_FORM_INSTANCE
 
  // Subscribing the event.
     this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
@@ -343,6 +346,8 @@ public variableFONT_LABEL_CH;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
+    this.ON_CHANGE();
+    
     if (this.componentConfig_output) {
       const wasDirty = this.componentConfig_output.isDirty;
       this.componentConfig_output = new componentConfigDef();
@@ -430,7 +435,7 @@ public variableFONT_LABEL_CH;
   get f():any { return this.form.controls; }
   public formRec;
    async callBackFunction(data:any) {
-    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:", data);
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:", JSON.stringify(data));
      this.form.markAllAsTouched()
     setTimeout(() => {
       this.formValidationChangedOutput.emit(this.form.valid)
@@ -494,10 +499,14 @@ public variableFONT_LABEL_CH;
     this.starServices.onCancel_form ( e , this);
   }
    async fetchLookupsCallBack() {
-      this.FormStepsArr.forEach(item => {
-      (item as any).visible = true;
-    });
-      this.starServices.callltransformForTreeView(this);
+    //  this.FormStepsArr.forEach(item => {
+    //  (item as any).visible = true;
+    //});
+    let nextTab = 1;
+    if (typeof this.tabstrip != "undefined"){
+       this.tabstrip.selectTab(nextTab);
+    }
+    this.starServices.callltransformForTreeView(this);
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
       
    }
@@ -764,10 +773,19 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdAlarmAppearanceScdScdAlarmAppearanceFormdivs ComponentConfig:", {...ComponentConfig});
-
+      if (this.paramConfig.DEBUG_FLAG) console.log("ScdAlarmAppearanceScdScdAlarmAppearanceFormdivs screenTitle:", ComponentConfig.screenTitle);
       this.componentConfig = this.starServices.setComponentConfig(ComponentConfig, this.componentConfig);
       this.WHEN_NOTIFY(ComponentConfig);
       if (this.componentConfig.enabled == false) {
@@ -816,7 +834,8 @@ public printScreen(){
       }
       if (ComponentConfig.masterReadCompleted != null) {
         this.isSearch = false;
-        this.isChild = true;
+        this.isChildMaster = true;
+        //this.isChild = true; Causing problems to master if it has a master and a child
         this.executeQuery(this.form.getRawValue())
       }
       if (ComponentConfig.clearComponent == true) {
@@ -883,6 +902,9 @@ public printScreen(){
   async KEY_COMMIT(){
    
 
+}
+async ON_CHANGE(){
+  
 }
  async ON_CLICK(formGroup){
      

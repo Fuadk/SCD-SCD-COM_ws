@@ -1,0 +1,350 @@
+<kendo-pdf-export #pdf paperSize="A4" margin="2cm">
+<legend class="k-form-legend" *ngIf="componentConfig.showToolBar">{{
+      componentConfig.title ? componentConfig.title :
+       this.starServices.getNLS([],"SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.component_title","SCD ALARM EVENT GRID") }}</legend>
+	
+    <kendo-grid [rowClass]="ROW_CLASS" (excelExport)="onExcelExport($event)"
+    
+    id="grid" [sortable]="true" [height]="componentConfig.gridHeight ? componentConfig.gridHeight : gridHeight"
+    [resizable] ="true"
+    (cellClick)="cellClickHandler($event)" 
+    (add)="addHandler()"
+    (remove)="removeHandler($event)"
+    [filter]="state.filter"
+    [filterable]= "isFilterable"
+    [columnMenu]="isColumnMenu"
+    (dataStateChange)="dataStateChange($event)"
+    [resizable]="true"
+    
+    [sortable]="true">
+
+    
+    
+      
+        <ng-template kendoGridToolbarTemplate *ngIf="componentConfig.showToolBar">
+
+
+        
+        
+
+        
+            <button  [icon]="'sliders'"  [disabled]="isSearch" kendoButton  title="{{starServices.getNLS([],'ENTER_QUERY','Filter')}}" (click)="enterQuery(grid);" *ngIf="componentConfig.queryable">{{isPhonePortrait ? null : starServices.getNLS([],'ENTER_QUERY','Filter')}}</button >
+            <button  kendoButton [icon]="'zoom'" title="{{starServices.getNLS([],'EXECUTE_QUERY','Execute Query')}}"  (click)="executeQuery(grid);" *ngIf="componentConfig.queryable"></button >
+            <button  kendoButton [icon]="'cancel'" title="Cancel" title="{{starServices.getNLS([],'CANCEL','Cancel')}}"  (click)="cancelHandler()" ></button >
+        
+
+            <button  [disabled]="(isChild == true && masterKeyArr.length == 0)"[icon]="'plus'" title="{{starServices.getNLS([],'INSERT_RECORD','Insert Record')}}"  kendoGridAddCommand *ngIf="componentConfig.insertable && !isSearch"></button >
+            <button  kendoButton [disabled]="isSearch" [icon]="'save'" title="{{starServices.getNLS([],'SAVE','Save')}}" (click)="saveChanges(grid);" *ngIf="!isSearch && (componentConfig.updateable || componentConfig.insertable) "></button >
+            <button title="{{starServices.getNLS([],'DELETE_RECORD','Delete Record')}}"  kendoButton [icon]="'trash'" (click)="removeHandler($event)"  *ngIf="componentConfig.removeable && !isSearch"></button >
+
+        
+        <button  kendoButton [icon]="'menu'" title="{{starServices.getNLS([],'SHOW_HIDE_MENU','Show/Hide Menu')}}"   (click)="toggleColumnMenu()" *ngIf="!isSearch && !isPhonePortrait"></button >
+            <div *ngIf="isColumnMenu">
+				<button  kendoButton [icon]="'filter'" title="{{starServices.getNLS([],'SHOW_HIDE_FILTER_OPTIONS','Show/Hide Filter options')}}"  (click)="toggleFilter()" ></button >
+            <button  [icon]="'file-pdf'" title="{{starServices.getNLS([],'EXPORT_TO_PDF','Export to PDF')}}"  kendoGridPDFCommand ></button >
+            <button  [icon]="'file-excel'" title="{{starServices.getNLS([],'EXPORT_TO_EXCEL','Export to Excel')}}"  kendoGridExcelCommand ></button > 
+			</div>
+            
+            <button  kendoButton *ngIf="starServices.helpMsg_grid !=='' "    >{{starServices.helpMsg_grid}}</button>		
+            
+
+    
+    </ng-template>
+
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_ID"
+ *ngIf=visibleALARM_ID  [editable]=" !(disabledColumns.indexOf('ALARM_ID') > -1)  && !primarKeyReadOnlyArr.isALARM_IDreadOnly  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_ID') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_ID','Alarm Id') + ' *'}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_ID}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_ID()"      [formControl]="formGroup.get('ALARM_ID')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_ID_Hint','Please enter Alarm Id.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_PRIORITY"
+ *ngIf=visibleALARM_PRIORITY  [editable]=" !(disabledColumns.indexOf('ALARM_PRIORITY') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_PRIORITY') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_PRIORITY','Alarm Priority')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span > <kendo-icon name={{dataItem.ALARM_PRIORITY}}      ></kendo-icon> </span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (valueChange)="valueChangeALARM_PRIORITY($event)"      [formControl]="formGroup.get('ALARM_PRIORITY')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_PRIORITY_Hint','Please enter Alarm Priority.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SEVERITY"
+ *ngIf=visibleSEVERITY  [editable]=" !(disabledColumns.indexOf('SEVERITY') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('SEVERITY') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.SEVERITY','Severity')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.SEVERITY}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_SEVERITY()"      [formControl]="formGroup.get('SEVERITY')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.SEVERITY_Hint','Please enter Severity.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_STATE"
+ *ngIf=visibleALARM_STATE  [editable]=" !(disabledColumns.indexOf('ALARM_STATE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_STATE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_STATE','Alarm State')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span > <kendo-icon name={{dataItem.ALARM_STATE}}      ></kendo-icon> </span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (valueChange)="valueChangeALARM_STATE($event)"      [formControl]="formGroup.get('ALARM_STATE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_STATE_Hint','Please enter Alarm State.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="EVENT_TIME"  [width]="100"	filter="date"	 editor="date"  title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.EVENT_TIME','Event Time')}}" *ngIf=visibleEVENT_TIME      
+ [editable]=" !(disabledColumns.indexOf('EVENT_TIME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('EVENT_TIME') > -1" 		[format]="paramConfig.DateTimeFormat">
+		<ng-template kendoGridEditTemplate  let-dataItem let-formGroup="formGroup">
+		<kendo-datetimepicker format={{paramConfig.DateTimeFormat}}  #EVENT_TIME
+		[value]="dataItem.EVENT_TIME" [formControl]="formGroup.get('EVENT_TIME')" >
+		 (valueChange)="valueChangeEVENT_TIME($event)" >
+		</kendo-datetimepicker>
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="IN_ALARM_TIME"  [width]="100"	filter="date"	 editor="date"  title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.IN_ALARM_TIME','In Alarm Time')}}" *ngIf=visibleIN_ALARM_TIME      
+ [editable]=" !(disabledColumns.indexOf('IN_ALARM_TIME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('IN_ALARM_TIME') > -1" 		[format]="paramConfig.DateTimeFormat">
+		<ng-template kendoGridEditTemplate  let-dataItem let-formGroup="formGroup">
+		<kendo-datetimepicker format={{paramConfig.DateTimeFormat}}  #IN_ALARM_TIME
+		[value]="dataItem.IN_ALARM_TIME" [formControl]="formGroup.get('IN_ALARM_TIME')" >
+		 (valueChange)="valueChangeIN_ALARM_TIME($event)" >
+		</kendo-datetimepicker>
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ACKNOWLDGE_TIME"  [width]="100"	filter="date"	 editor="date"  title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ACKNOWLDGE_TIME','Acknowldge Time')}}" *ngIf=visibleACKNOWLDGE_TIME      
+ [editable]=" !(disabledColumns.indexOf('ACKNOWLDGE_TIME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ACKNOWLDGE_TIME') > -1" 		[format]="paramConfig.DateTimeFormat">
+		<ng-template kendoGridEditTemplate  let-dataItem let-formGroup="formGroup">
+		<kendo-datetimepicker format={{paramConfig.DateTimeFormat}}  #ACKNOWLDGE_TIME
+		[value]="dataItem.ACKNOWLDGE_TIME" [formControl]="formGroup.get('ACKNOWLDGE_TIME')" >
+		 (valueChange)="valueChangeACKNOWLDGE_TIME($event)" >
+		</kendo-datetimepicker>
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="OUT_OF_ALARM_TIME"  [width]="100"	filter="date"	 editor="date"  title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.OUT_OF_ALARM_TIME','Out Of Alarm Time')}}" *ngIf=visibleOUT_OF_ALARM_TIME      
+ [editable]=" !(disabledColumns.indexOf('OUT_OF_ALARM_TIME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('OUT_OF_ALARM_TIME') > -1" 		[format]="paramConfig.DateTimeFormat">
+		<ng-template kendoGridEditTemplate  let-dataItem let-formGroup="formGroup">
+		<kendo-datetimepicker format={{paramConfig.DateTimeFormat}}  #OUT_OF_ALARM_TIME
+		[value]="dataItem.OUT_OF_ALARM_TIME" [formControl]="formGroup.get('OUT_OF_ALARM_TIME')" >
+		 (valueChange)="valueChangeOUT_OF_ALARM_TIME($event)" >
+		</kendo-datetimepicker>
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_AREA"
+ *ngIf=visibleALARM_AREA  [editable]=" !(disabledColumns.indexOf('ALARM_AREA') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_AREA') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_AREA','Alarm Area')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_AREA}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_AREA()"      [formControl]="formGroup.get('ALARM_AREA')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_AREA_Hint','Please enter Alarm Area.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="SERVER_NAME"
+ *ngIf=visibleSERVER_NAME  [editable]=" !(disabledColumns.indexOf('SERVER_NAME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('SERVER_NAME') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.SERVER_NAME','Server Name')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.SERVER_NAME}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_SERVER_NAME()"      [formControl]="formGroup.get('SERVER_NAME')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.SERVER_NAME_Hint','Please enter Server Name.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_GROUP"
+ *ngIf=visibleALARM_GROUP  [editable]=" !(disabledColumns.indexOf('ALARM_GROUP') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_GROUP') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_GROUP','Alarm Group')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_GROUP}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_GROUP()"      [formControl]="formGroup.get('ALARM_GROUP')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_GROUP_Hint','Please enter Alarm Group.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_NAME"
+ *ngIf=visibleALARM_NAME  [editable]=" !(disabledColumns.indexOf('ALARM_NAME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_NAME') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_NAME','Alarm Name')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_NAME}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_NAME()"      [formControl]="formGroup.get('ALARM_NAME')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_NAME_Hint','Please enter Alarm Name.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_SHORT_NAME"
+ *ngIf=visibleALARM_SHORT_NAME  [editable]=" !(disabledColumns.indexOf('ALARM_SHORT_NAME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_SHORT_NAME') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_SHORT_NAME','Alarm Short Name')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_SHORT_NAME}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_SHORT_NAME()"      [formControl]="formGroup.get('ALARM_SHORT_NAME')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_SHORT_NAME_Hint','Please enter Alarm Short Name.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="CONDITION_NAME"
+ *ngIf=visibleCONDITION_NAME  [editable]=" !(disabledColumns.indexOf('CONDITION_NAME') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('CONDITION_NAME') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.CONDITION_NAME','Condition Name')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.CONDITION_NAME}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_CONDITION_NAME()"      [formControl]="formGroup.get('CONDITION_NAME')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.CONDITION_NAME_Hint','Please enter Condition Name.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_MESSAGE"
+ *ngIf=visibleALARM_MESSAGE  [editable]=" !(disabledColumns.indexOf('ALARM_MESSAGE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_MESSAGE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_MESSAGE','Alarm Message')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_MESSAGE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_MESSAGE()"      [formControl]="formGroup.get('ALARM_MESSAGE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_MESSAGE_Hint','Please enter Alarm Message.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="CUURNET_VALUE"
+ *ngIf=visibleCUURNET_VALUE  [editable]=" !(disabledColumns.indexOf('CUURNET_VALUE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('CUURNET_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.CUURNET_VALUE','Cuurnet Value')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.CUURNET_VALUE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_CUURNET_VALUE()"      [formControl]="formGroup.get('CUURNET_VALUE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.CUURNET_VALUE_Hint','Please enter Cuurnet Value.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="LAST_VALUE_EXCEEDED"
+ *ngIf=visibleLAST_VALUE_EXCEEDED  [editable]=" !(disabledColumns.indexOf('LAST_VALUE_EXCEEDED') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('LAST_VALUE_EXCEEDED') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.LAST_VALUE_EXCEEDED','Last Value Exceeded')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.LAST_VALUE_EXCEEDED}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_LAST_VALUE_EXCEEDED()"      [formControl]="formGroup.get('LAST_VALUE_EXCEEDED')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.LAST_VALUE_EXCEEDED_Hint','Please enter Last Value Exceeded.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="TAG_1_VALUE"
+ *ngIf=visibleTAG_1_VALUE  [editable]=" !(disabledColumns.indexOf('TAG_1_VALUE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('TAG_1_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_1_VALUE','Tag 1 Value')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.TAG_1_VALUE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_TAG_1_VALUE()"      [formControl]="formGroup.get('TAG_1_VALUE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_1_VALUE_Hint','Please enter Tag 1 Value.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="TAG_2_VALUE"
+ *ngIf=visibleTAG_2_VALUE  [editable]=" !(disabledColumns.indexOf('TAG_2_VALUE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('TAG_2_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_2_VALUE','Tag 2 Value')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.TAG_2_VALUE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_TAG_2_VALUE()"      [formControl]="formGroup.get('TAG_2_VALUE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_2_VALUE_Hint','Please enter Tag 2 Value.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="TAG_3_VALUE"
+ *ngIf=visibleTAG_3_VALUE  [editable]=" !(disabledColumns.indexOf('TAG_3_VALUE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('TAG_3_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_3_VALUE','Tag 3 Value')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.TAG_3_VALUE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_TAG_3_VALUE()"      [formControl]="formGroup.get('TAG_3_VALUE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_3_VALUE_Hint','Please enter Tag 3 Value.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="TAG_4_VALUE"
+ *ngIf=visibleTAG_4_VALUE  [editable]=" !(disabledColumns.indexOf('TAG_4_VALUE') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('TAG_4_VALUE') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_4_VALUE','Tag 4 Value')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.TAG_4_VALUE}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_TAG_4_VALUE()"      [formControl]="formGroup.get('TAG_4_VALUE')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.TAG_4_VALUE_Hint','Please enter Tag 4 Value.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_COUNT"
+ *ngIf=visibleALARM_COUNT  [editable]=" !(disabledColumns.indexOf('ALARM_COUNT') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_COUNT') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_COUNT','Alarm Count')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_COUNT}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_COUNT()"      [formControl]="formGroup.get('ALARM_COUNT')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_COUNT_Hint','Please enter Alarm Count.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="ALARM_CLASS"
+ *ngIf=visibleALARM_CLASS  [editable]=" !(disabledColumns.indexOf('ALARM_CLASS') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('ALARM_CLASS') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_CLASS','Alarm Class')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.ALARM_CLASS}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_ALARM_CLASS()"      [formControl]="formGroup.get('ALARM_CLASS')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.ALARM_CLASS_Hint','Please enter Alarm Class.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+	<kendo-grid-column [headerStyle]="{'white-space': 'pre-wrap'}" field="EVENT_CATEGORY"
+ *ngIf=visibleEVENT_CATEGORY  [editable]=" !(disabledColumns.indexOf('EVENT_CATEGORY') > -1)  "
+
+ [hidden]="hiddenColumns.indexOf('EVENT_CATEGORY') > -1" 		 title="{{starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.EVENT_CATEGORY','Event Category')}}"  [width]="100">
+		 <ng-template kendoGridCellTemplate let-dataItem><span     >{{dataItem.EVENT_CATEGORY}}</span></ng-template>
+		<ng-template kendoGridEditTemplate let-dataItem let-formGroup="formGroup">
+		<input  (blur)="onBlur_EVENT_CATEGORY()"      [formControl]="formGroup.get('EVENT_CATEGORY')" [placeholder]="starServices.getNLS([],'SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.EVENT_CATEGORY_Hint','Please enter Event Category.')" />
+		</ng-template>
+		</kendo-grid-column>
+
+
+
+
+    
+                       <kendo-grid-pdf [fileName]="PDFfileName" [allPages]="true" paperSize="A4" [repeatHeaders]="true" [landscape]="true">
+                        <kendo-grid-pdf-margin top="2cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                        <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                         <div class="page-template">
+                            <div class="header">
+                              <div style="float: center">{{ title }}</div>
+                            </div>
+                            <div class="footer">
+                              Page {{ pageNum }} of {{ totalPages }}
+                            </div>
+                          </div>
+                        </ng-template>
+                    </kendo-grid-pdf>
+                    <kendo-grid-excel fileName="ExcelfileName" ></kendo-grid-excel>
+    
+    </kendo-grid>
+	<button kendoButton kendoTooltip title="Acknowledge" (click)="Ack_action('this')">
+          <span >Acknowldge</span>
+        </button>
+	<button kendoButton kendoTooltip title="Acknowledge" (click)="Ack_action('all')" style="margin-left: 10px;">
+          <span >Acknowldge All</span>
+        </button>
+    
+  <app-dsp-upload (saveCompletedOutput)="this.starServices.att_img_saveGridCompletedHandler($event,this)"
+			[setComponentConfig_Input]="DSP_UPLOADConfig">
+		</app-dsp-upload>
+    <app-dsp-webcam (saveCompletedOutput)="this.starServices.att_img_saveGridCompletedHandler($event,this)"
+			[setComponentConfig_Input]="DSP_WEBCAMConfig">
+		</app-dsp-webcam>
+
+    </kendo-pdf-export>
+
+<div [hidden]="!showCodeDetails">
+	<kendo-dialog 
+	(close)="showCodeDetails=false;setlookupArrDef();" resizable="true" [minWidth]="800" [width]="700" [height]="500"
+	  title="Add Code">
+	  <app-som-tabs-codes-grid 
+	  [detail_Input]="grid_som_tabs_codes"  
+	  [setComponentConfig_Input]="SOM_TABS_CODESConfig">
+	</app-som-tabs-codes-grid>
+  
+	</kendo-dialog>
+  </div>
+

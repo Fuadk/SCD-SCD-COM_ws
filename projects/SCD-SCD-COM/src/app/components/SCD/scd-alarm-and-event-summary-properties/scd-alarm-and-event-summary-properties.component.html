@@ -48,70 +48,98 @@
 </kendo-tabstrip-tab>
        <kendo-tabstrip-tab>
        <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID4","Event Subscriptions") }}</legend>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID4","Toolbar") }}</legend>
        </ng-template>
        <ng-template kendoTabContent>
-        <app-scd-alarm-event-subscriptions-properties [detail_Input]="formtabs_3_SCD_ALARM"  
+        <app-scd-acl-alarm-columns [detail_Input]="grid_3_SCD_ALARM_COLUMNS"  
                       (formValidationChangedOutput)="formValidationChangedMD($event, 4)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARMFormtabs_3Config">
+                      [setComponentConfig_Input]="SCD_ALARM_COLUMNSGrid_3Config">
+        </app-scd-acl-alarm-columns >
+
+</ng-template>
+</kendo-tabstrip-tab>
+       <kendo-tabstrip-tab>
+       <ng-template   kendoTabTitle>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID5","Status Bar") }}</legend>
+       </ng-template>
+       <ng-template kendoTabContent>
+        <app-scd-acl-alarm-columns [detail_Input]="grid_4_SCD_ALARM_COLUMNS"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event, 5)"
+                      (saveCompletedOutput)="saveCompletedHandler2($event)"
+                      (setComponentConfig_Output)="onComponentConfig_Output($event)"
+                      [setComponentConfig_Input]="SCD_ALARM_COLUMNSGrid_4Config">
+        </app-scd-acl-alarm-columns >
+
+</ng-template>
+</kendo-tabstrip-tab>
+       <kendo-tabstrip-tab>
+       <ng-template   kendoTabTitle>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID6","Event Subscriptions") }}</legend>
+       </ng-template>
+       <ng-template kendoTabContent>
+        <app-scd-alarm-event-subscriptions-properties [detail_Input]="formtabs_5_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event, 6)"
+                      (saveCompletedOutput)="saveCompletedHandler2($event)"
+                      (setComponentConfig_Output)="onComponentConfig_Output($event)"
+                      [setComponentConfig_Input]="SCD_ALARMFormtabs_5Config">
         </app-scd-alarm-event-subscriptions-properties >
 
 </ng-template>
 </kendo-tabstrip-tab>
        <kendo-tabstrip-tab>
        <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID5","Display Filters") }}</legend>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID7","Display Filters") }}</legend>
        </ng-template>
        <ng-template kendoTabContent>
-        <app-scd-alarm-display-filters-properties [detail_Input]="formtabs_4_SCD_ALARM"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 5)"
+        <app-scd-alarm-display-filters-properties [detail_Input]="formtabs_6_SCD_ALARM"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event, 7)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARMFormtabs_4Config">
+                      [setComponentConfig_Input]="SCD_ALARMFormtabs_6Config">
         </app-scd-alarm-display-filters-properties >
 
 </ng-template>
 </kendo-tabstrip-tab>
        <kendo-tabstrip-tab>
        <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID6","Sort") }}</legend>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID8","Sort") }}</legend>
        </ng-template>
        <ng-template kendoTabContent>
-        <app-scd-scd-alarm-sort [detail_Input]="form_5_SCD_ALARM_SORT"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 6)"
+        <app-scd-scd-alarm-sort [detail_Input]="form_7_SCD_ALARM_SORT"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event, 8)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARM_SORTForm_5Config">
+                      [setComponentConfig_Input]="SCD_ALARM_SORTForm_7Config">
         </app-scd-scd-alarm-sort >
 
 </ng-template>
 </kendo-tabstrip-tab>
        <kendo-tabstrip-tab>
        <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID7","States") }}</legend>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID9","States") }}</legend>
        </ng-template>
        <ng-template kendoTabContent>
-        <app-scd-scd-alarm-states [detail_Input]="grid_6_SCD_ALARM_STATES"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 7)"
+        <app-scd-scd-alarm-states [detail_Input]="grid_8_SCD_ALARM_STATES"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event, 9)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARM_STATESGrid_6Config">
+                      [setComponentConfig_Input]="SCD_ALARM_STATESGrid_8Config">
         </app-scd-scd-alarm-states >
 
 </ng-template>
 </kendo-tabstrip-tab>
        <kendo-tabstrip-tab>
        <ng-template   kendoTabTitle>
-      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID8","Behavior") }}</legend>
+      <legend>{{ this.starServices.getNLS([],"scd_alarm_and_event_summary_properties.scd_alarm_and_event_summary_properties.compsTitleID10","Behavior") }}</legend>
        </ng-template>
        <ng-template kendoTabContent>
-        <app-scd-scd-alarm-behavior [detail_Input]="form_7_SCD_ALARM_BEHAVIOR"  
-                      (formValidationChangedOutput)="formValidationChangedMD($event, 8)"
+        <app-scd-scd-alarm-behavior [detail_Input]="form_9_SCD_ALARM_BEHAVIOR"  
+                      (formValidationChangedOutput)="formValidationChangedMD($event, 10)"
                       (saveCompletedOutput)="saveCompletedHandler2($event)"
                       (setComponentConfig_Output)="onComponentConfig_Output($event)"
-                      [setComponentConfig_Input]="SCD_ALARM_BEHAVIORForm_7Config">
+                      [setComponentConfig_Input]="SCD_ALARM_BEHAVIORForm_9Config">
         </app-scd-scd-alarm-behavior >
 
 </ng-template>

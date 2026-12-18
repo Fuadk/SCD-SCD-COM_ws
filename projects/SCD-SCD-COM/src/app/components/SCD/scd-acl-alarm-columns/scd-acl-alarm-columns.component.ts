@@ -79,11 +79,13 @@ export class ScdAlarmColumnsScdAclAlarmColumnsGridComponent implements OnInit,On
   public isNew!: boolean;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   
   		public  isCOLUMN_IDEnable : boolean = true; 
 public  isSHAPE_IDEnable : boolean = true; 
 
+  
   public  isFilterable : boolean = false;
   public  isColumnMenu : boolean = false;
   public  gridHeight = "";
@@ -408,7 +410,7 @@ public compSelector = 'app-scd-acl-alarm-columns';
    async callBackFunction(data:any) {
       if (data.total === 0)
          return;
-
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:grid:", JSON.stringify(data));
       let GridData:any;
       GridData = Object.assign([], this.grid.data);
       setTimeout(() => {
@@ -469,8 +471,9 @@ public compSelector = 'app-scd-acl-alarm-columns';
 
   }
    async  executeQuery (grid : GridComponent){
-    if (this.formGroup)
-       this.PRE_QUERY(this.formGroup.value);
+    this.PRE_QUERY(this.formGroup?.value ?? {});
+   if (this.FORM_TRIGGER_FAILURE == true)
+         return;
     if ( (this.WhereClause != "") && (this.isSearch != true) )
     {
       this.formattedWhere = this.WhereClause;
@@ -657,6 +660,15 @@ return rec;
 public printScreen(){
   window.print();
 }
+public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
    public handleComponentConfig(ComponentConfig:any) {
 
       if (typeof ComponentConfig !== "undefined") {
@@ -723,7 +735,8 @@ public printScreen(){
 	 if (ComponentConfig.masterReadCompleted != null) {
             if (typeof this.grid !== "undefined") {
               this.isSearch = false;
-              this.isChild = true;
+              this.isChildMaster = true;
+              //this.isChild = true; Causing problems to master if it has a master and a child
                this.executeQuery(this.grid)
             }
           }
@@ -745,41 +758,40 @@ public printScreen(){
 public hiddenColumns: string[] = [];
 public disabledColumns: string[] = [];
 async WHEN_NOTIFY(ComponentConfig){
-    
-if (ComponentConfig.masterSelector != null) {
-      console.log("WHEN_NOTIFY:masterSelector:", ComponentConfig.masterSelector)
-      if (ComponentConfig.masterSelector.toUpperCase().includes("BANNER"))
+    console.log("WHEN_NOTIFY_ComponentConfig:screenTitle", ComponentConfig.screenTitle, this.title)
+  if (ComponentConfig.masterParams != null) {
+      this.ShapeType =  ComponentConfig.masterParams.data.SHAPE_TYPE;
+       console.log("WHEN_NOTIFY_ComponentConfig:SHAPE_TYPE", ComponentConfig.masterParams)
+}
+if (ComponentConfig.screenTitle != null) {
+      console.log("WHEN_NOTIFY:screenTitle:", ComponentConfig.screenTitle)
+      if (ComponentConfig.screenTitle.toUpperCase().includes("BANNER"))
             this.appMode = "Banner";
-}
-if (ComponentConfig.masterSelector != null) {
-      console.log("WHEN_NOTIFY:masterSelector:", ComponentConfig.masterSelector)
-      if (ComponentConfig.masterSelector.toUpperCase().includes("VIEWER"))
+      else if (ComponentConfig.screenTitle.toUpperCase().includes("VIEWER"))
             this.appMode = "Log Viewer";
-}
-if (ComponentConfig.title != null) {
-      console.log("WHEN_NOTIFY:title:", ComponentConfig.title)
-      if (ComponentConfig.title.toUpperCase().startsWith("STATUS BAR PANEL"))
+       else if (ComponentConfig.screenTitle.toUpperCase().startsWith("STATUS BAR")
+            && this.ShapeType == "Summary")
             this.appMode = "Status Bar Panel";
-}
-if (ComponentConfig.title != null) {
-      console.log("WHEN_NOTIFY:title:", ComponentConfig.title)
-      if (ComponentConfig.title.toUpperCase().startsWith("STATUS BAR BUTTON"))
+      else if (ComponentConfig.screenTitle.toUpperCase().startsWith("STATUS BAR PANEL"))
+            this.appMode = "Status Bar Panel";
+      else if (ComponentConfig.screenTitle.toUpperCase().startsWith("STATUS BAR BUTTON"))
             this.appMode = "Status Bar Button";
-}
-if (ComponentConfig.title != null) {
-      console.log("WHEN_NOTIFY:title:", ComponentConfig.title)
-      if (ComponentConfig.title.toUpperCase().startsWith("TOOLBAR"))
+      else if (ComponentConfig.screenTitle.toUpperCase().startsWith("TOOLBAR"))
             this.appMode = "Toolbar";
 }
+if (typeof this.appMode == "undefined" || this.appMode == "")
+      this.appMode = this.ShapeType;
 if (ComponentConfig.masterKeyNameArr != null) {
-      console.log("WHEN_NOTIFY:this.appMode:", this.appMode)
+      console.log("WHEN_NOTIFY:this.appMode:", this.appMode,
+       "this.ShapeType:",this.ShapeType, "ComponentConfig.screenTitle:",
+       ComponentConfig.screenTitle)
       ComponentConfig.masterKeyNameArr.push("ALARM_TYPE");
       ComponentConfig.masterKeyArr.push(this.appMode);
       console.log("WHEN_NOTIFY:masterKeyNameArr:", ComponentConfig.masterKeyNameArr, ComponentConfig.masterKeyArr)
 
 }
-console.log("masterSelector:", ComponentConfig.masterSelector,
-ComponentConfig.title, this.appMode,  ComponentConfig.masterKeyArr)
+console.log("screenTitle:", ComponentConfig.screenTitle,
+ComponentConfig.screenTitle, this.appMode,  ComponentConfig.masterKeyArr)
 if ( (this.appMode == "Status Bar Panel") || (this.appMode == "Status Bar Button") ) {
       this.visibleTOOLTIP = true;
 
@@ -1199,6 +1211,7 @@ async WHEN_VALIDATE_ITEM_TOOLTIP(formGroup) {
   await this.WHEN_VALIDATE_ITEM_TOOLTIP(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  }
 public appMode ="";
+public ShapeType = "";
 // For Adding new CODE
   public  grid_som_tabs_codes={};
   public SOM_TABS_CODESConfig!: componentConfigDef;
