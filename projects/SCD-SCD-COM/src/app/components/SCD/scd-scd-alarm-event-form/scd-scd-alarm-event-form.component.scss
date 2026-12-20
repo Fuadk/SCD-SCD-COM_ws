@@ -1,0 +1,7 @@
+:host { display: block; height: 100%; }
+.details { display: flex; gap: 24px; height: 100%; overflow: auto; padding: 4px 8px; font: 12px Arial, sans-serif; box-sizing: border-box; }
+.col { display: flex; flex-direction: column; min-width: 220px; }
+.line { display: flex; gap: 8px; line-height: 16px; }
+.line b { min-width: 130px; font-weight: 700; }
+.line span { white-space: nowrap; }
+.hint { opacity: 0.6; }

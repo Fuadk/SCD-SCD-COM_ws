@@ -73,13 +73,15 @@
 		<ul class="k-radio-list-horizontal" 		(click)="ON_CLICK_TRIGGER_OPTIONS($event)"
  (change)="onChange_TRIGGER_OPTIONS($event)" 
 >
-			<li class="k-radio-item" *ngFor="let item of lkpArrTRIGGER_OPTIONS"     adaptiveMode="auto" >
+			<ng-container *ngFor="let item of lkpArrTRIGGER_OPTIONS" >
+			  <li class="k-radio-item" *ngIf="item.CODE !== '' "     adaptiveMode="auto" >
 				<kendo-radiobutton value={{item.CODE}} 
- [formControlName]="'TRIGGER_OPTIONS'"
+		 		 [formControlName]="'TRIGGER_OPTIONS'"
 					#TRIGGER_OPTIONS ></kendo-radiobutton> 
 				<kendo-label  [for]="TRIGGER_OPTIONS " 
 					text={{item.CODETEXT_LANG}}></kendo-label>
-			</li>
+			  </li>
+			</ng-container>
 		</ul>
 	</div>
 

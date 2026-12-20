@@ -1,0 +1,29 @@
+:host { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.summary-grid { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; background: var(--gridbg, #fff); font: 12px Arial, sans-serif; }
+.summary-toolbar { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-bottom: 1px solid #b0b0b0; }
+.tool-button { min-width: calc(var(--toolpx, 16px) + 10px); height: calc(var(--toolpx, 16px) + 8px); padding: 0 6px; border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; font-size: var(--toolpx, 16px); border-radius: 3px; }
+.tool-button:hover { border-color: #888; background: rgba(0, 0, 0, 0.06); }
+.tool-button.on { border-color: #57B9FF; background: rgba(87, 185, 255, 0.25); }
+.tool-filter { height: 24px; }
+.find-row { padding: 3px 4px; border-bottom: 1px solid #ccc; }
+.find-row input { width: 220px; height: 22px; }
+.summary-kgrid { flex: 1; min-height: 0; border: 0; }
+.cell { font-family: var(--rowff, inherit); font-size: var(--rowfs, inherit); padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 22px; line-height: 18px; }
+.diamond { display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center; font-weight: 700; font-size: 11px; color: #000; border-radius: 3px; transform: rotate(0deg); }
+.state-icon { font-size: 13px; }
+:host ::ng-deep .summary-kgrid .k-grid-content { overflow-y: var(--oy, auto); overflow-x: var(--ox, auto); background: var(--gridbg, #fff); }
+:host ::ng-deep .summary-kgrid td { padding: 0 !important; border-bottom: var(--hline, none); border-inline-end: var(--vline, none); }
+:host ::ng-deep .summary-kgrid th { padding: 3px 6px; border-bottom: 1px solid #888; border-inline-end: var(--vline, none); }
+:host ::ng-deep .summary-kgrid .k-table-row.k-alt, :host ::ng-deep .summary-kgrid tr.k-alt { background: transparent; }
+:host ::ng-deep .summary-kgrid .k-grid-header { padding-inline-end: 0; }
+
+:host ::ng-deep .summary-kgrid .k-grid-header { display: var(--head, table-header-group); }
+.summary-grid[data-toolbar-position="bottom"] { flex-direction: column-reverse; }
+.summary-grid[data-toolbar-position="bottom"] .summary-toolbar { border-bottom: 0; border-top: 1px solid #b0b0b0; }
+.summary-grid[data-toolbar-position="left"], .summary-grid[data-toolbar-position="right"] { flex-direction: row; }
+.summary-grid[data-toolbar-position="right"] { flex-direction: row-reverse; }
+.summary-grid[data-toolbar-position="left"] .summary-toolbar, .summary-grid[data-toolbar-position="right"] .summary-toolbar { flex-direction: column; align-items: stretch; border-bottom: 0; border-inline-end: 1px solid #b0b0b0; }
+.summary-grid[data-toolbar-position="left"] .summary-kgrid, .summary-grid[data-toolbar-position="right"] .summary-kgrid { flex: 1; min-width: 0; }
+.row-menu { position: fixed; z-index: 10000; min-width: 140px; background: #fff; border: 1px solid #888; box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; }
+.row-menu button { text-align: left; border: 0; background: transparent; padding: 5px 12px; font: 12px Arial, sans-serif; cursor: pointer; }
+.row-menu button:hover { background: #57B9FF; color: #fff; }

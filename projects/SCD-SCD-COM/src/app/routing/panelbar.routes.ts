@@ -4058,6 +4058,10 @@ import { ScdAlarmEventScdScdAlarmEventGridGridComponent } from '../components/SC
 import { ScdAlarmEventScdScdAlarmEventFormFormComponent } from '../components/SCD/scd-scd-alarm-event-form/scd-scd-alarm-event-form.component';
 import { ScdAlarmEventSummaryComponent } from '../components/SCD/scd-alarm-event-summary/scd-alarm-event-summary.component';
 
+
+
+import { ScdAlarmScdScdAlarmFormFormComponent } from '../components/SCD/scd-scd-alarm-form/scd-scd-alarm-form.component';
+
 //point1
 
 export const PanelbarRoutes: Routes = [
@@ -8202,6 +8206,10 @@ export const PanelbarRoutes: Routes = [
 	{ path: 'scd_scd_alarm_event_form', component: ScdAlarmEventScdScdAlarmEventFormFormComponent },
 	{ path: 'scd_alarm_event_summary', component: ScdAlarmEventSummaryComponent },
 
+
+
+	{ path: 'scd_scd_alarm_form', component: ScdAlarmScdScdAlarmFormFormComponent },
+	
   //point2
 
 ];

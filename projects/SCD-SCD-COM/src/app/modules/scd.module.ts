@@ -420,6 +420,10 @@ import { ScdAlarmEventScdScdAlarmEventGridGridComponent } from '../components/SC
 import { ScdAlarmEventScdScdAlarmEventFormFormComponent } from '../components/SCD/scd-scd-alarm-event-form/scd-scd-alarm-event-form.component';
 import { ScdAlarmEventSummaryComponent } from '../components/SCD/scd-alarm-event-summary/scd-alarm-event-summary.component';
 
+
+
+import { ScdAlarmScdScdAlarmFormFormComponent } from '../components/SCD/scd-scd-alarm-form/scd-scd-alarm-form.component';
+
 const scdRoutes: Routes = [
  
 
@@ -762,6 +766,10 @@ const scdRoutes: Routes = [
 		{ path: 'scd_scd_alarm_event_form', component: ScdAlarmEventScdScdAlarmEventFormFormComponent },
 		{ path: 'scd_alarm_event_summary', component: ScdAlarmEventSummaryComponent },
 
+
+
+		{ path: 'scd_scd_alarm_form', component: ScdAlarmScdScdAlarmFormFormComponent },
+		
 ];
 
 
@@ -1108,6 +1116,10 @@ const scdRoutes: Routes = [
 		ScdAlarmEventScdScdAlarmEventFormFormComponent,
 		ScdAlarmEventSummaryComponent,
 
+
+
+		ScdAlarmScdScdAlarmFormFormComponent,
+		
   ],
   
   imports: [

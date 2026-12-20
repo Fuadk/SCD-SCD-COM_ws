@@ -276,19 +276,19 @@
 		<legend *ngIf="FormStepsArr[7].visible" class="divTitle">{{FormStepsArr[7].CODETEXT_LANG}}</legend>
 		<div *ngIf="FormStepsArr[7].visible"  class="form-div">
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelDETAIL_POINT_FONTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleDETAIL_POINT_FONT >
+	<div class="form-field"  [ngClass]="(labelDETAIL_POINT_FONTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleDETAIL_POINT_FONT >
 		<button  (valueChange)="onValueChange_DETAIL_POINT_FONT($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_GENERAL_LOG_VIEWER_FORMDIVS.scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs.DETAIL_POINT_FONT_Hint','Please enter Detail Point Font.')" 
- iconClass="fas fa-"  *ngIf=visibleDETAIL_POINT_FONT 		(click)="ON_CLICK_DETAIL_POINT_FONT($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_GENERAL_LOG_VIEWER_FORMDIVS.scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs.DETAIL_POINT_FONT_Hint','Please enter Detail Point Font.')" 
+ [icon]="''" 		(click)="ON_CLICK_DETAIL_POINT_FONT($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_GENERAL_LOG_VIEWER_FORMDIVS.scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs.DETAIL_POINT_FONT','Detail Point Font')}}</button>
-	</kendo-formfield>
+	</div>
 
-	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelTEXT_FONTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleTEXT_FONT >
+	<div class="form-field"  [ngClass]="(labelTEXT_FONTTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleTEXT_FONT >
 		<button  (valueChange)="onValueChange_TEXT_FONT($event)"      adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SCD_ALARM_GENERAL_LOG_VIEWER_FORMDIVS.scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs.TEXT_FONT_Hint','Please enter Text Font.')" 
- iconClass="fas fa-"  *ngIf=visibleTEXT_FONT 		(click)="ON_CLICK_TEXT_FONT($event)"
+		 [title]="starServices.getNLS([],'SCD_SCD_ALARM_GENERAL_LOG_VIEWER_FORMDIVS.scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs.TEXT_FONT_Hint','Please enter Text Font.')" 
+ [icon]="''" 		(click)="ON_CLICK_TEXT_FONT($event)"
  >{{starServices.getNLS([],'SCD_SCD_ALARM_GENERAL_LOG_VIEWER_FORMDIVS.scdalarmGeneralLogViewerScdScdAlarmGeneralLogViewerFormdivs.TEXT_FONT','Text Font')}}</button>
-	</kendo-formfield>
+	</div>
 
 
 </div>

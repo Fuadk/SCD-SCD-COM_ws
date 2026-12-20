@@ -1,1408 +1,1418 @@
-import { Component, Input, Output, OnInit, OnDestroy, ViewChild, Renderer2,EventEmitter,ViewEncapsulation } from '@angular/core';
-import { FormGroup, FormControl, Validators ,FormBuilder} from '@angular/forms';
-import { AddEvent, GridComponent } from '@progress/kendo-angular-grid';
-import { groupBy, GroupDescriptor  } from '@progress/kendo-data-query';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { SortDescriptor } from '@progress/kendo-data-query';
+import { SUMMARY_FIELDS, SummaryRow, fontStyle, formatSummaryTime, safeColor, summaryRowOf } from '../scd-alarm-event-summary/summary-model';
 
-import { process, State } from '@progress/kendo-data-query';
-import { DataStateChangeEvent, GridDataResult ,RowClassArgs} from '@progress/kendo-angular-grid';
-
-import { starServices } from 'starlib';
-import { StarNotifyService } from '../../../services/starnotification.service';
-
-import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
-
-import { IntlService } from "@progress/kendo-angular-intl";
-import { Subscription } from 'rxjs';
-import { Router } from '@angular/router';
-
-import {   scdalarmEventScdScdAlarmEventGrid , componentConfigDef } from '@modeldir/model';
-
-// must invalidate table KEY by adding Validators.required otherwise add new as detail in master/detail screen won't work
- const createFormGroup = (dataItem:any) => new FormGroup({
-'ALARM_ID' : new FormControl(dataItem.ALARM_ID  , ) ,
-'ALARM_PRIORITY' : new FormControl(dataItem.ALARM_PRIORITY  , ) ,
-'SEVERITY' : new FormControl(dataItem.SEVERITY  , ) ,
-'ALARM_STATE' : new FormControl(dataItem.ALARM_STATE  , ) ,
-'EVENT_TIME' : new FormControl(dataItem.EVENT_TIME  , ) ,
-'IN_ALARM_TIME' : new FormControl(dataItem.IN_ALARM_TIME  , ) ,
-'ACKNOWLDGE_TIME' : new FormControl(dataItem.ACKNOWLDGE_TIME  , ) ,
-'OUT_OF_ALARM_TIME' : new FormControl(dataItem.OUT_OF_ALARM_TIME  , ) ,
-'ALARM_AREA' : new FormControl(dataItem.ALARM_AREA  , ) ,
-'SERVER_NAME' : new FormControl(dataItem.SERVER_NAME  , ) ,
-'ALARM_GROUP' : new FormControl(dataItem.ALARM_GROUP  , ) ,
-'ALARM_NAME' : new FormControl(dataItem.ALARM_NAME  , ) ,
-'ALARM_SHORT_NAME' : new FormControl(dataItem.ALARM_SHORT_NAME  , ) ,
-'CONDITION_NAME' : new FormControl(dataItem.CONDITION_NAME  , ) ,
-'ALARM_MESSAGE' : new FormControl(dataItem.ALARM_MESSAGE  , ) ,
-'CUURNET_VALUE' : new FormControl(dataItem.CUURNET_VALUE  , ) ,
-'LAST_VALUE_EXCEEDED' : new FormControl(dataItem.LAST_VALUE_EXCEEDED  , ) ,
-'TAG_1_VALUE' : new FormControl(dataItem.TAG_1_VALUE  , ) ,
-'TAG_2_VALUE' : new FormControl(dataItem.TAG_2_VALUE  , ) ,
-'TAG_3_VALUE' : new FormControl(dataItem.TAG_3_VALUE  , ) ,
-'TAG_4_VALUE' : new FormControl(dataItem.TAG_4_VALUE  , ) ,
-'ALARM_COUNT' : new FormControl(dataItem.ALARM_COUNT  , ) ,
-'ALARM_CLASS' : new FormControl(dataItem.ALARM_CLASS  , ) ,
-'EVENT_CATEGORY' : new FormControl(dataItem.EVENT_CATEGORY  , ) 
-});
-
-
-
-const matches = (el:any, selector:any) => (el.matches || el.msMatchesSelector).call(el, selector);
-declare function getParamConfig():any;
-declare function setParamConfig(var1:any):any;
+/**
+ * The master grid of the Alarm and Event Summary. It shows the alarms it is given (the ones the OPC UA server sent) and is
+ * set up by summaryProperties: appearance, columns, toolBar, states, sort and behavior (the Alarm and Event Summary Properties).
+ * While the display is in Edit mode (running = false) no data is shown.
+ */
 @Component({
   selector: 'app-scd-scd-alarm-event-grid',
-  encapsulation: ViewEncapsulation.None,
   templateUrl: './scd-scd-alarm-event-grid.component.html',
-  standalone: false,
-  styleUrls: ['./scd-scd-alarm-event-grid.component.scss'
-],
-  
-  styles: [
-    `.button-notification {
-          padding: 10px 5px;
-          font-size: 1em;
-          color: #313536;
-      }
-      .kendo-pdf-export {
-        font-family: "DejaVu Sans", "Arial", sans-serif;
-        font-size: 12px;
-      }
-      `
-    ]
+  styleUrls: ['./scd-scd-alarm-event-grid.component.scss'],
+  standalone: false
 })
+export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges, OnDestroy {
+  /** The alarms of the server, as the diagram has them. */
+  @Input() public alarms: any[] = [];
+  /** False in Edit mode: nothing is shown. */
+  @Input() public running = false;
+  /** Whether the OPC UA server is connected (the first status bar panel). */
+  @Input() public connected = true;
+  /** The setup (see summaryProperties below for the format); the sample is used when none is given. */
+  @Input() public properties: any = null;
 
-export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnInit,OnDestroy {
-  @ViewChild(GridComponent) 
- 
- public grid!: GridComponent;
- 
- //@Input()    
- public showToolBar = false;
-  public removedRec=[];
-  public groups: GroupDescriptor[] = [];
-  public view!: any[];
-  public formGroup!: FormGroup; 
-  private editedRowIndex!: number;
-  private docClickSubscription: any;
-  public isNew!: boolean;
-  public isSearch!: boolean;
-  public isChild: boolean = false;
-  public isChildMaster: boolean = false;
-  public isMaster: boolean = false;
-  
-  	public  isALARM_IDEnable : boolean = true; 
-
-  
-  public  isFilterable : boolean = false;
-  public  isColumnMenu : boolean = false;
-  public  gridHeight = "";
-
-  public masterKeyArr = [];
-  public masterKeyNameArr = [];
-  private masterKey ="";
-  private masterKeyName ="ALARM_ID";
-  private insertCMD = "INSERT_SCD_ALARM_EVENT";
-  private updateCMD = "UPDATE_SCD_ALARM_EVENT";
-  private deleteCMD =   "DELETE_SCD_ALARM_EVENT";
-  private getCMD = "GET_SCD_ALARM_EVENT_QUERY";
-
-  public  executeQueryresult:any;
-  public title =  this.starServices.getNLS([],"SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.component_title","SCD ALARM EVENT GRID");
-  public PDFfileName = this.title + ".PDF";
-  public ExcelfileName = this.title + ".xlsx";
-  public componentConfig: componentConfigDef;
-  public componentConfig_output: componentConfigDef;
-  public compTitleMsg =  "SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid";
-  public editableMode = false;
-  
-  public WhereClause = "";
-  public OrderByClause = "";
-
-  public formattedWhere:any = null;
-  public primarKeyReadOnlyArr = {isALARM_IDreadOnly : false};  
-  public paramConfig;
-  public createFormGroupGrid = createFormGroup;
-
-  public FORM_TRIGGER_FAILURE:any;
-  public NOTFOUND:any;
-  public disableEmitSave = false;
-  public disableEmitReadCompleted = false;
-  public children = ["any"];
-  public masterParams:any;
-public isPhonePortrait = false;
-public visibleALARM_ID = false;
-public visibleALARM_PRIORITY = true;
-public visibleSEVERITY = true;
-public visibleALARM_STATE = true;
-public visibleEVENT_TIME = true;
-public visibleIN_ALARM_TIME = true;
-public visibleACKNOWLDGE_TIME = true;
-public visibleOUT_OF_ALARM_TIME = true;
-public visibleALARM_AREA = true;
-public visibleSERVER_NAME = true;
-public visibleALARM_GROUP = true;
-public visibleALARM_NAME = true;
-public visibleALARM_SHORT_NAME = true;
-public visibleCONDITION_NAME = true;
-public visibleALARM_MESSAGE = true;
-public visibleCUURNET_VALUE = true;
-public visibleLAST_VALUE_EXCEEDED = true;
-public visibleTAG_1_VALUE = true;
-public visibleTAG_2_VALUE = true;
-public visibleTAG_3_VALUE = true;
-public visibleTAG_4_VALUE = true;
-public visibleALARM_COUNT = true;
-public visibleALARM_CLASS = true;
-public visibleEVENT_CATEGORY = true;
-
-public compSelector = 'app-scd-scd-alarm-event-grid';
-
-  private Body:any =[];
   @Output() readCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() clearCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() saveCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() formValidationChangedOutput: EventEmitter<boolean> = new EventEmitter();
   @Output() setComponentConfig_Output: EventEmitter<any> = new EventEmitter();
+  /** The Details Pane button of the toolbar. */
+  @Output() detailsToggleOutput: EventEmitter<boolean> = new EventEmitter();
+  /** The row double-click action of the Behavior tab (anything but "No Action" and "Alarm Details" is left to the screen). */
+  @Output() rowActionOutput: EventEmitter<{ action: string; row: SummaryRow }> = new EventEmitter();
 
-    constructor(public router: Router,public intl: IntlService, public responsive: BreakpointObserver, private starNotify: StarNotifyService,   public starServices: starServices, private renderer: Renderer2) {
-      this.router = router;
-      this.paramConfig = getParamConfig();
-      this.userLang =  this.paramConfig.userLang.toUpperCase() ;
-      this.componentConfig = new componentConfigDef(); 
-      //this.componentConfig.gridHeight =  "500";
-      this.componentConfig.showTitle = true;
-      this.componentConfig.queryable  = true;
-      this.componentConfig.insertable = true;
-      this.componentConfig.removeable = true;
-      this.componentConfig.updateable = false;       
-      this.componentConfig.showToolBar = false;
-      this.componentConfig.enabled = true;
-      this.title = this.componentConfig.title ? this.componentConfig.title :this.starServices.getNLS([],"SCD_SCD_ALARM_EVENT_GRID.scdalarmEventScdScdAlarmEventGrid.component_title","SCD ALARM EVENT GRID");
-  }
-  private componentConfigChangeEvent!: Subscription;
-  public ngAfterViewInit() {
-    this.starServices.setRTL();
-    this.WHEN_NEW_FORM_INSTANCE();
-  }
-  public ngOnInit(): void {
-      this.responsive
-      .observe([Breakpoints.HandsetPortrait])
-      .subscribe((state: BreakpointState) => {
-        
-        this.isPhonePortrait = false;
-        if (state.matches) {
-           this.isPhonePortrait = true;
-        }
-        
-      });
-    this.docClickSubscription = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
-    this.setlookupArrDef();
-     // Subscribing the event.
-    this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
-      if (componentConfig.eventFrom != this.compSelector) {
-         if (componentConfig.eventTo.includes(this.compSelector)|| componentConfig.eventTo.includes("any"))  {
-            this.handleComponentConfig(componentConfig);
-         }
-      }
-   });
-   
+  /** Kept for the parent screens that send a componentConfig; the grid has nothing to take from it. */
+  @Input() public set setComponentConfig_Input(_config: any) { /* nothing to take */ }
 
-    //this.PRE_BLOCK();
-    this.AttDwnUrl = this.starServices.SERVER_URL + "/api/att?action=download&username=" + this.starServices.sessionParams['USERNAME'].toLowerCase() + "&name=";
-    
-  
-  
+  public readonly sample = summaryProperties;
+  public compSelector = 'app-scd-scd-alarm-event-grid';
 
-  }
-  public gridData: any[] = [];
-  public originalGridData: any[] = [];
-  private gridDataCopy: any[] = [];
-    public isDirty: boolean = false;
+  private all: SummaryRow[] = [];
+  public view: SummaryRow[] = [];
+  public selectedId = '';
+  public filterMode = 'all';
+  public findText = '';
+  public findOpen = false;
+  public frozen = false;
+  public detailsShown = true;
+  public userSort: SortDescriptor[] = [];
+  public menu: { x: number; y: number; row: SummaryRow } | null = null;
+  private known = new Set<string>();
+  private firstRead = true;
+  private blinkOn = true;
+  private blinkTimer: any = null;
 
-   onCellClose(event: any): void {
-    // Watch form changes to update isDirty in componentConfig
-    const hasChanges = this.hasDataChanged();
-    
-    if (this.isDirty !== hasChanges) {
-      this.isDirty = hasChanges;
-      this.componentConfig = new componentConfigDef();
-      this.componentConfig.isDirty = this.isDirty;
-      
-      console.log('Grid dirty state changed:', this.isDirty);
-      this.emitComponentConfig();
+  private get props(): any { return this.properties ?? this.sample; }
+  public get appearance(): any { return this.props.appearance ?? {}; }
+  public get behavior(): any { return this.props.behavior ?? {}; }
+  private yes(value: any, fallback = true): boolean { return value === undefined || value === null || value === '' ? fallback : String(value).toUpperCase().startsWith('Y'); }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['properties']) {
+      this.detailsShown = this.yes(this.appearance.DETAILS_PANE_DISPLAYED);
+      this.detailsToggleOutput.emit(this.detailsShown);
+    }
+    if (changes['alarms'] || changes['running'] || changes['properties']) {
+      console.log ("changes received")
+      this.read();
+    }
+    if (changes['running']) {
+      this.running ? this.startBlink() : this.stopBlink();
     }
   }
-  private hasDataChanged(): boolean {
-    if (!this.gridData || !this.originalGridData) {
-      return false;
-    }
 
-    // Compare current data with original
-    if (this.gridData.length !== this.originalGridData.length) {
-      return true; // Rows added or deleted
-    }
-
-    // Deep compare each row
-    for (let i = 0; i < this.gridData.length; i++) {
-      const currentRow = JSON.stringify(this.gridData[i]);
-      const originalRow = JSON.stringify(this.originalGridData[i]);
-      
-      if (currentRow !== originalRow) {
-        return true; // Row changed
-      }
-    }
-
-    return false; // No changes
+  ngOnDestroy(): void {
+    this.stopBlink();
   }
 
-  private emitComponentConfig(): void {
-  if (this.componentConfig) {
-    this.componentConfig.eventFrom = this.compSelector;
-    //this.componentConfig.eventTo = ['any'];
-    console.log('onCloseWindowDebug:Emitting componentConfig:', this.componentConfig);
-    this.setComponentConfig_Output.emit(this.componentConfig);
+  private startBlink(): void {
+    this.stopBlink();
+    this.blinkTimer = setInterval(() => { this.blinkOn = !this.blinkOn; }, 600);
   }
-}
-    public ngOnDestroy(): void {
-        this.docClickSubscription();
-   // Unsubscribe the event once not needed.
-    if (typeof this.componentConfigChangeEvent !== "undefined") this.componentConfigChangeEvent.unsubscribe();
 
+  private stopBlink(): void {
+    if (this.blinkTimer) {
+      clearInterval(this.blinkTimer);
+      this.blinkTimer = null;
     }
-
-   callStarNotify(componentConfig:any) {
-    componentConfig.eventFrom = this.compSelector;
-    this.starNotify.sendEvent<componentConfigDef>('componentConfigDef', componentConfig);
+    this.blinkOn = true;
   }
 
-//Next part for filtering
-   public state: State = {
-  };
-  
-    public dataStateChange(state: DataStateChangeEvent): void {
-      this.state = state;
-      let out = process(this.executeQueryresult.data , this.state);
-      this.grid.data = out;
-  }
-
-  @Input() public set detail_Input(grid: any) {
-    if (typeof grid !== "undefined"){
-      this.isSearch = true;
-      this.executeQuery(grid);
-      this.isChild = true;
+  /** Takes the alarms again (the Refresh button, and every change of the alarms). */
+  private read(): void {
+    if (!this.running) {
+      this.all = [];
+    } else if (!this.frozen) {
+      this.all = (this.alarms ?? []).map(summaryRowOf);
+      this.playSounds();
     }
-    /*
-    if ( (grid.ALARM_ID != "") &&   (typeof grid.ALARM_ID != "undefined"))
-    {
-      this.masterKey = grid.ALARM_ID;
-      
-      this.isSearch = true;
-      this.executeQuery(grid);
-      this.isChild = true;
-      //this.showToolBar = false;
-    }
-    else
-    {
-      
-      if (typeof this.grid != "undefined")
-      {
-        //this.isChild = false;
-        this.grid.data = null;
-        this.masterKey = "";
-        
-      }
-    }
-    */
+    this.recompute();
   }
 
-  public toggleFilter(): void {
-    this.isFilterable = !this.isFilterable;
-  }
-  public toggleColumnMenu(): void {
-    this.isColumnMenu = !this.isColumnMenu;
-  }
-
-  
-  private gridInitialValues:any = new scdalarmEventScdScdAlarmEventGrid();   
-
-  private addToBody(NewVal:any){
-    this.Body.push(NewVal);
-  }
-  private onDocumentClick(e: any): void {
-    if (this.formGroup)
-      if (this.paramConfig.DEBUG_FLAG) console.log("debug:this.formGroup.valid:", this.formGroup.valid, this.formGroup);
- // Check if click is inside TimePicker popup or its "Set" button
-    const isTimePickerPopup = matches(e.target, '.k-timepicker .k-popup, .k-timepicker .k-popup *, .k-time-list, .k-time-list *, .k-time-selection, .k-button');
-    const isTimePickerSetButton = matches(e.target, '.k-timepicker .k-button, .k-timepicker .k-button *');
-
-    if (!this.uploadimage && this.formGroup && this.formGroup.valid &&
-        !matches(e.target, '#grid tbody *, #grid .k-grid-toolbar .k-button, .k-link') &&
-        !isTimePickerPopup && !isTimePickerSetButton 
-        && (this.editedRowIndex != null && typeof this.editedRowIndex != "undefined" ) ) {
-        this.saveCurrent();
-    }
-    else if (typeof this.formGroup !== "undefined") {
-      this.formGroup.markAllAsTouched();
-      this.formValidationChangedOutput.emit(this.formGroup.valid)
-    }
-  }
-  
-
-  public addHandler(): void {
-    if (this.paramConfig.DEBUG_FLAG) console.log("addHandler:this.gridInitialValues:", 
-        {...this.gridInitialValues});
-    this.isNew = true;
-    if (this.isSearch != true){
-      this.setInitialValues();
-    }
-    this.starServices.addHandler_grid(this)
-    this.setRequired();
-
-    this.editableMode = true;
-
-  if (this.formGroup.valid == false) {
-        this.formGroup.markAllAsTouched()
-        //setTimeout(() => {
-          this.formValidationChangedOutput.emit(this.formGroup.valid)
-        //}, 100)
-      }
-  }
-   public setInitialValues() {
-   
-   }
-   public setRequired() {
-   }
-
- async cellClickHandler(event:any ) {
-
-  const name = 'ON_CLICK_' + event.column.field;
-  if (typeof this[name] === 'function') {
-    this[name](event);
-  }
-
-    if (event.isEdited || (this.formGroup && !this.formGroup.valid)) {
-        return;
-    }
-    this.editableMode = false;
-    if (this.isNew) {
-        event.rowIndex += 1;
-	this.editableMode = true;
-    }
-    if (!this.saveCurrent())
+  /** The States tab can name a sound for a state: it plays once when a new alarm of that state arrives. */
+  private playSounds(): void {
+    const fresh = this.all.filter(r => !this.known.has(r.ALARM_ID));
+    this.all.forEach(r => this.known.add(r.ALARM_ID));
+    if (this.firstRead) {
+      this.firstRead = false;
       return;
-    this.formGroup = createFormGroup(event.dataItem);
-    if (this.componentConfig.enabled && this.componentConfig.updateable) {
-      this.editedRowIndex = event.rowIndex;
-      this.grid.editRow(event.rowIndex, this.formGroup);
     }
-    await this.ON_CLICK(this.formGroup.value, event.rowIndex);
-    this.readCompletedOutput.emit(this.formGroup.value);
-
-     let componentConfig = new componentConfigDef();
-      let masterParams = {
-        data: this.formGroup.value
+    for (const row of fresh) {
+      const sound = String(this.stateConfig(this.stateTypeOf[row.stateKind], row.priority)?.SOUND ?? '').trim();
+      if (sound && typeof Audio !== 'undefined') {
+        try { void new Audio(sound).play().catch(() => undefined); } catch { /* no sound */ }
+        break;
       }
-
-      let masterKeyArr = [this.formGroup.value['ALARM_ID']];
-      let masterKeyNameArr = ['ALARM_ID'];
-      //for (let i = 0; i < masterKeyNameArr.length; i++) {
-      //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
-      //}
-      componentConfig.masterKeyArr = masterKeyArr;
-      componentConfig.masterKeyNameArr = masterKeyNameArr;
-      componentConfig.masterReadCompleted = true;
-      componentConfig.eventTo = this.children;
-      componentConfig.masterParams = masterParams;
-      //this.callStarNotify(componentConfig);
-}
-
-
-  public enterQuery (grid : GridComponent): void{
-     this.editableMode = true;
-    this.starServices.enterQuery_grid( grid, this);
-  }
-  
-
-   async callBackFunction(data:any) {
-      if (data.total === 0)
-         return;
-
-      let GridData:any;
-      GridData = Object.assign([], this.grid.data);
-      setTimeout(() => {
-        for (let i = 0; i < GridData.data.length; i++) {
-          this.POST_QUERY(GridData.data[i], i);
-          if (this.att_arr.length != 0 || this.img_arr.length != 0 || this.svg_arr.length != 0) {
-            this.starServices.callGetSaveAttachemts("fetch", GridData.data[i], this);
-            this.starServices.att_img_populateArrs(GridData.data[i], this);
-          }
-        }
-      }, 100)
-      if (this.img_arr.length != 0){
-        this.grid.data = [];
-        await this.starServices.sleep(10);
-        this.grid.data = GridData;
-      }
-      
-
-      let componentConfig = new componentConfigDef();
-      let masterParams = {
-        data: GridData.data[0]
-      }
-
-      let masterKeyArr = [GridData.data[0]['ALARM_ID']];
-      let masterKeyNameArr = ['ALARM_ID'];
-      //for (let i = 0; i < masterKeyNameArr.length; i++) {
-      //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
-      //}
-      componentConfig.masterKeyArr = masterKeyArr;
-      componentConfig.masterKeyNameArr = masterKeyNameArr;
-      componentConfig.masterReadCompleted = true;
-      componentConfig.eventTo = this.children;
-      componentConfig.masterParams = masterParams;
-      //this.callStarNotify(componentConfig);
-
-   }
-  public commonCallStarNotify(data:any) {
-    //data = this.masterKeyArr;
-    if (this.paramConfig.DEBUG_FLAG) console.log("commonCallStarNotify:data", data);
-    let componentConfig = new componentConfigDef();
-    let masterParams = {
-      data: this.masterKeyArr
-    }
-
-       let masterKeyArr = [data['ALARM_ID']];
-      let masterKeyNameArr = ['ALARM_ID'];
-      //for (let i = 0; i < masterKeyNameArr.length; i++) {
-      //  componentConfig.[masterKeyNameArr[i]] = masterKeyArr[i];
-      //}
-    
-    componentConfig.masterKeyArr = masterKeyArr;
-    componentConfig.masterKeyNameArr = masterKeyNameArr;
-    componentConfig.masterReadCompleted = true;
-    componentConfig.eventTo = this.children;
-    componentConfig.masterParams = masterParams;
-    //this.callStarNotify(componentConfig);
-
-
-  }
-   async  executeQuery (grid : GridComponent){
-    this.PRE_QUERY(this.formGroup?.value ?? {});
-   if (this.FORM_TRIGGER_FAILURE == true)
-         return;
-    if ( (this.WhereClause != "") && (this.isSearch != true) )
-    {
-      this.formattedWhere = this.WhereClause;
-      this.isSearch = true;
-    }
-    if  (typeof this.grid == "undefined")
-      await this.starServices.sleep(100)
-    let formGroup = createFormGroup(this.gridInitialValues);
-    let newGrid = {...grid}
-    if ( (typeof grid !== "undefined") && (typeof grid.autoSize == "undefined") )
-      this.starServices.removeNonValidColumns(newGrid,formGroup.value);
-    this.starServices.executeQuery_grid( newGrid,this);
-    if (this.paramConfig.DEBUG_FLAG) console.log("this.gridInitialValues:executeQuery:2:", 
-        {...this.gridInitialValues});
-    this.editableMode = false;
-  } 
-
-
-  async callBackPost_Save( NewVal:any) {
-      if (this.FORM_TRIGGER_FAILURE)
-      {
-         this.starServices.endTrans(this, false);
-         return;
-      }
-      this.FORM_TRIGGER_FAILURE = false;
-      let GridData:any;
-      this.commonCallStarNotify(NewVal);
-      GridData = Object.assign([], this.grid.data);
-      let i = 0;
-      while (i < GridData.data.length) {
-         let query = GridData.data[i]._QUERY_DONE;
-         if (typeof query !== "undefined") {
-         let myArray = query.split("_");
-         if (myArray[0] == "INSERT"){
-           await this.POST_INSERT(GridData.data[i], i);
-         }else if (myArray[0] == "UPDATE"){
-           await this.POST_UPDATE(GridData.data[i], i);
-         }
-       
-         if (this.FORM_TRIGGER_FAILURE){
-            this.starServices.endTrans(this, false);
-            return;
-         }
-       }
-       delete GridData.data[i]._QUERY_DONE;
-         i++;
-      }
-
-      if (!this.FORM_TRIGGER_FAILURE) {
-        //this.KEY_COMMIT();
-        this.starServices.endTrans(this, true);
-      }
-
-
-   }
-
-   async saveChanges(grid: GridComponent) {
-    
-    //await this.KEY_COMMIT();
-    this.FORM_TRIGGER_FAILURE = false;
-      
-
-       let GridData:any;
-       if (!this.saveCurrent())
-          return;
-       GridData = Object.assign([], this.grid.data);
-       if (typeof GridData.data !== "undefined") {
-        let i = 0;
-        while (i < GridData.data.length) {
-            let query = GridData.data[i]._QUERY;
-            if (typeof query !== "undefined") {
-            let myArray = query.split("_");
-            if (myArray[0] == "INSERT"){
-              await this.PRE_INSERT(GridData.data[i], i);
-            }else if (myArray[0] == "UPDATE"){
-              await this.PRE_UPDATE(GridData.data[i], i);
-            }
-          
-            if (this.FORM_TRIGGER_FAILURE){
-              this.starServices.endTrans(this, false);
-              return;
-            }
-          }
-            i++;
-        }
-       }
-      if (this.removedRec.length > 0){
-        for (let i =0; i<this.removedRec.length;i++ ){
-          await this.POST_DELETE(this.removedRec[i]);
-        }
-        this.removedRec.length = 0;
-      }
-      if (!this.FORM_TRIGGER_FAILURE) {
-        //this.KEY_COMMIT();
-        this.starServices.endTrans(this, true);
-      }
-    await this.KEY_COMMIT();
-    if (this.FORM_TRIGGER_FAILURE == true){
-      this.starServices.endTrans(this, false);
-       return;
-    }
-    this.starServices.callGetSaveAttachemts("save","",this);
-    this.starServices.saveChanges_grid(grid, this);
- }
-
-
-  public cancelHandler(): void {
-    this.starServices.cancelHandler_grid( this);
-    if (typeof this.formGroup == "undefined") {
-      this.formValidationChangedOutput.emit(true)
-    }
-  }
-   async fetchLookupsCallBack() {
-    if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
-    
-
-   }
-
-  private closeEditor(): void {
-    this.starServices.closeEditor_grid(this);
-  }
-
-public saveCurrent() {
-    if (typeof this.formGroup !== "undefined") {
-      if (this.formGroup.valid == false) {
-        let invalid = this.starServices.getInvalidControls_grid(this);
-        this.FORM_TRIGGER_FAILURE = true;
-        //this.starServices.endTrans(this, false);
-        return false;
-      }
-    }
-    if (typeof this.formGroup !== "undefined") {
-        this.formGroup.markAllAsTouched();
-        this.formValidationChangedOutput.emit(this.formGroup.valid)
-      }
-  this.starServices.saveCurrent_grid( this);
-  return true;
-}
-
-
-   async removeHandler(sender:any ) {
-    
-    if (typeof this.formGroup !== "undefined") {
-      await this.PRE_DELETE(this.formGroup.value);
-      if (this.FORM_TRIGGER_FAILURE == true) {
-        this.Body=[];
-        this.starServices.endTrans(this, false);
-        this.cancelHandler();
-        this.executeQuery(this.grid);
-        return;
-      }
-      this.starServices.removeHandler_grid(sender, this);
-      this.formGroup.markAllAsTouched()
-      this.formValidationChangedOutput.emit(this.formGroup.valid)
     }
   }
 
-public userLang = "EN" ; 
-public lookupArrDef:any =[];
-public setlookupArrDef(){
-this.lookupArrDef =[];
- if (this.lookupArrDef.length > 0)
-   this.starServices.fetchLookups(this, this.lookupArrDef);
-}
-
-
-public printScreen(){
-  window.print();
-}
-public onComponentConfig_Output(ComponentConfig)
-  {
-    if (typeof ComponentConfig !== 'undefined'){
-      this.WHEN_OUTPUT(ComponentConfig);
-    }
+  public refresh(): void {
+    this.frozen = false;
+    this.read();
   }
-async WHEN_OUTPUT(ComponentConfig){
-    
-}
-   public handleComponentConfig(ComponentConfig:any) {
 
-      if (typeof ComponentConfig !== "undefined") {
-         if (this.paramConfig.DEBUG_FLAG) console.log("ScdAlarmEventScdScdAlarmEventGridGrid ComponentConfig:", ComponentConfig);
-         this.componentConfig = this.starServices.setComponentConfig(ComponentConfig, this.componentConfig);
-         this.WHEN_NOTIFY(ComponentConfig);
-         if (ComponentConfig.gridHeight != null)
-            this.gridHeight = ComponentConfig.gridHeight;
+  public stop(): void {
+    this.frozen = true;
+  }
 
-         if (ComponentConfig.showToolBar != null)
-            this.showToolBar = ComponentConfig.showToolBar;
+  // ---- columns, toolbar and states from the setup ----
 
-         if (ComponentConfig.isMaster == true) {
-            this.isMaster = true;
-         }
+  public get columns(): any[] {
+    const rows: any[] = (this.props.columns?.data ?? []).filter((c: any) => this.yes(c.SHOW_COLUMN_BUTTON_PANEL, false));
+    return rows
+      .map((c: any, index: number) => ({ c, index }))
+      .sort((a, b) => (Number(a.c.ROW_ORDER) - Number(b.c.ROW_ORDER)) || (a.index - b.index))
+      .map(({ c }) => {
+        const key = SUMMARY_FIELDS[String(c.SHOW_COLUMN_FIELD)] ?? null;
+        const icon = key === 'icon-priority' || key === 'icon-state';
+        return {
+          field: String(c.SHOW_COLUMN_FIELD),
+          key,
+          icon,
+          title: c.HEADING_TEXT || (key === 'icon-priority' ? '!' : key === 'icon-state' ? '\u{1F514}' : String(c.SHOW_COLUMN_FIELD)),
+          tip: c.TOOLTIP || String(c.SHOW_COLUMN_FIELD),
+          width: Number(c.WIDTH) || 100,
+          align: String(c.ALIGN || 'Left').toLowerCase(),
+          format: String(c.FORMAT || '')
+        };
+      })
+      .filter(col => col.key);
+  }
 
+  public get toolbarItems(): any[] {
+    return [...(this.props.toolBar?.data ?? [])]
+      .filter((t: any) => this.yes(t.SHOW_COLUMN_BUTTON_PANEL, false))
+      .sort((a: any, b: any) => Number(a.ROW_ORDER) - Number(b.ROW_ORDER));
+  }
 
-         if (ComponentConfig.masterSaved != null) {
-            this.saveChanges(this.grid);
-            ComponentConfig.masterSaved = null;
-         }
-        
-         if (ComponentConfig.masterKey != null) {
-
-            this.masterKey = ComponentConfig.masterKey;
-         }
-         if (ComponentConfig.masterKeyArr != null) {
-            this.masterKeyArr = ComponentConfig.masterKeyArr;
-         }
-         if (ComponentConfig.masterKeyNameArr != null) {
-            this.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
-         }
-          if (ComponentConfig.newRec != null) {
-            if (this.componentConfig.insertable){
-              this.addHandler();
-            }
-         }
-        if (ComponentConfig.masterParams != null) {
-          this.masterParams = ComponentConfig.masterParams;
-        }
-
-
-         if (ComponentConfig.isChild == true) {
-            this.isChild = true;
-
-         }
-
-         if (ComponentConfig.formattedWhere != null) {
-            this.formattedWhere = ComponentConfig.formattedWhere;
-            this.isSearch = true;
-            this.executeQuery(this.grid);
-
-         }
-         if (ComponentConfig.clearComponent == true) {
-            this.cancelHandler();
-            this.grid.cancel;
-            this.grid.data = [];
-            this.Body = [];
-         }
-         if (ComponentConfig.clearScreen == true) {
-            this.grid.data = [];
-         }
-
-	 if (ComponentConfig.masterReadCompleted != null) {
-            if (typeof this.grid !== "undefined") {
-              this.isSearch = false;
-              this.isChildMaster = true;
-              //this.isChild = true; Causing problems to master if it has a master and a child
-               this.executeQuery(this.grid)
-            }
-          }
-      if (ComponentConfig.languageChanged != null) {
-        if (this.userLang != ComponentConfig.languageChanged) {
-          this.userLang =  ComponentConfig.languageChanged;
-          this.setlookupArrDef();
-        }
-      }
-      
-
-      }
-
-   }
-   @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
-      this.handleComponentConfig(ComponentConfig);
-
-   }
-public hiddenColumns: string[] = [];
-public disabledColumns: string[] = [];
-async WHEN_NOTIFY(ComponentConfig){
-    
-}
-async WHEN_NEW_FORM_INSTANCE(){
-   	if (!this.isChild){
-this.executeQuery(this.grid);
-	}
-
-
-}
-async KEY_COMMIT(){
-   
-
-}
-  async ON_CLICK(formGroup:any, P_INDEX:any){
-     
-
-}
-   async PRE_INSERT(formGroup:any, P_INDEX:any){
-     
-
-}
-async PRE_UPDATE(formGroup:any, P_INDEX:any){
-   
-
-}
-async PRE_DELETE(formGroup:any){
-   
-}
-
-async POST_DELETE(formGroup:any){
-   
-}
-
-async POST_INSERT(formGroup:any, P_INDEX:any){
-   
-}
-async POST_UPDATE(formGroup:any, P_INDEX:any){
-   
-}
-async PRE_QUERY(formGroup:any){
- 
-}
-async POST_QUERY(formGroup:any, P_INDEX:any){
- 
-}
- public ROW_CLASS = (context: RowClassArgs) => {
-    
-    return{};
+  public readonly toolIcons: Record<string, string> = {
+    'Edit Filter': '\u2699', 'Refresh': '\u27F3', 'Stop': '\u25A0', 'Find': '\u{1F50D}', 'Details Pane': '\u25A4', 'Print': '\u{1F5A8}'
   };
 
-
-
-
-async WHEN_VALIDATE_ITEM_ALARM_ID(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_ID'] != "undefined" ) 
-      this.formGroup.controls['ALARM_ID'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_ID'] != "undefined" ) 
-     this.formGroup.get('ALARM_ID').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_ID(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_PRIORITY(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_PRIORITY'] != "undefined" ) 
-      this.formGroup.controls['ALARM_PRIORITY'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_PRIORITY'] != "undefined" ) 
-     this.formGroup.get('ALARM_PRIORITY').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_PRIORITY(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_SEVERITY(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['SEVERITY'] != "undefined" ) 
-      this.formGroup.controls['SEVERITY'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['SEVERITY'] != "undefined" ) 
-     this.formGroup.get('SEVERITY').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_SEVERITY(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_STATE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_STATE'] != "undefined" ) 
-      this.formGroup.controls['ALARM_STATE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_STATE'] != "undefined" ) 
-     this.formGroup.get('ALARM_STATE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_STATE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_EVENT_TIME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['EVENT_TIME'] != "undefined" ) 
-      this.formGroup.controls['EVENT_TIME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['EVENT_TIME'] != "undefined" ) 
-     this.formGroup.get('EVENT_TIME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_EVENT_TIME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_IN_ALARM_TIME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['IN_ALARM_TIME'] != "undefined" ) 
-      this.formGroup.controls['IN_ALARM_TIME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['IN_ALARM_TIME'] != "undefined" ) 
-     this.formGroup.get('IN_ALARM_TIME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_IN_ALARM_TIME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ACKNOWLDGE_TIME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ACKNOWLDGE_TIME'] != "undefined" ) 
-      this.formGroup.controls['ACKNOWLDGE_TIME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ACKNOWLDGE_TIME'] != "undefined" ) 
-     this.formGroup.get('ACKNOWLDGE_TIME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ACKNOWLDGE_TIME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_OUT_OF_ALARM_TIME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['OUT_OF_ALARM_TIME'] != "undefined" ) 
-      this.formGroup.controls['OUT_OF_ALARM_TIME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['OUT_OF_ALARM_TIME'] != "undefined" ) 
-     this.formGroup.get('OUT_OF_ALARM_TIME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_OUT_OF_ALARM_TIME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_AREA(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_AREA'] != "undefined" ) 
-      this.formGroup.controls['ALARM_AREA'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_AREA'] != "undefined" ) 
-     this.formGroup.get('ALARM_AREA').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_AREA(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_SERVER_NAME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['SERVER_NAME'] != "undefined" ) 
-      this.formGroup.controls['SERVER_NAME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['SERVER_NAME'] != "undefined" ) 
-     this.formGroup.get('SERVER_NAME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_SERVER_NAME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_GROUP(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_GROUP'] != "undefined" ) 
-      this.formGroup.controls['ALARM_GROUP'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_GROUP'] != "undefined" ) 
-     this.formGroup.get('ALARM_GROUP').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_GROUP(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_NAME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_NAME'] != "undefined" ) 
-      this.formGroup.controls['ALARM_NAME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_NAME'] != "undefined" ) 
-     this.formGroup.get('ALARM_NAME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_NAME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_SHORT_NAME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_SHORT_NAME'] != "undefined" ) 
-      this.formGroup.controls['ALARM_SHORT_NAME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_SHORT_NAME'] != "undefined" ) 
-     this.formGroup.get('ALARM_SHORT_NAME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_SHORT_NAME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_CONDITION_NAME(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['CONDITION_NAME'] != "undefined" ) 
-      this.formGroup.controls['CONDITION_NAME'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['CONDITION_NAME'] != "undefined" ) 
-     this.formGroup.get('CONDITION_NAME').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_CONDITION_NAME(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_MESSAGE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_MESSAGE'] != "undefined" ) 
-      this.formGroup.controls['ALARM_MESSAGE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_MESSAGE'] != "undefined" ) 
-     this.formGroup.get('ALARM_MESSAGE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_MESSAGE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_CUURNET_VALUE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['CUURNET_VALUE'] != "undefined" ) 
-      this.formGroup.controls['CUURNET_VALUE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['CUURNET_VALUE'] != "undefined" ) 
-     this.formGroup.get('CUURNET_VALUE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_CUURNET_VALUE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_LAST_VALUE_EXCEEDED(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['LAST_VALUE_EXCEEDED'] != "undefined" ) 
-      this.formGroup.controls['LAST_VALUE_EXCEEDED'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['LAST_VALUE_EXCEEDED'] != "undefined" ) 
-     this.formGroup.get('LAST_VALUE_EXCEEDED').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_LAST_VALUE_EXCEEDED(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_TAG_1_VALUE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['TAG_1_VALUE'] != "undefined" ) 
-      this.formGroup.controls['TAG_1_VALUE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['TAG_1_VALUE'] != "undefined" ) 
-     this.formGroup.get('TAG_1_VALUE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_TAG_1_VALUE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_TAG_2_VALUE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['TAG_2_VALUE'] != "undefined" ) 
-      this.formGroup.controls['TAG_2_VALUE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['TAG_2_VALUE'] != "undefined" ) 
-     this.formGroup.get('TAG_2_VALUE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_TAG_2_VALUE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_TAG_3_VALUE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['TAG_3_VALUE'] != "undefined" ) 
-      this.formGroup.controls['TAG_3_VALUE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['TAG_3_VALUE'] != "undefined" ) 
-     this.formGroup.get('TAG_3_VALUE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_TAG_3_VALUE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_TAG_4_VALUE(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['TAG_4_VALUE'] != "undefined" ) 
-      this.formGroup.controls['TAG_4_VALUE'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['TAG_4_VALUE'] != "undefined" ) 
-     this.formGroup.get('TAG_4_VALUE').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_TAG_4_VALUE(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_COUNT(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_COUNT'] != "undefined" ) 
-      this.formGroup.controls['ALARM_COUNT'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_COUNT'] != "undefined" ) 
-     this.formGroup.get('ALARM_COUNT').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_COUNT(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_ALARM_CLASS(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['ALARM_CLASS'] != "undefined" ) 
-      this.formGroup.controls['ALARM_CLASS'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['ALARM_CLASS'] != "undefined" ) 
-     this.formGroup.get('ALARM_CLASS').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_ALARM_CLASS(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_EVENT_CATEGORY(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['EVENT_CATEGORY'] != "undefined" ) 
-      this.formGroup.controls['EVENT_CATEGORY'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['EVENT_CATEGORY'] != "undefined" ) 
-     this.formGroup.get('EVENT_CATEGORY').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_EVENT_CATEGORY(event){
-
-}
- 
- async onBlur_ALARM_ID() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_ID(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeALARM_PRIORITY(value: any) { 
- await this.WHEN_VALIDATE_ITEM_ALARM_PRIORITY(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_SEVERITY() { 
-  await this.WHEN_VALIDATE_ITEM_SEVERITY(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeALARM_STATE(value: any) { 
- await this.WHEN_VALIDATE_ITEM_ALARM_STATE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeEVENT_TIME(value: any) { 
- await this.WHEN_VALIDATE_ITEM_EVENT_TIME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeIN_ALARM_TIME(value: any) { 
- await this.WHEN_VALIDATE_ITEM_IN_ALARM_TIME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeACKNOWLDGE_TIME(value: any) { 
- await this.WHEN_VALIDATE_ITEM_ACKNOWLDGE_TIME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeOUT_OF_ALARM_TIME(value: any) { 
- await this.WHEN_VALIDATE_ITEM_OUT_OF_ALARM_TIME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_AREA() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_AREA(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_SERVER_NAME() { 
-  await this.WHEN_VALIDATE_ITEM_SERVER_NAME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_GROUP() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_GROUP(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_NAME() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_NAME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_SHORT_NAME() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_SHORT_NAME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_CONDITION_NAME() { 
-  await this.WHEN_VALIDATE_ITEM_CONDITION_NAME(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_MESSAGE() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_MESSAGE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_CUURNET_VALUE() { 
-  await this.WHEN_VALIDATE_ITEM_CUURNET_VALUE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_LAST_VALUE_EXCEEDED() { 
-  await this.WHEN_VALIDATE_ITEM_LAST_VALUE_EXCEEDED(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_TAG_1_VALUE() { 
-  await this.WHEN_VALIDATE_ITEM_TAG_1_VALUE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_TAG_2_VALUE() { 
-  await this.WHEN_VALIDATE_ITEM_TAG_2_VALUE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_TAG_3_VALUE() { 
-  await this.WHEN_VALIDATE_ITEM_TAG_3_VALUE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_TAG_4_VALUE() { 
-  await this.WHEN_VALIDATE_ITEM_TAG_4_VALUE(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_COUNT() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_COUNT(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_ALARM_CLASS() { 
-  await this.WHEN_VALIDATE_ITEM_ALARM_CLASS(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async onBlur_EVENT_CATEGORY() { 
-  await this.WHEN_VALIDATE_ITEM_EVENT_CATEGORY(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- }
-
-// For Adding new CODE
-  public  grid_som_tabs_codes={};
-  public SOM_TABS_CODESConfig!: componentConfigDef;
-  public filterCode!: string;
-  public showCodeDetails:boolean=false;
-
-// For Attachments and images
-public myFiles = [[]];
-public filesDeleted = [[]];
-public img_gallery = [[]];
-public DSP_UPLOADConfig!: componentConfigDef;
-public DSP_WEBCAMConfig!: componentConfigDef;
-public att_arr = [];
-public img_arr = [];
-public AttDwnUrl = "";
-public svg_arr = [];
-public uploadimage = false;
-
-
-// 1. In Component
-public onExcelExport(e: any): void {
-  const rows = e.workbook.sheets[0].rows;
-  console.log("Excel Export Rows:", rows);
-  // Skip headers, iterate through data rows
-  rows.forEach((row, rowIndex) => {
-    if (row.type === 'data') {
-      // Assuming Column 1 (index 0) has raw value '1' and you need 'Active'
-      const rawValue = row.cells[0].value;
-      //lkpArrGetEMPLOYEE_ID()
-      //const mappedText = this.lookupData.find(x => x.id === rawValue)?.text;
-      
-      // Update cell value
-      //  row.cells[0].value = mappedText;
+  public get showToolbar(): boolean { return this.yes(this.appearance.TOOLBAR_DISPLAYED); }
+  public get showStatusBar(): boolean { return this.yes(this.appearance.STATUS_BAR_DISPLAYED); }
+
+  /** The panels of the status bar (the StatusBar tab): the ones set to Y, in their order, with their count. */
+  public get statusItems(): { key: string; icon: string; tip: string; value: number | null; color: string }[] {
+    const n = (kind: string): number => this.all.filter(r => r.stateKind === kind).length;
+    const list: any[] = this.props.StatusBar?.data ?? this.props.statusBar?.data ?? [];
+    const seen = new Set<string>();
+    const out: { key: string; icon: string; tip: string; value: number | null; color: string }[] = [];
+    for (const row of [...list].sort((a, b) => Number(a.ROW_ORDER) - Number(b.ROW_ORDER))) {
+      const field = String(row.SHOW_COLUMN_FIELD);
+      if (seen.has(field)) { continue; }
+      seen.add(field);
+      if (!this.yes(row.SHOW_COLUMN_BUTTON_PANEL, false)) { continue; }
+      const tip = String(row.TOOLTIP || field);
+      if (/connect/i.test(field) && !/disconnect/i.test(field)) {
+        if (this.connected) { out.push({ key: 'connected', icon: '\u2691', tip, value: null, color: '#2e9e2e' }); }
+      } else if (/disconnect/i.test(field)) {
+        if (!this.connected) { out.push({ key: 'disconnected', icon: '\u2691', tip, value: null, color: '#c00000' }); }
+      } else if (/queue/i.test(field)) {
+        out.push({ key: 'total', icon: '#', tip, value: this.all.length, color: 'inherit' });
+      } else if (/in alarm and unack/i.test(field)) {
+        out.push({ key: 'unack', icon: '\u{1F514}', tip, value: n('inAlarmUnack'), color: '#c00000' });
+      } else if (/in alarm and ack/i.test(field)) {
+        out.push({ key: 'ack', icon: '\u2713', tip, value: n('inAlarmAck'), color: '#000000' });
+      } else if (/normal and unack/i.test(field)) {
+        out.push({ key: 'normalUnack', icon: '\u{1F514}', tip, value: n('normalUnack'), color: '#808080' });
+      } else if (/event active/i.test(field)) {
+        out.push({ key: 'event', icon: '\u26A1', tip, value: n('event'), color: '#808080' });
+      } else if (/fault/i.test(field)) {
+        out.push({ key: 'fault', icon: '\u26A0', tip, value: 0, color: '#808080' });
+      } else if (/ignore/i.test(field)) {
+        out.push({ key: 'ignored', icon: '?', tip, value: 0, color: '#808080' });
+      }
     }
-  });
-}
-Ack_action(action){
-  
-}
+    return out;
+  }
+  public get showTips(): boolean { return this.yes(this.appearance.TOOLTIPS_DISPLAYED); }
+  public tip(text: string): string | null { return this.showTips ? text : null; }
+
+  public get gridStyle(): Record<string, string> {
+    const a = this.appearance;
+    return {
+      '--hline': this.yes(a.HORIZONTAL_GRID_LINES_DISPLAYED, false) ? `1px solid ${safeColor(a.LINE_COLOR, '#808080')}` : 'none',
+      '--vline': this.yes(a.VERTICAL_GRID_LINES_DISPLAYED, false) ? `1px solid ${safeColor(a.LINE_COLOR, '#808080')}` : 'none',
+      '--oy': this.yes(a.VERTICAL_SCROLL_BAR) ? 'auto' : 'hidden',
+      '--ox': this.yes(a.HORIZONTAL_SCROLL_BAR) ? 'auto' : 'hidden',
+      '--gridbg': safeColor(a.BKG_COLOR_GRID, '#ffffff'),
+      '--head': this.yes(a.COLUMN_HEADINGS_DISPLAYED) ? 'table-header-group' : 'none',
+      '--rowff': fontStyle(a.FONT_RT)['font-family'] ?? 'inherit',
+      '--rowfs': fontStyle(a.FONT_RT)['font-size'] ?? 'inherit',
+      '--toolpx': `${this.toolbarIconSize}px`
+    };
+  }
+
+  public get headerStyle(): Record<string, string> {
+    const a = this.appearance;
+    return { background: safeColor(a.BKG_COLOR_CH, '#ffffff'), color: safeColor(a.TEXT_COLOR_CH, '#000000'), 'font-weight': '600', ...fontStyle(a.FONT_CH) };
+  }
+
+  public get toolbarStyle(): Record<string, string> {
+    const a = this.appearance;
+    return { background: safeColor(a.BKG_COLOR_TOOLBAR, '#ffffff'), color: safeColor(a.TEXT_COLOR_TOOLBAR, '#000000'), 'font-family': String(a.FONT_TOOLBAR || 'Arial'), ...fontStyle(a.FONT_TOOLBAR) };
+  }
+
+  /** The icon size of the toolbar ("Small 16x16"). */
+  public get toolbarIconSize(): number {
+    return Number(/(\d+)\s*x/i.exec(String(this.appearance.ICON_SIZE_TOOLBAR))?.[1]) || 16;
+  }
+
+  /** Where the toolbar is: Top, Bottom, Left or Right. */
+  public get toolbarPosition(): string {
+    const p = String(this.appearance.POSITION || 'Top').trim().toLowerCase();
+    return ['bottom', 'left', 'right'].includes(p) ? p : 'top';
+  }
+
+  public get statusStyle(): Record<string, string> {
+    // The icon size of the status bar sets its height and the size of its text ("Small 16x16").
+    const size = Number(/(\d+)\s*x/i.exec(String(this.appearance.ICON_SIZE_STATUS_BAR))?.[1]) || 16;
+    return { 'font-family': String(this.appearance.FONT_STATUS_BAR || 'Arial'), 'font-size.px': String(Math.round(size * 0.75)), 'min-height.px': String(size + 8) };
+  }
+
+  /** The states tab: the colours and blinking of an event type and priority. */
+  private stateConfig(type: string, priority: string): any | null {
+    let current = '';
+    for (const s of (this.props.states?.data ?? [])) {
+      if (s.EVENT_TYPE) {
+        current = String(s.EVENT_TYPE);
+      }
+      if (current === type && String(s.PRIORITY) === priority) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  private readonly stateTypeOf: Record<string, string> = {
+    inAlarmUnack: 'In Alarm Unacknowledged', inAlarmAck: 'In Alarm Acknowledged',
+    normalUnack: 'Normal Unacknowledged', normalAck: 'Normal Acknowledged', event: 'Event Active'
+  };
+
+  /**
+   * Not acknowledged alarms are red (the most urgent ones with a red background), acknowledged ones black; the colour and
+   * blinking of the other states come from the States tab.
+   */
+  public rowStyle(row: SummaryRow): Record<string, string> {
+    const a = this.appearance;
+    if (row.ALARM_ID === this.selectedId) {
+      return { background: safeColor(a.SELECTION_BACKGROUND_COLOR, '#57B9FF'), color: safeColor(a.SELECTION_FOREGROUND_COLOR, '#ffffff') };
+    }
+    const config = this.stateConfig(this.stateTypeOf[row.stateKind], row.priority);
+    const bg = safeColor(config?.BACKGROUND_COLOR, safeColor(a.BKG_COLOR_GRID, '#ffffff'));
+    const text = safeColor(config?.TEXT_COLOR, '#000000');
+    if (row.stateKind === 'inAlarmUnack') {
+      const urgent = row.priority === 'Urgent';
+      const hidden = this.yes(config?.BLINK, false) && !this.blinkOn;
+      return urgent
+        ? { background: hidden ? bg : '#C00000', color: hidden ? text : '#ffffff' }
+        : { background: bg, color: hidden ? bg : text };
+    }
+    return { background: bg, color: row.stateKind.endsWith('Ack') ? '#000000' : text };
+  }
+
+  // ---- filter, find and sort ----
+
+  public readonly filterOptions = [
+    { id: 'all', label: 'Not Filtered' }, { id: 'unack', label: 'Not acknowledged' },
+    { id: 'ack', label: 'Acknowledged' }, { id: 'inAlarm', label: 'In alarm' }
+  ];
+
+  public get filterLabel(): string {
+    return this.filterOptions.find(f => f.id === this.filterMode)?.label ?? 'Not Filtered';
+  }
+
+  public setFilter(mode: string): void {
+    this.filterMode = mode;
+    this.recompute();
+  }
+
+  public toggleFind(): void {
+    this.findOpen = !this.findOpen;
+    if (!this.findOpen) {
+      this.findText = '';
+      this.recompute();
+    }
+  }
+
+  public onFind(text: string): void {
+    this.findText = text;
+    this.recompute();
+  }
+
+  public onSort(sort: SortDescriptor[]): void {
+    this.userSort = this.yes(this.behavior.ALLOW_SORTING_CLICK_HEADINGS) ? sort : [];
+    this.recompute();
+  }
+
+  /** Not acknowledged alarms first (the most urgent on top), acknowledged ones go down; then the Sort tab. */
+  private get groupRank(): Record<string, number> {
+    return { inAlarmUnack: 0, normalUnack: 1, event: 2, inAlarmAck: 3, normalAck: 4 };
+  }
+
+  private setupSort(): { key: keyof SummaryRow; dir: number }[] {
+    const s = this.props.sort ?? {};
+    const out: { key: keyof SummaryRow; dir: number }[] = [];
+    for (const [field, dir] of [[s.SORT_BY_FIELD, s.SORT_BY_FIELD_ASC_DESC], [s.THEN_BY, s.THEN_BY_FIELD_ASC_DESC], [s.THEN_BY_2, s.THEN_BY_2_FIELD_ASC_DESC]]) {
+      const key = SUMMARY_FIELDS[String(field)];
+      if (key && key !== 'icon-priority' && key !== 'icon-state') {
+        out.push({ key: key as keyof SummaryRow, dir: String(dir).toUpperCase() === 'DESC' ? -1 : 1 });
+      }
+    }
+    return out;
+  }
+
+  public get sortedBy(): string {
+    const user = this.userSort[0];
+    return user ? (this.columns.find(c => c.key === user.field)?.field ?? 'Alarm State') : 'Alarm State';
+  }
+
+  private compare(a: any, b: any): number {
+    if (typeof a === 'number' && typeof b === 'number') {
+      return a - b;
+    }
+    return String(a ?? '').localeCompare(String(b ?? ''), undefined, { numeric: true });
+  }
+
+  private recompute(): void {
+    const find = this.findText.trim().toLowerCase();
+    let rows = this.all.filter(r => {
+      if (this.filterMode === 'unack' && !r.stateKind.endsWith('Unack')) { return false; }
+      if (this.filterMode === 'ack' && !r.stateKind.endsWith('Ack')) { return false; }
+      if (this.filterMode === 'inAlarm' && !r.stateKind.startsWith('inAlarm')) { return false; }
+      return !find || [r.alarmName, r.message, r.conditionName, r.area, r.serverName].some(v => String(v).toLowerCase().includes(find));
+    });
+    const user = this.userSort[0];
+    const setup = this.setupSort();
+    rows = rows
+      .map((row, index) => ({ row, index }))
+      .sort((x, y) => {
+        if (user?.field) {
+          const diff = this.compare((x.row as any)[user.field], (y.row as any)[user.field]) * (user.dir === 'desc' ? -1 : 1);
+          if (diff) { return diff; }
+        } else {
+          const rank = this.groupRank[x.row.stateKind] - this.groupRank[y.row.stateKind];
+          if (rank) { return rank; }
+          const urgent = y.row.severity - x.row.severity;
+          if (urgent) { return urgent; }
+          for (const s of setup) {
+            const diff = this.compare(x.row[s.key], y.row[s.key]) * s.dir;
+            if (diff) { return diff; }
+          }
+        }
+        return x.index - y.index;
+      })
+      .map(({ row }) => row);
+    this.view = rows;
+    if (this.selectedId && !rows.some(r => r.ALARM_ID === this.selectedId)) {
+      this.selectedId = '';
+      this.clearCompletedOutput.emit({});
+    }
+  }
+
+  // ---- status bar ----
+
+  public get counts(): { total: number; unack: number; ack: number } {
+    const total = this.all.length;
+    const unack = this.all.filter(r => r.stateKind.endsWith('Unack')).length;
+    return { total, unack, ack: this.all.filter(r => r.stateKind.endsWith('Ack')).length };
+  }
+
+  // ---- cells ----
+
+  public cell(row: SummaryRow, col: any): string {
+    const value: any = (row as any)[col.key];
+    if (/date|time/i.test(col.format) && typeof value === 'string' && /^\d{4}-/.test(value)) {
+      return formatSummaryTime(value, col.format);
+    }
+    return value === undefined || value === null ? '' : String(value);
+  }
+
+  public priorityColor(row: SummaryRow): string {
+    return row.priority === 'Urgent' ? '#D70040' : row.priority === 'High' ? '#FF8C00' : row.priority === 'Medium' ? '#FFD580' : '#3A753A';
+  }
+
+  public onRowClick(event: any): void {
+    const row: SummaryRow | undefined = event?.dataItem;
+    if (!row) {
+      return;
+    }
+    this.selectedId = row.ALARM_ID;
+    this.readCompletedOutput.emit(row);
+  }
+
+  public onRowDblClick(row: SummaryRow): void {
+    const action = String(this.behavior.ROW_DOUBLE_CLICK_ACTION || 'No Action').trim();
+    if (!row || /^no action$/i.test(action)) {
+      return;
+    }
+    this.selectedId = row.ALARM_ID;
+    this.readCompletedOutput.emit(row);
+    if (/detail/i.test(action)) {
+      this.detailsShown = true;
+      this.detailsToggleOutput.emit(true);
+    } else {
+      this.rowActionOutput.emit({ action, row });
+    }
+  }
+
+  public onRowContext(event: MouseEvent, row: SummaryRow): void {
+    if (!this.yes(this.behavior.DISPLAY_CONTEXT_MENU)) {
+      return;
+    }
+    event.preventDefault();
+    this.selectedId = row.ALARM_ID;
+    this.readCompletedOutput.emit(row);
+    this.menu = { x: event.clientX, y: event.clientY, row };
+  }
+
+  public closeMenu(): void {
+    this.menu = null;
+  }
+
+  public menuAction(name: string): void {
+    const row = this.menu?.row;
+    this.menu = null;
+    if (name === 'Copy') {
+      void navigator.clipboard?.writeText(`${row?.alarmName ?? ''}\t${row?.message ?? ''}`).catch(() => undefined);
+    } else {
+      this.toolbarClick(name);
+    }
+  }
+
+  public rowClass = (context: any): any => ({ 'summary-row': true, 'summary-selected': context?.dataItem?.ALARM_ID === this.selectedId });
+
+  public toolbarClick(name: string): void {
+    switch (name) {
+      case 'Refresh': this.refresh(); break;
+      case 'Stop': this.stop(); break;
+      case 'Find': this.toggleFind(); break;
+      case 'Details Pane':
+        this.detailsShown = !this.detailsShown;
+        this.detailsToggleOutput.emit(this.detailsShown);
+        break;
+      case 'Print': this.print(); break;
+      default: break;
+    }
+  }
+
+  private print(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const cols = this.columns.filter(c => !c.icon);
+    const esc = (t: any): string => String(t ?? '').replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch] as string));
+    const html = `<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse;font:12px Arial"><tr>${cols.map(c => `<th>${esc(c.field)}</th>`).join('')}</tr>${this.view.map(r => `<tr>${cols.map(c => `<td>${esc(this.cell(r, c))}</td>`).join('')}</tr>`).join('')}</table>`;
+    const w = window.open('', '_blank', 'width=900,height=600');
+    if (w) {
+      w.document.write(`<title>Alarm and Event Summary</title>${html}`);
+      w.document.close();
+      w.print();
+    }
+  }
 }
 
-
+/**
+ * The setup of the Alarm and Event Summary as it is read from the database (sample).
+ * appearance, columns, toolBar, states, sort and behavior: the tabs of the Alarm and Event Summary Properties.
+ */
+export const summaryProperties = {
+  "appearance": {
+    "GENERAL_ID": 101,
+    "SHAPE_ID": 1732,
+    "COLUMN_HEADINGS_DISPLAYED": "Y",
+    "HORIZONTAL_GRID_LINES_DISPLAYED": "N",
+    "VERTICAL_GRID_LINES_DISPLAYED": "N",
+    "HORIZONTAL_SCROLL_BAR": "Y",
+    "VERTICAL_SCROLL_BAR": "Y",
+    "DETAILS_PANE_DISPLAYED": "Y",
+    "TOOLBAR_DISPLAYED": "Y",
+    "STATUS_BAR_DISPLAYED": "Y",
+    "TOOLTIPS_DISPLAYED": "Y",
+    "ICON_STYLE": "Classic",
+    "TEXT_COLOR_CH": "#000000",
+    "BKG_COLOR_CH": "#FFFFFF",
+    "FONT_CH": "",
+    "SELECTION_FOREGROUND_COLOR": "#FFFFFF",
+    "SELECTION_BACKGROUND_COLOR": "#57B9FF",
+    "FONT_RT": "",
+    "BKG_COLOR_GRID": "#FFFFFF",
+    "LINE_COLOR": "#808080",
+    "TEXT_COLOR_DP": "#000000",
+    "BKG_COLOR_DP": "#FFFFFF",
+    "FONT_DP": "",
+    "HEIGHT_PERCENT": 30,
+    "CONFIG_ALARM_STATUS_EXPLORER": "",
+    "DEFAULT_POINT_FONT": "",
+    "TEXT_COLOR_TOOLBAR": "#000000",
+    "BKG_COLOR_TOOLBAR": "#FFFFFF",
+    "FONT_TOOLBAR": "Arial",
+    "ICON_SIZE_TOOLBAR": "Small 16x16 ",
+    "POSITION": "Top",
+    "ICON_SIZE_STATUS_BAR": "Small 16x16 ",
+    "FONT_STATUS_BAR": "Arial"
+  },
+  "columns": {
+    "data": [
+      {
+        "COLUMN_ID": 5829,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Priority",
+        "HEADING_TEXT": "",
+        "WIDTH": 25,
+        "ALIGN": "Left",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"40,4 76,40 40,76 4,40\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><circle cx=\"40\" cy=\"56\" r=\"3.5\" fill=\"#000000\" /><rect x=\"37\" y=\"24\" width=\"6\" height=\"26\" rx=\"3\" ry=\"3\" fill=\"#000000\" /></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5830,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Number",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Security",
+        "HEADING_TEXT": "",
+        "WIDTH": 40,
+        "ALIGN": "Left",
+        "FORMAT": "Number",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "800",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5831,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm State",
+        "HEADING_TEXT": "",
+        "WIDTH": 25,
+        "ALIGN": "Left",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5832,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Event Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5833,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "In Alarm Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5834,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Acknowledge Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5835,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Out of Alarm Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5836,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 8,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Area",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "/Process Area 1/Premix",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5837,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 9,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Server Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "Premix Main Server",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5838,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 10,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Group",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "Group1.SubGroup1",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5839,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 11,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Right",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "[Line1Controller]Program:Line1Program.MixingTank1",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5840,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 12,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Alarm Short Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Right",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MixingTank1",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5841,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 14,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Condition Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 80,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "H|H|",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5842,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 14,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Message",
+        "HEADING_TEXT": "",
+        "WIDTH": 340,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "Mixing Tak1 level near capacity",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 5843,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 15,
+        "ALARM_TYPE": "Summary",
+        "ROW_TYPE": "Number",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Alarm Count",
+        "HEADING_TEXT": "",
+        "WIDTH": 40,
+        "ALIGN": "Left",
+        "FORMAT": "Number",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "5",
+        "TOOLTIP": ""
+      }
+    ],
+    "total": 15
+  },
+  "toolBar": {
+    "data": [
+      {
+        "COLUMN_ID": 5844,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Filter List",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "100",
+        "IMAGE_ICON": "",
+        "CAPTION": "(combo box)",
+        "SAMPLE": "",
+        "TOOLTIP": "Select a filter"
+      },
+      {
+        "COLUMN_ID": 5845,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Edit Filter",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Image",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"14\" width=\"60\" height=\"52\" rx=\"4\" ry=\"4\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><rect x=\"10\" y=\"14\" width=\"60\" height=\"14\" rx=\"4\" ry=\"4\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><circle cx=\"18\" cy=\"21\" r=\"2.5\" fill=\"#000000\" /><circle cx=\"26\" cy=\"21\" r=\"2.5\" fill=\"#000000\" /><circle cx=\"34\" cy=\"21\" r=\"2.5\" fill=\"#000000\" /><line x1=\"20\" y1=\"40\" x2=\"60\" y2=\"40\" stroke=\"#000000\" stroke-width=\"4\" stroke-linecap=\"round\" /><line x1=\"20\" y1=\"50\" x2=\"60\" y2=\"50\" stroke=\"#000000\" stroke-width=\"4\" stroke-linecap=\"round\" /><line x1=\"20\" y1=\"60\" x2=\"40\" y2=\"60\" stroke=\"#000000\" stroke-width=\"4\" stroke-linecap=\"round\" /><g transform=\"translate(64,50) rotate(45)\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" rx=\"1\" ry=\"1\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\" /><polygon points=\"0,20 10,20 5,28\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\" /><line x1=\"0\" y1=\"6\" x2=\"10\" y2=\"6\" stroke=\"#000000\" stroke-width=\"3\" /></g></svg>",
+        "CAPTION": "Edit Filter",
+        "SAMPLE": "",
+        "TOOLTIP": "Edit Filter"
+      },
+      {
+        "COLUMN_ID": 5846,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Refresh",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Image",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M52 20 A20 20 0 0 0 28 20\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\"/><polygon points=\"52,8 52,32 66,20\" fill=\"#00AA00\"/><path d=\"M28 60 A20 20 0 0 0 52 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\"/><polygon points=\"28,72 28,48 14,60\" fill=\"#00AA00\"/></svg>",
+        "CAPTION": "Refresh",
+        "SAMPLE": "",
+        "TOOLTIP": "Refresh the report"
+      },
+      {
+        "COLUMN_ID": 5847,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Stop",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Image",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"40\" cy=\"40\" r=\"34\" fill=\"#D32F2F\" stroke=\"#000000\" stroke-width=\"4\" /><line x1=\"30\" y1=\"30\" x2=\"50\" y2=\"50\" stroke=\"#FFFFFF\" stroke-width=\"8\" stroke-linecap=\"round\" /><line x1=\"50\" y1=\"30\" x2=\"30\" y2=\"50\" stroke=\"#FFFFFF\" stroke-width=\"8\" stroke-linecap=\"round\" /></svg>",
+        "CAPTION": "Stop",
+        "SAMPLE": "",
+        "TOOLTIP": "Stop reading events from database"
+      },
+      {
+        "COLUMN_ID": 5848,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Find",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Image",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"34\" cy=\"34\" r=\"20\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"6\" /><line x1=\"48\" y1=\"48\" x2=\"68\" y2=\"68\" stroke=\"#000000\" stroke-width=\"8\" stroke-linecap=\"round\" /></svg>",
+        "CAPTION": "Find",
+        "SAMPLE": "",
+        "TOOLTIP": "Find"
+      },
+      {
+        "COLUMN_ID": 5849,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Details Pane",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Image",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"16\" width=\"60\" height=\"48\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><rect x=\"10\" y=\"16\" width=\"60\" height=\"12\" rx=\"3\" ry=\"3\" fill=\"#B0B0B0\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><rect x=\"44\" y=\"28\" width=\"26\" height=\"36\" fill=\"#4CAF50\" stroke=\"#000000\" stroke-width=\"4\" /><circle cx=\"18\" cy=\"22\" r=\"2\" fill=\"#000000\" /><circle cx=\"25\" cy=\"22\" r=\"2\" fill=\"#000000\" /><circle cx=\"32\" cy=\"22\" r=\"2\" fill=\"#000000\" /><line x1=\"18\" y1=\"40\" x2=\"38\" y2=\"40\" stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"48\" x2=\"38\" y2=\"48\" stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"56\" x2=\"30\" y2=\"56\" stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"50\" y1=\"38\" x2=\"64\" y2=\"38\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"50\" y1=\"46\" x2=\"64\" y2=\"46\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"50\" y1=\"54\" x2=\"60\" y2=\"54\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" /></svg>",
+        "CAPTION": "Details Pane",
+        "SAMPLE": "",
+        "TOOLTIP": "Show/Hide Details Pane"
+      },
+      {
+        "COLUMN_ID": 5850,
+        "SHAPE_ID": 1755,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Toolbar",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Print",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Image",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"20\" y=\"10\" width=\"40\" height=\"18\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><rect x=\"10\" y=\"28\" width=\"60\" height=\"26\" rx=\"3\" ry=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><circle cx=\"60\" cy=\"38\" r=\"3\" fill=\"#4CAF50\" /><rect x=\"20\" y=\"50\" width=\"40\" height=\"22\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><line x1=\"26\" y1=\"58\" x2=\"54\" y2=\"58\" stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"26\" y1=\"64\" x2=\"54\" y2=\"64\" stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"round\" /></svg>",
+        "CAPTION": "Print",
+        "SAMPLE": "",
+        "TOOLTIP": "Print"
+      }
+    ],
+    "total": 7
+  },
+  "StatusBar":{
+  "data": [
+    {
+      "COLUMN_ID": 6457,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 1,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Server Status Connectd",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" />  <!-- Green light (only the active one is shown bright) --><circle cx=\"20\" cy=\"60\" r=\"10\" fill=\"#00FF00\" /></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Connected"
+    },
+    {
+      "COLUMN_ID": 6458,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 1,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Server Status Connectd",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" />  <!-- Green light (only the active one is shown bright) --><circle cx=\"20\" cy=\"60\" r=\"10\" fill=\"#00FF00\" /></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Connected"
+    },
+    {
+      "COLUMN_ID": 6459,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 2,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "N",
+      "SHOW_COLUMN_FIELD": "Server Status Disconnectd",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" /><circle cx=\"20\" cy=\"20\" r=\"10\" fill=\"#FF0000\" /></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Disconnectd"
+    },
+    {
+      "COLUMN_ID": 6460,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 2,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "N",
+      "SHOW_COLUMN_FIELD": "Server Status Disconnectd",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" /><circle cx=\"20\" cy=\"20\" r=\"10\" fill=\"#FF0000\" /></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Disconnectd"
+    },
+    {
+      "COLUMN_ID": 6461,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 3,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Alarm Queue",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "",
+      "IMAGE_ICON": "",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Indicates if the limitexceeded 2000 events or if a refresh should be performed"
+    },
+    {
+      "COLUMN_ID": 6462,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 3,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Alarm Queue",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "",
+      "IMAGE_ICON": "",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Indicates if the limitexceeded 2000 events or if a refresh should be performed"
+    },
+    {
+      "COLUMN_ID": 6463,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 4,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "In Alarm and Unacknowledged",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of In Alarm and Unacknowledged alarms"
+    },
+    {
+      "COLUMN_ID": 6464,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 4,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "In Alarm and Unacknowledged",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of In Alarm and Unacknowledged alarms"
+    },
+    {
+      "COLUMN_ID": 6465,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 5,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "In Alarm and Acknowledged",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 6 C33 6 29 14 29 24 L29 35 C29 38 27 40 23 41 L57 41 C53 40 51 38 51 35 L51 24 C51 14 47 6 40 6 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"3\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"4.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of In Alarm and Acknowledged alarms"
+    },
+    {
+      "COLUMN_ID": 6466,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 5,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "In Alarm and Acknowledged",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 6 C33 6 29 14 29 24 L29 35 C29 38 27 40 23 41 L57 41 C53 40 51 38 51 35 L51 24 C51 14 47 6 40 6 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"3\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"4.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of In Alarm and Acknowledged alarms"
+    },
+    {
+      "COLUMN_ID": 6467,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 6,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Normal and Unacknowledged alarms",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of Normal and Unacknowledged alarms"
+    },
+    {
+      "COLUMN_ID": 6468,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 6,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Normal and Unacknowledged alarms",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of Normal and Unacknowledged alarms"
+    },
+    {
+      "COLUMN_ID": 6469,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 7,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Event Active",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 5 L15 45 L37.5 45 L30 75 L65 35 L42.5 35 L50 5 Z\" fill=\"#000000\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of Event Active alarms"
+    },
+    {
+      "COLUMN_ID": 6470,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 7,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Event Active",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 5 L15 45 L37.5 45 L30 75 L65 35 L42.5 35 L50 5 Z\" fill=\"#000000\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of Event Active alarms"
+    },
+    {
+      "COLUMN_ID": 6471,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 8,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Alarm Fault",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"40\" cy=\"40\" r=\"36\" fill=\"#FFD700\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M30 30 C30 22 36 18 40 18 C46 18 52 22 52 30 C52 36 47 38 43 42 C41 44 40 46 40 50\" fill=\"none\" stroke=\"#000000\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"60\" r=\"4\" fill=\"#000000\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of faults for all items"
+    },
+    {
+      "COLUMN_ID": 6472,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 8,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Alarm Fault",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"40\" cy=\"40\" r=\"36\" fill=\"#FFD700\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M30 30 C30 22 36 18 40 18 C46 18 52 22 52 30 C52 36 47 38 43 42 C41 44 40 46 40 50\" fill=\"none\" stroke=\"#000000\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"60\" r=\"4\" fill=\"#000000\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Number of faults for all items"
+    },
+    {
+      "COLUMN_ID": 6473,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 9,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Ignore Unknown Messages",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"200\" height=\"120\" viewBox=\"0 0 200 120\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"20\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M10 23 L45 48 L80 23\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"50\" y=\"35\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M50 38 L85 63 L120 38\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"60\" r=\"19\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><line x1=\"83\" y1=\"60\" x2=\"117\" y2=\"60\" stroke=\"#FFFFFF\" stroke-width=\"4\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Ignore Unknown alarm messages"
+    },
+    {
+      "COLUMN_ID": 6474,
+      "SHAPE_ID": 1768,
+      "ROW_ORDER": 9,
+      "ALARM_TYPE": "Status Bar Panel",
+      "ROW_TYPE": "Icon",
+      "SHOW_COLUMN_BUTTON_PANEL": "Y",
+      "SHOW_COLUMN_FIELD": "Ignore Unknown Messages",
+      "HEADING_TEXT": "",
+      "WIDTH": "",
+      "ALIGN": "",
+      "FORMAT": "Icon",
+      "IMAGE_ICON": "<svg width=\"200\" height=\"120\" viewBox=\"0 0 200 120\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"20\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M10 23 L45 48 L80 23\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"50\" y=\"35\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M50 38 L85 63 L120 38\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"60\" r=\"19\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><line x1=\"83\" y1=\"60\" x2=\"117\" y2=\"60\" stroke=\"#FFFFFF\" stroke-width=\"4\"/></svg>",
+      "CAPTION": "",
+      "SAMPLE": "",
+      "TOOLTIP": "Ignore Unknown alarm messages"
+    }
+  ],
+  "total": 18
+},
+  "states": {
+    "data": [
+      {
+        "STATE_ID": 1636,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "EVENT_TYPE": "In Alarm Unacknowledged",
+        "PRIORITY": "Urgent",
+        "TEXT_COLOR": "#D70040",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "Y",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 almost empty"
+      },
+      {
+        "STATE_ID": 1637,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "High",
+        "TEXT_COLOR": "#FF8C00",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 level low"
+      },
+      {
+        "STATE_ID": 1638,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Medium",
+        "TEXT_COLOR": "#FFD580",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 valve 1 close time exceeded"
+      },
+      {
+        "STATE_ID": 1639,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Low",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 level less than 0."
+      },
+      {
+        "STATE_ID": 1640,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 6 C33 6 29 14 29 24 L29 35 C29 38 27 40 23 41 L57 41 C53 40 51 38 51 35 L51 24 C51 14 47 6 40 6 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"3\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"4.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "EVENT_TYPE": "In Alarm Acknowledged",
+        "PRIORITY": "Urgent",
+        "TEXT_COLOR": "#D70040",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 almost empty"
+      },
+      {
+        "STATE_ID": 1641,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "High",
+        "TEXT_COLOR": "#FF8C00",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 level low"
+      },
+      {
+        "STATE_ID": 1642,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Medium",
+        "TEXT_COLOR": "#FFD580",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 valve 1 close time exceeded"
+      },
+      {
+        "STATE_ID": 1643,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Low",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 level less than 0."
+      },
+      {
+        "STATE_ID": 1644,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "EVENT_TYPE": "Normal Unacknowledged",
+        "PRIORITY": "Urgent",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 almost empty"
+      },
+      {
+        "STATE_ID": 1645,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "High",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 level low"
+      },
+      {
+        "STATE_ID": 1646,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Medium",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 valve 1 close time exceeded"
+      },
+      {
+        "STATE_ID": 1647,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Low",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 level less than 0."
+      },
+      {
+        "STATE_ID": 1648,
+        "SHAPE_ID": 1755,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 5 L15 45 L37.5 45 L30 75 L65 35 L42.5 35 L50 5 Z\" fill=\"#000000\"/></svg>",
+        "EVENT_TYPE": "Event Active",
+        "PRIORITY": "Event",
+        "TEXT_COLOR": "#57B9FF",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "",
+        "SAMPLE": "Mixing Tank1 Filling"
+      }
+    ],
+    "total": 13
+  },
+  "sort": {
+    "SORT_ID": 3,
+    "SHAPE_ID": 1755,
+    "SORT_BY_FIELD": "Event Time",
+    "SORT_BY_FIELD_ASC_DESC": "ASC",
+    "THEN_BY": "none",
+    "THEN_BY_FIELD_ASC_DESC": "ASC",
+    "THEN_BY_2": "none",
+    "THEN_BY_2_FIELD_ASC_DESC": "ASC"
+  },
+  "behavior": {
+    "BEHAVIOR_ID": 70,
+    "SHAPE_ID": 1755,
+    "ALLOW_COLUMNS_RESIZED": "Y",
+    "ALLOW_SORTING_CLICK_HEADINGS": "Y",
+    "DISPLAY_CONTEXT_MENU": "Y",
+    "ROW_DOUBLE_CLICK_ACTION": "No Action",
+    "ALLOW_DETAIL_PANE_HEIGHT_ADJUSTED": "Y",
+    "DISPLAY_ERRORS_OPERATOR_ACTION_DIALOG": "N",
+    "SHOW_OUT_OF_SCOPE_ALARM_OCCURRENCE": "Y"
+  }
+};

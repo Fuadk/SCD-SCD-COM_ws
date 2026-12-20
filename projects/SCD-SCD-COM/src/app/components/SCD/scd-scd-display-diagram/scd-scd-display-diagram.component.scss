@@ -520,3 +520,20 @@
       justify-content: center;
       
     }
+
+.summary-window-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  overflow:hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.summary-window-overlay kendo-window {
+  position: absolute !important;
+  pointer-events: auto;
+}

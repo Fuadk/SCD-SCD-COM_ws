@@ -325,3 +325,24 @@
     </div>
   </div>
 </kendo-window>
+
+<div class="summary-window-overlay" *ngIf="summaryWindowOpen">
+  <kendo-window
+    title="Alarm and Event Summary"
+    [width]="720"
+    [height]="540"
+    [top]="60"
+    [left]="60"
+    [draggable]="true"
+    [resizable]="true"
+    (close)="closeSummaryWindow()">
+
+    <app-scd-alarm-event-summary
+      [alarms]="summaryAlarms"
+      [running]="summaryRunning"
+      [connected]="!!scadaData?.connectionStatus"
+      [properties]="summaryProps">
+    </app-scd-alarm-event-summary>
+
+  </kendo-window>
+</div>

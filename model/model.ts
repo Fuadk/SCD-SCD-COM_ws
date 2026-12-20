@@ -1,3 +1,12 @@
+ export class scdalarmScdScdAlarmForm{
+	public ALARM_ID = '';
+	public APPLICATION_ID = '';
+	public TYPE = '';
+	public NAME = '';
+	public INPUT_TAG = '';
+
+}
+
  export class scdalarmEventScdScdAlarmEventGridBanner{
 	public ALARM_ID = '';
 	public ALARM_PRIORITY = '';

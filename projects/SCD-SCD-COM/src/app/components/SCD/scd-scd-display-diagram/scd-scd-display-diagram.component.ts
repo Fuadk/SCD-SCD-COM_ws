@@ -43,6 +43,7 @@ import { TabAlignment } from '@progress/kendo-angular-layout';
 import { scddisplayScdScdDisplayDiagram , componentConfigDef} from '@modeldir/model';
 import { ScadaIntegrationService, ScadaChangeEvent } from '../../../services/scada-integration.service';
 import { ServerInfo } from "../../../services/scada.service";
+import { summaryProperties } from "../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component";
 import { ServerConfig } from '../../../services/scada.service';
 import {ScdAnimationPropertiesComponent} from '../scd-animation-properties/scd-animation-properties.component';
 import {ScdPushButtonPropertiesComponent} from '../scd-push-button-properties/scd-push-button-properties.component';
@@ -667,6 +668,11 @@ public disableDISPLAY_DATA = false;
       return;
     }
     const listKinds = ["listIndicator", "controlList", "pilotedList", "displayList"];
+    // Tag values reach the screen only while the display runs (Edit mode off, or Run Animation).
+    const running = this.scriptsRunning;
+    this.refreshSummaryAlarms();
+    const liveValue = (tag: any): any => running ? this.liveTagValue(tag) : undefined;
+    const liveText = (tag: any): any => running ? this.liveTagText(tag) : undefined;
     for (const shape of (only ?? (this.diagram.diagramShapes as any[]))) {
       const d: any = this.shapeDataItem(shape);
       if (!d) {
@@ -677,10 +683,13 @@ public disableDISPLAY_DATA = false;
       if (animation && animation.type !== "none") {
         const wanted = String(animation.tag ?? "").trim();
         if (wanted) {
-          const live = this.liveTagValue(wanted);
+          const live = liveValue(wanted);
           if (live !== undefined && animation.value !== live) {
             animation.baseValue ??= animation.value;
             animation.value = live;
+            } else if (live === undefined && animation.baseValue !== undefined) {
+            animation.value = animation.baseValue;
+            delete animation.baseValue;
           }
         } else if (animation.baseValue !== undefined) {
           animation.value = animation.baseValue;
@@ -690,12 +699,12 @@ public disableDISPLAY_DATA = false;
       if (!this.LIVE_KINDS.includes(d.libraryKind)) {
         continue;
       }
-      const value = this.liveTagValue(d.connValue);
-      const text = this.liveTagText(d.connValue);
-      const min = this.liveTagValue(d.connMin);
-      const max = this.liveTagValue(d.connMax);
+      const value = liveValue(d.connValue);
+      const text = liveText(d.connValue);
+      const min = liveValue(d.connMin);
+      const max = liveValue(d.connMax);
       // A list whose Value tag is "Alarms" lists the alarms of the server.
-      const items = listKinds.includes(d.libraryKind) && String(d.connValue ?? "").trim().toLowerCase() === "alarms"
+      const items = running && listKinds.includes(d.libraryKind) && String(d.connValue ?? "").trim().toLowerCase() === "alarms"
         ? this.alarmRows() : undefined;
       const next = value === undefined && text === undefined && min === undefined && max === undefined && items === undefined
         ? undefined : { value: items ? undefined : value, text: items ? undefined : text, min, max, items };
@@ -1461,6 +1470,7 @@ await this.scadaIntegration.ensureServersConnected(this.starlib1.myServerConfigs
           case 'Backspace':
           case 'End':
           case 'Enter':
+          case 'Home':
             Id = 'Arrow_Button_Properties';
             title = shapeType + ' Properties';
             break;
@@ -2751,6 +2761,7 @@ public visualTemplate = (options: any): Group => {
     }
     this._isEditMode = next;
     this.updateScdAnimation();
+    this.applyLiveTags();
     if (!was && will) {
       this.runDisplayEvent("AnimationStart");
     } else if (was && !will) {
@@ -4010,6 +4021,7 @@ public visualTemplate = (options: any): Group => {
       this.runDisplayEvent("BeforeAnimationStop");
     }
     this.animationRunning = !this.animationRunning;
+    this.applyLiveTags();
     // After the shapes are started or stopped, not in the middle of it.
     setTimeout(() => {
       if (!was && this.scriptsRunning) {
@@ -4671,6 +4683,47 @@ public onStagePointerDown(event: PointerEvent): void {
    // ---- Button command: the Button (ACTION = Run Command) runs a commandString built with the Command Wizard ----
 
   /** The Command Wizard (commands grid + wizard) is open to add a command to the selected Button. */
+  // ---------------- Alarm and Event Summary (shapeType "Summary") ----------------
+  /** The window with the summary component (the grid of the alarms and the detail form). */
+  public summaryWindowOpen = false;
+  /** The setup of the summary (appearance, columns, toolBar, states, sort, behavior); the sample until the database gives it. */
+  public summaryProps: any = summaryProperties;
+  /** The alarms of the server, replaced only when they change (the window's inputs must stay the same object). */
+  public summaryAlarms: any[] = [];
+  private summaryAlarmsKey = "[]";
+
+  /** The summary shows data only while the display runs (Edit mode off); in Edit mode it is empty. */
+  public get summaryRunning(): boolean {
+    return this.scriptsRunning;
+  }
+
+  /** Adds a Summary shape and opens its window. */
+  public addSummaryShape(): void {
+    console.log("addSummaryShape")
+    this.addLibraryShape("summary", { width: 520, height: 300, fillColor: "#ffffff" });
+    this.openSummaryWindow();
+  }
+
+  public openSummaryWindow(): void {
+    this.refreshSummaryAlarms();
+    this.summaryWindowOpen = true;
+  }
+
+  public closeSummaryWindow(): void {
+    this.summaryWindowOpen = false;
+  }
+
+  public get hasSummaryShape(): boolean {
+    return this.selectedShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "summary");
+  }
+
+  private refreshSummaryAlarms(): void {
+    const key = JSON.stringify(this.currentAlarms());
+    if (key !== this.summaryAlarmsKey) {
+      this.summaryAlarmsKey = key;
+      this.summaryAlarms = JSON.parse(key);
+    }
+  }
   public commandWizardOpen = false;
   /** The last commands that were run by a Button, newest last. */
   public commandLog: string[] = [];
@@ -6138,6 +6191,18 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
         group.append(new Rectangle({
           x, y, width: w, height: h, stroke: { color: legacyStroke, width: 2 }, fill: { color: legacyFill }
         }));
+        return true;
+      }
+      // ---------------- Alarm and Event Summary: a small picture of the list (the list itself is in its window) ----------------
+      case "summary": {
+        group.append(new Rectangle({ x, y, width: w, height: h, stroke: { color: "#555555", width: 1 }, fill: { color: "#ffffff" } }));
+        group.append(new Rectangle({ x, y, width: w, height: Math.min(24, h / 4), stroke: { color: "#555555", width: 1 }, fill: { color: "#d4d0c8" } }));
+        group.append(new TextBlock({ text: "Alarm and Event Summary", x: x + 8, y: y + 4, fill: "#000000", fontSize: 13, fontWeight: "bold" } as any));
+        const rowHeight = 18;
+        for (let row = 0, top = y + Math.min(24, h / 4) + 6; top + rowHeight <= y + h - 4 && row < 6; row++, top += rowHeight) {
+          group.append(new Rectangle({ x: x + 6, y: top, width: Math.max(4, w - 12), height: rowHeight - 4, stroke: { color: "transparent", width: 0 }, fill: { color: row === 0 ? "#f6c0c0" : "#eeeeee" } }));
+        }
+        frame();
         return true;
       }
       // ---------------- wedge: a quarter pie with its corner at the bottom left ----------------
@@ -10312,7 +10377,7 @@ async updateShapeInfoArr (shapeType, shapesID){
 
             console.log ("bodyShapesInfo:",bodyShapesInfo)
       let dataShapesInfo = await this.starServices.execSQLBody(this, bodyShapesInfo, "");
-      if (this.paramConfig.DEBUG_FLAG) console.log("updateShapeInfoArr:dataShapesInfo[0].data:", dataShapesInfo);
+      if (this.paramConfig.DEBUG_FLAG) console.log("updateShapeInfoArr:dataShapesInfo[0].data:", JSON.stringify(dataShapesInfo));
       if (typeof dataShapesInfo[0].data != "undefined"){
         let newGrouped = this.formatShapesInfoResponse(dataShapesInfo);
         if (this.paramConfig.DEBUG_FLAG) {
@@ -11062,6 +11127,7 @@ private nextInsertPosition(): { x: number; y: number } {
       displayList: "Display List Selector",
       panel: "Panel",
       wedge: "Wedge",
+      summary: "Alarm and Event Summary",
       numericDisplay: "Numeric Display",
       stringDisplay: "String Display",
       timeDateDisplay: "Time and Date Display",
@@ -11529,7 +11595,8 @@ private finishPolyDrawing(): void {
         polyline: () => this.addPolyline(),
         container: () => this.addContainer(),
         panel: () => this.addLibraryShape("panel", { width: 160, height: 100, fillColor: "#d9e8f5" }),
-        wedge: () => this.addLibraryShape("wedge", { width: 140, height: 140, fillColor: "#d9e8f5" })
+        wedge: () => this.addLibraryShape("wedge", { width: 140, height: 140, fillColor: "#d9e8f5" }),
+        summary: () => this.addSummaryShape()
       },
       button: new Proxy({} as Record<string, () => void>, {
         get: (_target, name: string) => () => this.addButtonShape(name)
@@ -11994,6 +12061,8 @@ console.log("populateshapeAttributes:options:",{...options})
         fontSize: 15
       };
     }
+    if (kind == "summary")
+      this.openSummaryWindow();
     (this.shapes as any[]).push(model);
     const runtime = this.diagram.addShape(model, true);
     this.diagram.deselect();
@@ -14048,9 +14117,9 @@ private applySelectedRichTextFormatting(
     'Banner': 'banner',
     'Status Explorer': 'statusExplorer',
     'Log Viewer': 'logViewer',
-    'Summary': 'list',
+    'Summary': 'summary',
 
-    'Symbol': 'polygon',
+    'Symbol': 'symbol',
     'Web Browser': 'browser',
     'Image': 'image',
     'Text': 'text',
