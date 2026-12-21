@@ -424,13 +424,14 @@
 	public FILTER_ID = '';
 	public CONDITION_ORDER = '';
 	public CONDITION = '';
-	public BRACKET_OPEN = '';
 	public EVENT_FIELD = '';
+	public BRACKET_OPEN = '';
 	public WHERE_FIELD = '';
 	public VALUE = '';
 	public BRACKET_CLOSE = '';
 
 }
+
 
 
 

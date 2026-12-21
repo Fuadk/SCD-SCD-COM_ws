@@ -1,4 +1,4 @@
-<div class="summary-grid" [ngStyle]="gridStyle" [attr.data-toolbar-position]="toolbarPosition" (click)="closeMenu()">
+<div class="summary-grid" [ngStyle]="gridStyle" [attr.data-toolbar-position]="toolbarPosition" [attr.data-mode]="mode" (click)="closeMenu()">
   <div class="summary-toolbar" *ngIf="showToolbar" [ngStyle]="toolbarStyle" data-summary-toolbar>
     <ng-container *ngFor="let t of toolbarItems">
       <select *ngIf="t.SHOW_COLUMN_FIELD === 'Filter List'" class="tool-filter" [style.width.px]="+t.FORMAT || 100"
@@ -27,10 +27,12 @@
         <div class="cell" [ngStyle]="rowStyle(dataItem)" [style.text-align]="col.align" data-summary-cell
              (dblclick)="onRowDblClick(dataItem)" (contextmenu)="onRowContext($event, dataItem)">
           <ng-container *ngIf="col.key === 'icon-priority'">
-            <span class="diamond" [style.background]="priorityColor(dataItem)" [title]="dataItem.priority">!</span>
+            <img *ngIf="isBanner && col.image; else priorityDiamond" class="icon-img" [src]="col.image" [title]="dataItem.priority" alt="" data-banner-icon="priority" />
+            <ng-template #priorityDiamond><span class="diamond" [style.background]="priorityColor(dataItem)" [title]="dataItem.priority">!</span></ng-template>
           </ng-container>
           <ng-container *ngIf="col.key === 'icon-state'">
-            <span class="state-icon" [title]="dataItem.stateText">{{ dataItem.stateKind.endsWith('Unack') ? '🔔' : '✓' }}</span>
+            <img *ngIf="isBanner && stateImage(dataItem, col); else stateText" class="icon-img" [src]="stateImage(dataItem, col)" [title]="dataItem.stateText" alt="" data-banner-icon="state" />
+            <ng-template #stateText><span class="state-icon" [title]="dataItem.stateText">{{ dataItem.stateKind.endsWith('Unack') ? '🔔' : '✓' }}</span></ng-template>
           </ng-container>
           <ng-container *ngIf="!col.icon">{{ cell(dataItem, col) }}</ng-container>
         </div>

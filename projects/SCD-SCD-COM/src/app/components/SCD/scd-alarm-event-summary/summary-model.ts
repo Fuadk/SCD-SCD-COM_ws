@@ -119,3 +119,70 @@ export function fontStyle(value: any): Record<string, string> {
   if (parts.some(t => /^italic$/i.test(t))) { out['font-style'] = 'italic'; }
   return out;
 }
+
+// ---------------- Alarm and Event Banner ----------------
+
+/** Y / N values of the setup; the fallback is used when the value is empty. */
+function flag(value: any, fallback: boolean): boolean {
+  return value === undefined || value === null || value === '' ? fallback : String(value).toUpperCase().startsWith('Y');
+}
+
+/** The button size of the General tab ("Small", "Medium", "Large" or "Small 16x16") in pixels. */
+export function buttonPixels(size: any): number {
+  const text = String(size ?? '');
+  const sized = /(\d+)\s*x/i.exec(text);
+  if (sized) { return Number(sized[1]); }
+  return /large/i.test(text) ? 32 : /medium/i.test(text) ? 24 : 16;
+}
+
+/**
+ * The Alarm and Event Banner has its own setup (General, Columns, statusBarButton, statusBarPanel, states, sort). The grid is the
+ * one of the summary, so the banner setup is turned into the names the grid reads: no toolbar, no headings, no details pane.
+ */
+export function bannerToGridProps(banner: any): any {
+  const g = banner?.General ?? {};
+  const px = buttonPixels(g.BUTTON_SIZE);
+  return {
+    appearance: {
+      TOOLBAR_DISPLAYED: 'N',
+      COLUMN_HEADINGS_DISPLAYED: 'N',
+      DETAILS_PANE_DISPLAYED: 'N',
+      STATUS_BAR_DISPLAYED: flag(g.HIDE_BAR, false) ? 'N' : 'Y',
+      TOOLTIPS_DISPLAYED: flag(g.SHOW_TOOLTIPS, true) ? 'Y' : 'N',
+      BKG_COLOR_GRID: g.BACKGROUND_COLOR,
+      SELECTION_FOREGROUND_COLOR: g.SELECTED_ITEM_TEXT_COLOR,
+      SELECTION_BACKGROUND_COLOR: g.SELECTED_ITEM_BACKGROUND_COLOR,
+      FONT_RT: g.FONT_AL,
+      FONT_STATUS_BAR: g.FONT_SB,
+      ICON_SIZE_STATUS_BAR: `${px}x${px}`,
+      HORIZONTAL_GRID_LINES_DISPLAYED: 'N',
+      VERTICAL_GRID_LINES_DISPLAYED: 'N',
+      VERTICAL_SCROLL_BAR: 'Y',
+      HORIZONTAL_SCROLL_BAR: 'N'
+    },
+    columns: banner?.Columns ?? { data: [] },
+    toolBar: { data: [] },
+    StatusBar: banner?.statusBarPanel ?? { data: [] },
+    states: banner?.states ?? { data: [] },
+    sort: banner?.sort ?? {},
+    behavior: {
+      ROW_DOUBLE_CLICK_ACTION: g.ROW_DOUBLE_CLICK_ACTION,
+      DISPLAY_CONTEXT_MENU: 'N',
+      ALLOW_SORTING_CLICK_HEADINGS: 'N',
+      ALLOW_COLUMNS_RESIZED: 'N',
+      ALLOW_DETAIL_PANE_HEIGHT_ADJUSTED: 'N'
+    }
+  };
+}
+
+/** The number of rows the banner shows (General tab "Number of rows"); 3 when it is not a usable number. */
+export function bannerRowCount(banner: any): number {
+  const n = Math.floor(Number(banner?.General?.NUMBER_OF_ROWS));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 50) : 3;
+}
+
+/** An svg of the setup as an image address (an image cannot run scripts); '' when it is not an svg. */
+export function svgImage(svg: any): string {
+  const text = String(svg ?? '').trim();
+  return /^<svg[\s>]/i.test(text) ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text) : '';
+}

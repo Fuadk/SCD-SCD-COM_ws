@@ -23,9 +23,9 @@ import {   scdalarmDisplayFiltersConditionsScdScdAlarmDisplayFiltersConditions ,
 'FILTER_ID' : new FormControl(dataItem.FILTER_ID  ,   Validators.required ) ,
 'CONDITION_ID' : new FormControl(dataItem.CONDITION_ID  , ) ,
 'CONDITION_ORDER' : new FormControl(dataItem.CONDITION_ORDER  , ) ,
+'EVENT_FIELD' : new FormControl(dataItem.EVENT_FIELD  , ) ,
 'CONDITION' : new FormControl(dataItem.CONDITION  , ) ,
 'BRACKET_OPEN' : new FormControl(dataItem.BRACKET_OPEN  , ) ,
-'EVENT_FIELD' : new FormControl(dataItem.EVENT_FIELD  , ) ,
 'WHERE_FIELD' : new FormControl(dataItem.WHERE_FIELD  , ) ,
 'VALUE' : new FormControl(dataItem.VALUE  , ) ,
 'BRACKET_CLOSE' : new FormControl(dataItem.BRACKET_CLOSE  , ) 
@@ -74,12 +74,14 @@ export class ScdAlarmDisplayFiltersConditionsScdScdAlarmDisplayFiltersConditions
   public isNew!: boolean;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   
   			public  isSHAPE_IDEnable : boolean = true; 
 public  isFILTER_IDEnable : boolean = true; 
 public  isCONDITION_IDEnable : boolean = true; 
 
+  
   public  isFilterable : boolean = false;
   public  isColumnMenu : boolean = false;
   public  gridHeight = "";
@@ -121,9 +123,9 @@ public visibleSHAPE_ID = true;
 public visibleFILTER_ID = true;
 public visibleCONDITION_ID = true;
 public visibleCONDITION_ORDER = true;
+public visibleEVENT_FIELD = true;
 public visibleCONDITION = true;
 public visibleBRACKET_OPEN = true;
-public visibleEVENT_FIELD = true;
 public visibleWHERE_FIELD = true;
 public visibleVALUE = true;
 public visibleBRACKET_CLOSE = true;
@@ -399,7 +401,7 @@ public compSelector = 'app-scd-scd-alarm-display-filters-conditions';
    async callBackFunction(data:any) {
       if (data.total === 0)
          return;
-
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:grid:", JSON.stringify(data));
       let GridData:any;
       GridData = Object.assign([], this.grid.data);
       setTimeout(() => {
@@ -460,8 +462,9 @@ public compSelector = 'app-scd-scd-alarm-display-filters-conditions';
 
   }
    async  executeQuery (grid : GridComponent){
-    if (this.formGroup)
-       this.PRE_QUERY(this.formGroup.value);
+    this.PRE_QUERY(this.formGroup?.value ?? {});
+   if (this.FORM_TRIGGER_FAILURE == true)
+         return;
     if ( (this.WhereClause != "") && (this.isSearch != true) )
     {
       this.formattedWhere = this.WhereClause;
@@ -622,12 +625,12 @@ public saveCurrent() {
 public userLang = "EN" ; 
 public lookupArrDef:any =[];
 public setlookupArrDef(){
-this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"CONDITION_KEY\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"EVENT_FIELD\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
+			"lkpArrName":"lkpArrEVENT_FIELD"},
+	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"CONDITION_KEY\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrCONDITION"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"BRACKET_OPEN\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrBRACKET_OPEN"},
-	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"EVENT_FIELD\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
-			"lkpArrName":"lkpArrEVENT_FIELD"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"RELATIONAL_KEY\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
 			"lkpArrName":"lkpArrWHERE_FIELD"},
 	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM_TABS_CODES WHERE CODENAME = \"BRACKET_CLOSE\"  and LANGUAGE_NAME = '" + this.userLang + "' order by CODETEXT_LANG ",
@@ -636,15 +639,20 @@ this.lookupArrDef =[	{"statment":"SELECT CODE, CODETEXT_LANG , PARTCODE FROM SOM
    this.starServices.fetchLookups(this, this.lookupArrDef);
 }
 
+public lkpArrEVENT_FIELD = [];
+
 public lkpArrCONDITION = [];
 
 public lkpArrBRACKET_OPEN = [];
 
-public lkpArrEVENT_FIELD = [];
-
 public lkpArrWHERE_FIELD = [];
 
 public lkpArrBRACKET_CLOSE = [];
+
+public lkpArrGetEVENT_FIELD(CODE: any): any {
+var rec = this.lkpArrEVENT_FIELD.find((x:any) => x.CODE === CODE);
+return rec;
+}
 
 public lkpArrGetCONDITION(CODE: any): any {
 var rec = this.lkpArrCONDITION.find((x:any) => x.CODE === CODE);
@@ -653,11 +661,6 @@ return rec;
 
 public lkpArrGetBRACKET_OPEN(CODE: any): any {
 var rec = this.lkpArrBRACKET_OPEN.find((x:any) => x.CODE === CODE);
-return rec;
-}
-
-public lkpArrGetEVENT_FIELD(CODE: any): any {
-var rec = this.lkpArrEVENT_FIELD.find((x:any) => x.CODE === CODE);
 return rec;
 }
 
@@ -674,6 +677,15 @@ return rec;
 
 public printScreen(){
   window.print();
+}
+public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
 }
    public handleComponentConfig(ComponentConfig:any) {
 
@@ -741,7 +753,8 @@ public printScreen(){
 	 if (ComponentConfig.masterReadCompleted != null) {
             if (typeof this.grid !== "undefined") {
               this.isSearch = false;
-              this.isChild = true;
+              this.isChildMaster = true;
+              //this.isChild = true; Causing problems to master if it has a master and a child
                this.executeQuery(this.grid)
             }
           }
@@ -909,6 +922,26 @@ async WHEN_VALIDATE_ITEM_CONDITION_ORDER(formGroup) {
 
 }
 
+async WHEN_VALIDATE_ITEM_EVENT_FIELD(formGroup) {
+
+ this.FORM_TRIGGER_FAILURE = false ; 
+ if (typeof this.formGroup.controls['EVENT_FIELD'] != "undefined" ) 
+      this.formGroup.controls['EVENT_FIELD'].setErrors({invalid: true}); 
+ // Code goes here 
+ 
+
+ if ( this.FORM_TRIGGER_FAILURE == true) 
+ return; 
+ 
+ if (typeof this.formGroup.controls['EVENT_FIELD'] != "undefined" ) 
+     this.formGroup.get('EVENT_FIELD').updateValueAndValidity();
+ this.formGroup.updateValueAndValidity(); 
+ }
+
+ async ON_CLICK_EVENT_FIELD(event){
+
+}
+
 async WHEN_VALIDATE_ITEM_CONDITION(formGroup) {
 
  this.FORM_TRIGGER_FAILURE = false ; 
@@ -946,26 +979,6 @@ async WHEN_VALIDATE_ITEM_BRACKET_OPEN(formGroup) {
  }
 
  async ON_CLICK_BRACKET_OPEN(event){
-
-}
-
-async WHEN_VALIDATE_ITEM_EVENT_FIELD(formGroup) {
-
- this.FORM_TRIGGER_FAILURE = false ; 
- if (typeof this.formGroup.controls['EVENT_FIELD'] != "undefined" ) 
-      this.formGroup.controls['EVENT_FIELD'].setErrors({invalid: true}); 
- // Code goes here 
- 
-
- if ( this.FORM_TRIGGER_FAILURE == true) 
- return; 
- 
- if (typeof this.formGroup.controls['EVENT_FIELD'] != "undefined" ) 
-     this.formGroup.get('EVENT_FIELD').updateValueAndValidity();
- this.formGroup.updateValueAndValidity(); 
- }
-
- async ON_CLICK_EVENT_FIELD(event){
 
 }
 
@@ -1041,14 +1054,14 @@ async WHEN_VALIDATE_ITEM_BRACKET_CLOSE(formGroup) {
  async onBlur_CONDITION_ORDER() { 
   await this.WHEN_VALIDATE_ITEM_CONDITION_ORDER(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
+ async valueChangeEVENT_FIELD(value: any) { 
+ await this.WHEN_VALIDATE_ITEM_EVENT_FIELD(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
+ } 
  async valueChangeCONDITION(value: any) { 
  await this.WHEN_VALIDATE_ITEM_CONDITION(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
  async valueChangeBRACKET_OPEN(value: any) { 
  await this.WHEN_VALIDATE_ITEM_BRACKET_OPEN(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
- } 
- async valueChangeEVENT_FIELD(value: any) { 
- await this.WHEN_VALIDATE_ITEM_EVENT_FIELD(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  
  } 
  async valueChangeWHERE_FIELD(value: any) { 
  await this.WHEN_VALIDATE_ITEM_WHERE_FIELD(this.formGroup); if ( this.FORM_TRIGGER_FAILURE) return;  

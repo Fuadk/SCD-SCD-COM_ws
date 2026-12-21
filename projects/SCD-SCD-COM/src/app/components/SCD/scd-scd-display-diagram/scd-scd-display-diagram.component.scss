@@ -537,3 +537,16 @@
   position: absolute !important;
   pointer-events: auto;
 }
+
+/* The window buttons of the Summary: the Kendo icon font is not loaded in this app, so the icons are drawn as symbols. */
+:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon { display: inline-block; width: 16px; text-align: center; font-family: Arial, sans-serif; font-size: 16px; line-height: 1; }
+:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-window-minimize::before { content: "\2013"; }
+:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-window::before { content: "\25A1"; }
+:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-window-restore::before { content: "\29C9"; }
+:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-close::before { content: "\2715"; }
+:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon { display: inline-block; width: 16px; text-align: center; font-family: Arial, sans-serif; font-size: 16px; line-height: 1; }
+:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-window-minimize::before { content: "\2013"; }
+:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-window::before { content: "\25A1"; }
+:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-window-restore::before { content: "\29C9"; }
+:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-close::before { content: "\2715"; }
+:host ::ng-deep kendo-window.banner-window .k-window-content { padding: 0; overflow: hidden; }

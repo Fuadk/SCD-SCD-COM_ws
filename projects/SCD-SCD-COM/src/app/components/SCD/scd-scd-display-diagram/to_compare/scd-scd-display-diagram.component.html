@@ -334,9 +334,9 @@
     [height]="540"
     [top]="60"
     [left]="60"
-    [draggable]="true"
-    [resizable]="true"
     (close)="closeSummaryWindow()">
+    <kendo-window-titlebar>
+  </kendo-window-titlebar>
 
     <app-scd-alarm-event-summary
       [alarms]="summaryAlarms"
@@ -346,4 +346,12 @@
     </app-scd-alarm-event-summary>
 
   </kendo-window>
+</div>
+
+<div class="summary-window-overlay" *ngIf="bannerWindowOpen">
+<kendo-window  class="banner-window" title="Alarm and Event Banner" 
+[width]="760" [height]="bannerWindowHeight" [top]="80" [left]="80"
+              (close)="closeBannerWindow()">
+  <app-scd-alarm-event-banner [alarms]="summaryAlarms" [running]="bannerRunning" [connected]="!!scadaData?.connectionStatus" [properties]="bannerProps" (actionOutput)="onBannerAction($event)"></app-scd-alarm-event-banner>
+</kendo-window>
 </div>

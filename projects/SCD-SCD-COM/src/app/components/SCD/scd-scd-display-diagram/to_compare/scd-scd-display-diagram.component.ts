@@ -43,7 +43,7 @@ import { TabAlignment } from '@progress/kendo-angular-layout';
 import { scddisplayScdScdDisplayDiagram , componentConfigDef} from '@modeldir/model';
 import { ScadaIntegrationService, ScadaChangeEvent } from '../../../services/scada-integration.service';
 import { ServerInfo } from "../../../services/scada.service";
-import { summaryProperties } from "../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component";
+import { BannerAction, bannerProperties, summaryProperties } from "../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component";
 import { ServerConfig } from '../../../services/scada.service';
 import {ScdAnimationPropertiesComponent} from '../scd-animation-properties/scd-animation-properties.component';
 import {ScdPushButtonPropertiesComponent} from '../scd-push-button-properties/scd-push-button-properties.component';
@@ -602,7 +602,7 @@ public disableDISPLAY_DATA = false;
   }
 
   /** Acknowledges alarms on the server (one request for each source) and says in the status bar how it went. */
-  private async acknowledgeAlarms(alarms: any[]): Promise<void> {
+  private async acknowledgeAlarms(alarms: any[], comment = "", errorDialog = false): Promise<void> {
     const open = alarms.filter(alarm => alarm && alarm.id && alarm.active !== false && !alarm.acknowledged);
     if (!open.length) {
       this.noteOpc("Nothing to acknowledge: those alarms are already acknowledged.");
@@ -610,15 +610,19 @@ public disableDISPLAY_DATA = false;
     }
     let done = 0;
     for (const alarm of open) {
-      if (await this.scadaIntegration.acknowledgeAlarm(alarm.id, "")) {
+      if (await this.scadaIntegration.acknowledgeAlarm(alarm.id, comment)) {
         done++;
         alarm.acknowledged = true;
       }
     }
     this.applyLiveTags();
-    this.noteOpc(done === open.length
+    const message = done === open.length
       ? `${done === 1 ? "Alarm" : done + " alarms"} acknowledged.`
-      : `Could not acknowledge ${open.length - done} of ${open.length} alarm${open.length === 1 ? "" : "s"}. The server did not accept it.`);
+      : `Could not acknowledge ${open.length - done} of ${open.length} alarm${open.length === 1 ? "" : "s"}. The server did not accept it.`;
+    this.noteOpc(message);
+    if (errorDialog && done !== open.length) {
+      window.alert(message);
+    }
   }
 
   /** "2 alarms active (1 not acknowledged)" for the status bar, or nothing when there are none. */
@@ -4724,6 +4728,65 @@ public onStagePointerDown(event: PointerEvent): void {
       this.summaryAlarms = JSON.parse(key);
     }
   }
+  // ---------------- Alarm and Event Banner (shapeType "Banner") ----------------
+  /** The window with the banner component (the grid of the alarms and its status bar). */
+  public bannerWindowOpen = false;
+  /** The setup of the banner (General, Columns, statusBarButton, statusBarPanel, states, sort); the sample until the database gives it. */
+  public bannerProps: any = bannerProperties;
+
+  /** The banner shows data only while the display runs (Edit mode off); in Edit mode it is empty. */
+  public get bannerRunning(): boolean {
+    return this.scriptsRunning;
+  }
+
+  /** Rows of the list, the status bar and the title of the window: the window is as high as the banner. */
+  public get bannerWindowHeight(): number {
+    const general = this.bannerProps?.General ?? {};
+    const rows = Math.max(1, Math.min(50, Math.floor(Number(general.NUMBER_OF_ROWS)) || 3));
+    const size = Number(/(\d+)\s*x/i.exec(String(general.BUTTON_SIZE))?.[1]) || (/large/i.test(String(general.BUTTON_SIZE)) ? 32 : /medium/i.test(String(general.BUTTON_SIZE)) ? 24 : 16);
+    const status = String(general.HIDE_BAR).toUpperCase().startsWith("Y") ? 0 : size + 12;
+    return 44 + rows * 24 + status + 4;
+  }
+
+  /** Adds a Banner shape and opens its window. */
+  public addBannerShape(): void {
+    this.addLibraryShape("banner", { width: 520, height: 110, fillColor: "#ffffff" });
+    this.openBannerWindow();
+  }
+
+  public openBannerWindow(): void {
+    this.refreshSummaryAlarms();
+    this.bannerWindowOpen = true;
+  }
+
+  public closeBannerWindow(): void {
+    this.bannerWindowOpen = false;
+  }
+
+  public get hasBannerShape(): boolean {
+    return this.selectedShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "banner");
+  }
+
+  /** The status bar buttons and the row double-click of the banner: acknowledge on the server, or run the command of the setup. */
+  public onBannerAction(action: BannerAction): void {
+    if (action.action === "acknowledge" || action.action === "acknowledgeWithComment") {
+      const ids = new Set(action.rows.map(row => row.ALARM_ID));
+      void this.acknowledgeAlarms(this.currentAlarms().filter(alarm => ids.has(String(alarm.id))), action.comment ?? "", this.bannerShowsErrors());
+    } else if (action.action === "runSummaryCommand") {
+      if (String(action.command ?? "").trim()) {
+        void this.runCommandString(String(action.command));
+      } else {
+        this.noteOpc("The Alarm and Event Summary command of the banner is empty.");
+      }
+    } else {
+      this.noteOpc("There is no alarm command for this alarm.");
+    }
+  }
+
+  /** General tab "Display errors from operator action in a dialog". */
+  private bannerShowsErrors(): boolean {
+    return String(this.bannerProps?.General?.DISPLAY_ERROR_OPERATOR_ACTIONS_DIALOG ?? "Y").toUpperCase().startsWith("Y");
+  }
   public commandWizardOpen = false;
   /** The last commands that were run by a Button, newest last. */
   public commandLog: string[] = [];
@@ -5586,6 +5649,7 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
       width: lw,
       ...(dash ? { dashType: dash } : {})
     });
+
     switch (kind) {
       // ---------------- surfaces ----------------
       case "rectangle":
@@ -6192,7 +6256,6 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
         }));
         return true;
       }
-
       // ---------------- Alarm and Event Summary: a small picture of the list (the list itself is in its window) ----------------
       case "summary": {
         group.append(new Rectangle({ x, y, width: w, height: h, stroke: { color: "#555555", width: 1 }, fill: { color: "#ffffff" } }));
@@ -6202,6 +6265,19 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
         for (let row = 0, top = y + Math.min(24, h / 4) + 6; top + rowHeight <= y + h - 4 && row < 6; row++, top += rowHeight) {
           group.append(new Rectangle({ x: x + 6, y: top, width: Math.max(4, w - 12), height: rowHeight - 4, stroke: { color: "transparent", width: 0 }, fill: { color: row === 0 ? "#f6c0c0" : "#eeeeee" } }));
         }
+        frame();
+        return true;
+      }
+      // ---------------- Alarm and Event Banner: a small picture of the list and its status bar (the banner itself is in its window) ----------------
+      case "banner": {
+        group.append(new Rectangle({ x, y, width: w, height: h, stroke: { color: "#555555", width: 1 }, fill: { color: "#ffffff" } }));
+        const barHeight = Math.min(20, h / 3);
+        const rowHeight = Math.max(4, Math.min(18, (h - barHeight - 4) / 3));
+        for (let row = 0; row < 3; row++) {
+          group.append(new Rectangle({ x: x + 3, y: y + 2 + row * rowHeight, width: Math.max(4, w - 6), height: rowHeight - 2, stroke: { color: "transparent", width: 0 }, fill: { color: row === 0 ? "#c00000" : "#fbe3c8" } }));
+        }
+        group.append(new Rectangle({ x, y: y + h - barHeight, width: w, height: barHeight, stroke: { color: "#555555", width: 1 }, fill: { color: "#d4d0c8" } }));
+        group.append(new TextBlock({ text: "Alarm and Event Banner", x: x + 8, y: y + h - barHeight + 3, fill: "#000000", fontSize: 11, fontWeight: "bold" } as any));
         frame();
         return true;
       }
@@ -10121,7 +10197,7 @@ private readonly shapeTablesMap: Record<string, string[]> = {
   'Arrow Vertical':       ['SCD_SHAPE_GENERAL'],
   'Button':               ['SCD_BUTTON_GENERAL', 'SCD_BUTTON_ACTION','SCD_BUTTON_APPEARANCE', 'SCD_BUTTON_APPEARANCE', 'SCD_BUTTON_APPEARANCE'],
   'Banner':               ['SCD_ALARM_GENERAL_BANNER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
-  'Summary':              ['SCD_ALARM_APPEARANCE','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT','SCD_ALARM_BEHAVIOR'],
+  'Summary':              ['SCD_ALARM_APPEARANCE','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT','SCD_ALARM_BEHAVIOR', 'SCD_ALARM_DISPLAY_FILTERS_CONDITIONS','SCD_ALARM_DISPLAY_FILTERS'],
   'Log Viewer':           ['SCD_ALARM_GENERAL_LOG_VIEWER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
   'Status Explorer':      ['SCD_ALARM_GENERAL_STATUS_EXPLORER'],
   'ANY':                  ['SCD_ANIMATION','SCD_ANIMATION_EXPRESSION','SCD_ANIMATION_RANGE','SCD_ANIMATION_TOUCH','SCD_ANIMATION_COLOR_SLOT'],
@@ -11128,6 +11204,7 @@ private nextInsertPosition(): { x: number; y: number } {
       panel: "Panel",
       wedge: "Wedge",
       summary: "Alarm and Event Summary",
+      banner: "Alarm and Event Banner",
       numericDisplay: "Numeric Display",
       stringDisplay: "String Display",
       timeDateDisplay: "Time and Date Display",
@@ -11596,7 +11673,8 @@ private finishPolyDrawing(): void {
         container: () => this.addContainer(),
         panel: () => this.addLibraryShape("panel", { width: 160, height: 100, fillColor: "#d9e8f5" }),
         wedge: () => this.addLibraryShape("wedge", { width: 140, height: 140, fillColor: "#d9e8f5" }),
-        summary: () => this.addSummaryShape()
+        summary: () => this.addSummaryShape(),
+        banner: () => this.addBannerShape()
       },
       button: new Proxy({} as Record<string, () => void>, {
         get: (_target, name: string) => () => this.addButtonShape(name)
@@ -12063,6 +12141,9 @@ console.log("populateshapeAttributes:options:",{...options})
     }
     if (kind == "summary")
       this.openSummaryWindow();
+    if (kind == "banner")
+      this.openBannerWindow();
+    
     (this.shapes as any[]).push(model);
     const runtime = this.diagram.addShape(model, true);
     this.diagram.deselect();

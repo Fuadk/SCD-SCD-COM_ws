@@ -1,11 +1,21 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { SortDescriptor } from '@progress/kendo-data-query';
-import { SUMMARY_FIELDS, SummaryRow, fontStyle, formatSummaryTime, safeColor, summaryRowOf } from '../scd-alarm-event-summary/summary-model';
+import { SUMMARY_FIELDS, SummaryRow, bannerRowCount, bannerToGridProps, fontStyle, formatSummaryTime, safeColor, summaryRowOf, svgImage } from '../scd-alarm-event-summary/summary-model';
+
+/** What a button of the banner status bar or a row double-click asks the screen to do. */
+export interface BannerAction {
+  action: 'acknowledge' | 'acknowledgeWithComment' | 'runAlarmCommand' | 'runSummaryCommand';
+  rows: SummaryRow[];
+  comment?: string;
+  command?: string;
+}
 
 /**
  * The master grid of the Alarm and Event Summary. It shows the alarms it is given (the ones the OPC UA server sent) and is
  * set up by summaryProperties: appearance, columns, toolBar, states, sort and behavior (the Alarm and Event Summary Properties).
  * While the display is in Edit mode (running = false) no data is shown.
+ * With mode = 'banner' the same grid is the Alarm and Event Banner: it is set up by bannerProperties (General, Columns, statusBarButton,
+ * statusBarPanel, states, sort), has no toolbar, no column headings and no details pane, and shows only the number of rows of the setup.
  */
 @Component({
   selector: 'app-scd-scd-alarm-event-grid',
@@ -20,8 +30,10 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   @Input() public running = false;
   /** Whether the OPC UA server is connected (the first status bar panel). */
   @Input() public connected = true;
-  /** The setup (see summaryProperties below for the format); the sample is used when none is given. */
+  /** The setup (summaryProperties, or bannerProperties in banner mode); the sample is used when none is given. */
   @Input() public properties: any = null;
+  /** 'summary' (the Alarm and Event Summary) or 'banner' (the Alarm and Event Banner). */
+  @Input() public mode: 'summary' | 'banner' = 'summary';
 
   @Output() readCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() clearCompletedOutput: EventEmitter<any> = new EventEmitter();
@@ -32,6 +44,8 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   @Output() detailsToggleOutput: EventEmitter<boolean> = new EventEmitter();
   /** The row double-click action of the Behavior tab (anything but "No Action" and "Alarm Details" is left to the screen). */
   @Output() rowActionOutput: EventEmitter<{ action: string; row: SummaryRow }> = new EventEmitter();
+  /** Banner: the status bar buttons (acknowledge, run a command) and the row double-click action. */
+  @Output() actionOutput: EventEmitter<BannerAction> = new EventEmitter();
 
   /** Kept for the parent screens that send a componentConfig; the grid has nothing to take from it. */
   @Input() public set setComponentConfig_Input(_config: any) { /* nothing to take */ }
@@ -53,19 +67,39 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   private firstRead = true;
   private blinkOn = true;
   private blinkTimer: any = null;
+  /** Banner: the bell is on (Audible Sound Enabled / Disabled buttons). */
+  public audible = true;
+  private audios: HTMLAudioElement[] = [];
+  /** Banner: alarms the operator shelved, with the time they come back. */
+  private shelvedUntil = new Map<string, number>();
+  private shelveTimers: any[] = [];
 
-  private get props(): any { return this.properties ?? this.sample; }
+  private bannerCache: { source: any; props: any } | null = null;
+  public get isBanner(): boolean { return this.mode === 'banner'; }
+  /** The setup of the banner as it was given (General, Columns, ...). */
+  public get bannerSetup(): any { return this.properties ?? bannerProperties; }
+  private get props(): any {
+    if (this.isBanner) {
+      const source = this.bannerSetup;
+      if (this.bannerCache?.source !== source) {
+        this.bannerCache = { source, props: bannerToGridProps(source) };
+      }
+      return this.bannerCache.props;
+    }
+    return this.properties ?? this.sample;
+  }
+  /** Banner: the number of rows that show at once (General tab). */
+  public get bannerRows(): number { return bannerRowCount(this.bannerSetup); }
   public get appearance(): any { return this.props.appearance ?? {}; }
   public get behavior(): any { return this.props.behavior ?? {}; }
   private yes(value: any, fallback = true): boolean { return value === undefined || value === null || value === '' ? fallback : String(value).toUpperCase().startsWith('Y'); }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['properties']) {
+    if (changes['properties'] || changes['mode']) {
       this.detailsShown = this.yes(this.appearance.DETAILS_PANE_DISPLAYED);
       this.detailsToggleOutput.emit(this.detailsShown);
     }
-    if (changes['alarms'] || changes['running'] || changes['properties']) {
-      console.log ("changes received")
+    if (changes['alarms'] || changes['running'] || changes['properties'] || changes['mode']) {
       this.read();
     }
     if (changes['running']) {
@@ -75,6 +109,8 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
 
   ngOnDestroy(): void {
     this.stopBlink();
+    this.shelveTimers.forEach(t => clearTimeout(t));
+    this.silenceAll();
   }
 
   private startBlink(): void {
@@ -111,8 +147,12 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     }
     for (const row of fresh) {
       const sound = String(this.stateConfig(this.stateTypeOf[row.stateKind], row.priority)?.SOUND ?? '').trim();
-      if (sound && typeof Audio !== 'undefined') {
-        try { void new Audio(sound).play().catch(() => undefined); } catch { /* no sound */ }
+      if (sound && this.audible && typeof Audio !== 'undefined') {
+        try {
+          const audio = new Audio(sound);
+          this.audios.push(audio);
+          void audio.play().catch(() => undefined);
+        } catch { /* no sound */ }
         break;
       }
     }
@@ -145,7 +185,8 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
           tip: c.TOOLTIP || String(c.SHOW_COLUMN_FIELD),
           width: Number(c.WIDTH) || 100,
           align: String(c.ALIGN || 'Left').toLowerCase(),
-          format: String(c.FORMAT || '')
+          format: String(c.FORMAT || ''),
+          image: svgImage(c.IMAGE_ICON)
         };
       })
       .filter(col => col.key);
@@ -165,35 +206,36 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   public get showStatusBar(): boolean { return this.yes(this.appearance.STATUS_BAR_DISPLAYED); }
 
   /** The panels of the status bar (the StatusBar tab): the ones set to Y, in their order, with their count. */
-  public get statusItems(): { key: string; icon: string; tip: string; value: number | null; color: string }[] {
+  public get statusItems(): { key: string; icon: string; image: string; tip: string; value: number | null; color: string }[] {
     const n = (kind: string): number => this.all.filter(r => r.stateKind === kind).length;
     const list: any[] = this.props.StatusBar?.data ?? this.props.statusBar?.data ?? [];
     const seen = new Set<string>();
-    const out: { key: string; icon: string; tip: string; value: number | null; color: string }[] = [];
+    const out: { key: string; icon: string; image: string; tip: string; value: number | null; color: string }[] = [];
     for (const row of [...list].sort((a, b) => Number(a.ROW_ORDER) - Number(b.ROW_ORDER))) {
       const field = String(row.SHOW_COLUMN_FIELD);
       if (seen.has(field)) { continue; }
       seen.add(field);
       if (!this.yes(row.SHOW_COLUMN_BUTTON_PANEL, false)) { continue; }
       const tip = String(row.TOOLTIP || field);
+      const image = this.isBanner ? svgImage(row.IMAGE_ICON) : '';
       if (/connect/i.test(field) && !/disconnect/i.test(field)) {
-        if (this.connected) { out.push({ key: 'connected', icon: '\u2691', tip, value: null, color: '#2e9e2e' }); }
+        if (this.connected) { out.push({ key: 'connected', icon: '\u2691', image, tip, value: null, color: '#2e9e2e' }); }
       } else if (/disconnect/i.test(field)) {
-        if (!this.connected) { out.push({ key: 'disconnected', icon: '\u2691', tip, value: null, color: '#c00000' }); }
+        if (!this.connected) { out.push({ key: 'disconnected', icon: '\u2691', image, tip, value: null, color: '#c00000' }); }
       } else if (/queue/i.test(field)) {
-        out.push({ key: 'total', icon: '#', tip, value: this.all.length, color: 'inherit' });
+        out.push({ key: 'total', icon: '#', image, tip, value: this.all.length, color: 'inherit' });
       } else if (/in alarm and unack/i.test(field)) {
-        out.push({ key: 'unack', icon: '\u{1F514}', tip, value: n('inAlarmUnack'), color: '#c00000' });
+        out.push({ key: 'unack', icon: '\u{1F514}', image, tip, value: n('inAlarmUnack'), color: '#c00000' });
       } else if (/in alarm and ack/i.test(field)) {
-        out.push({ key: 'ack', icon: '\u2713', tip, value: n('inAlarmAck'), color: '#000000' });
+        out.push({ key: 'ack', icon: '\u2713', image, tip, value: n('inAlarmAck'), color: '#000000' });
       } else if (/normal and unack/i.test(field)) {
-        out.push({ key: 'normalUnack', icon: '\u{1F514}', tip, value: n('normalUnack'), color: '#808080' });
+        out.push({ key: 'normalUnack', icon: '\u{1F514}', image, tip, value: n('normalUnack'), color: '#808080' });
       } else if (/event active/i.test(field)) {
-        out.push({ key: 'event', icon: '\u26A1', tip, value: n('event'), color: '#808080' });
+        out.push({ key: 'event', icon: '\u26A1', image, tip, value: n('event'), color: '#808080' });
       } else if (/fault/i.test(field)) {
-        out.push({ key: 'fault', icon: '\u26A0', tip, value: 0, color: '#808080' });
+        out.push({ key: 'fault', icon: '\u26A0', image, tip, value: 0, color: '#808080' });
       } else if (/ignore/i.test(field)) {
-        out.push({ key: 'ignored', icon: '?', tip, value: 0, color: '#808080' });
+        out.push({ key: 'ignored', icon: '?', image, tip, value: 0, color: '#808080' });
       }
     }
     return out;
@@ -212,7 +254,8 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
       '--head': this.yes(a.COLUMN_HEADINGS_DISPLAYED) ? 'table-header-group' : 'none',
       '--rowff': fontStyle(a.FONT_RT)['font-family'] ?? 'inherit',
       '--rowfs': fontStyle(a.FONT_RT)['font-size'] ?? 'inherit',
-      '--toolpx': `${this.toolbarIconSize}px`
+      '--toolpx': `${this.toolbarIconSize}px`,
+      '--rowh': this.isBanner ? '24px' : 'auto'
     };
   }
 
@@ -349,7 +392,10 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
 
   private recompute(): void {
     const find = this.findText.trim().toLowerCase();
+    const now = Date.now();
     let rows = this.all.filter(r => {
+      if (this.isBanner && !this.stateShown(r)) { return false; }
+      if ((this.shelvedUntil.get(r.ALARM_ID) ?? 0) > now) { return false; }
       if (this.filterMode === 'unack' && !r.stateKind.endsWith('Unack')) { return false; }
       if (this.filterMode === 'ack' && !r.stateKind.endsWith('Ack')) { return false; }
       if (this.filterMode === 'inAlarm' && !r.stateKind.startsWith('inAlarm')) { return false; }
@@ -391,6 +437,122 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     return { total, unack, ack: this.all.filter(r => r.stateKind.endsWith('Ack')).length };
   }
 
+  // ---- banner: states shown, icons, status bar buttons ----
+
+  /** States tab "Show event type": a state that is not ticked is not shown (the banner). */
+  private stateShown(row: SummaryRow): boolean {
+    const type = this.stateTypeOf[row.stateKind];
+    const config = (this.props.states?.data ?? []).find((s: any) => s.EVENT_TYPE === type);
+    return !config || this.yes(config.SHOW_EVENT_TYPE, true);
+  }
+
+  /** The icon of the alarm state of a row (the States tab), else the one of the column. */
+  public stateImage(row: SummaryRow, col: any): string {
+    const type = this.stateTypeOf[row.stateKind];
+    const config = (this.props.states?.data ?? []).find((s: any) => s.EVENT_TYPE === type && s.IMAGE_ICON);
+    return svgImage(config?.IMAGE_ICON) || col.image;
+  }
+
+  /** The size of the icons of the status bar (General tab "Button size"). */
+  public get buttonSize(): number {
+    return Number(/(\d+)\s*x/i.exec(String(this.appearance.ICON_SIZE_STATUS_BAR))?.[1]) || 16;
+  }
+
+  public get selectedRow(): SummaryRow | null {
+    return this.all.find(r => r.ALARM_ID === this.selectedId) ?? null;
+  }
+
+  public clearSelection(): void {
+    this.selectedId = '';
+    this.clearCompletedOutput.emit({});
+  }
+
+  /** The buttons of the status bar (the statusBarButton tab): the ones set to Y, in their order. */
+  public get statusButtons(): { field: string; tip: string; image: string; icon: string; needsAlarm: boolean }[] {
+    const list: any[] = this.bannerSetup.statusBarButton?.data ?? [];
+    const seen = new Set<string>();
+    const icons: Record<string, string> = {
+      'Acknowledge': '\u2713', 'Acknowledge with comment': '\u270E', 'Shelve': '\u2261', 'Silence All Alarms': '\u{1F507}',
+      'Audible Sound Enabled': '\u{1F50A}', 'Audible Sound Disabled': '\u{1F507}', 'Run Alarm Command': '\u25B6',
+      'Run Alarm and Event Summary': '\u2630', 'Refresh': '\u27F3'
+    };
+    const out: { field: string; tip: string; image: string; icon: string; needsAlarm: boolean }[] = [];
+    for (const row of [...list].sort((a, b) => Number(a.ROW_ORDER) - Number(b.ROW_ORDER))) {
+      const field = String(row.SHOW_COLUMN_FIELD);
+      if (seen.has(field)) { continue; }
+      seen.add(field);
+      if (!this.yes(row.SHOW_COLUMN_BUTTON_PANEL, false)) { continue; }
+      // Only the button that tells the state of the bell shows.
+      if ((field === 'Audible Sound Enabled' && !this.audible) || (field === 'Audible Sound Disabled' && this.audible)) { continue; }
+      out.push({
+        field, tip: String(row.TOOLTIP || field), image: svgImage(row.IMAGE_ICON), icon: icons[field] ?? '',
+        needsAlarm: ['Acknowledge', 'Acknowledge with comment', 'Shelve', 'Run Alarm Command'].includes(field)
+      });
+    }
+    return out;
+  }
+
+  /** A click on a status bar button. */
+  public buttonClick(field: string): void {
+    const row = this.selectedRow;
+    switch (field) {
+      case 'Acknowledge':
+        if (row) { this.actionOutput.emit({ action: 'acknowledge', rows: [row] }); }
+        break;
+      case 'Acknowledge with comment': {
+        if (!row) { break; }
+        const comment = typeof window !== 'undefined' ? window.prompt('Comment for the acknowledge', '') : '';
+        if (comment !== null) { this.actionOutput.emit({ action: 'acknowledgeWithComment', rows: [row], comment }); }
+        break;
+      }
+      case 'Shelve': {
+        if (!row) { break; }
+        const answer = typeof window !== 'undefined' ? window.prompt('Shelve the alarm for how many minutes?', '10') : null;
+        const minutes = Number(answer);
+        if (answer !== null && Number.isFinite(minutes) && minutes > 0) { this.shelve(row, minutes); }
+        break;
+      }
+      case 'Silence All Alarms': this.silenceAll(); break;
+      case 'Audible Sound Enabled': this.audible = false; this.silenceAll(); break;
+      case 'Audible Sound Disabled': this.audible = true; break;
+      case 'Run Alarm Command':
+        if (row) { this.actionOutput.emit({ action: 'runAlarmCommand', rows: [row] }); }
+        break;
+      case 'Run Alarm and Event Summary':
+        this.actionOutput.emit({ action: 'runSummaryCommand', rows: row ? [row] : [], command: String(this.bannerSetup.General?.COMMAND ?? '') });
+        break;
+      case 'Refresh': this.refresh(); break;
+      default: break;
+    }
+  }
+
+  /** Hides an alarm for a time; it comes back by itself. */
+  public shelve(row: SummaryRow, minutes: number): void {
+    const ms = minutes * 60000;
+    this.shelvedUntil.set(row.ALARM_ID, Date.now() + ms);
+    this.shelveTimers.push(setTimeout(() => this.recompute(), ms + 50));
+    this.recompute();
+  }
+
+  /** Stops the sounds that are playing. */
+  public silenceAll(): void {
+    this.audios.forEach(a => { try { a.pause(); } catch { /* nothing playing */ } });
+    this.audios = [];
+  }
+
+  /** The row double-click action of the General tab. */
+  private bannerDoubleClick(action: string, row: SummaryRow): void {
+    if (/ack/i.test(action)) {
+      this.actionOutput.emit({ action: 'acknowledge', rows: [row] });
+    } else if (/summary/i.test(action)) {
+      this.actionOutput.emit({ action: 'runSummaryCommand', rows: [row], command: String(this.bannerSetup.General?.COMMAND ?? '') });
+    } else if (/command/i.test(action)) {
+      this.actionOutput.emit({ action: 'runAlarmCommand', rows: [row] });
+    } else {
+      this.rowActionOutput.emit({ action, row });
+    }
+  }
+
   // ---- cells ----
 
   public cell(row: SummaryRow, col: any): string {
@@ -421,7 +583,9 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     }
     this.selectedId = row.ALARM_ID;
     this.readCompletedOutput.emit(row);
-    if (/detail/i.test(action)) {
+    if (this.isBanner) {
+      this.bannerDoubleClick(action, row);
+    } else if (/detail/i.test(action)) {
       this.detailsShown = true;
       this.detailsToggleOutput.emit(true);
     } else {
@@ -1414,5 +1578,1098 @@ export const summaryProperties = {
     "ALLOW_DETAIL_PANE_HEIGHT_ADJUSTED": "Y",
     "DISPLAY_ERRORS_OPERATOR_ACTION_DIALOG": "N",
     "SHOW_OUT_OF_SCOPE_ALARM_OCCURRENCE": "Y"
+  }
+};
+
+/**
+ * The setup of the Alarm and Event Banner as it is read from the database (sample): General, Columns, statusBarButton,
+ * statusBarPanel, states and sort (the tabs of the Alarm and Event Banner Properties).
+ */
+export const bannerProperties = {
+  "General": {
+    "GENERAL_ID": 205,
+    "SHAPE_ID": 1765,
+    "BACKGROUND_COLOR": "#FFFFFF",
+    "SELECTED_ITEM_TEXT_COLOR": "#FFFFFF",
+    "SELECTED_ITEM_BACKGROUND_COLOR": "#00008B",
+    "FONT_AL": "",
+    "NUMBER_OF_ROWS": "3",
+    "ICON_STYLE": "Classic",
+    "ROW_DOUBLE_CLICK_ACTION": "No Action",
+    "FONT_SB": "Arial",
+    "BUTTON_SIZE": "Small",
+    "SAMPLE": "",
+    "SHOW_TOOLTIPS": "Y",
+    "HIDE_BAR": "N",
+    "COMMAND": "",
+    "COMMAND_BUTTON": "",
+    "DISPLAY_ERROR_OPERATOR_ACTIONS_DIALOG": "Y",
+    "MAINTAIN_SELECTION_FOCUS_LOST": "Y"
+  },
+  "Columns": {
+    "data": [
+      {
+        "COLUMN_ID": 6231,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Priority",
+        "HEADING_TEXT": "",
+        "WIDTH": 25,
+        "ALIGN": "Left",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"40,4 76,40 40,76 4,40\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"4\" stroke-linejoin=\"round\" /><circle cx=\"40\" cy=\"56\" r=\"3.5\" fill=\"#000000\" /><rect x=\"37\" y=\"24\" width=\"6\" height=\"26\" rx=\"3\" ry=\"3\" fill=\"#000000\" /></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6232,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Number",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Security",
+        "HEADING_TEXT": "",
+        "WIDTH": 40,
+        "ALIGN": "Left",
+        "FORMAT": "Number",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "800",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6233,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm State",
+        "HEADING_TEXT": "",
+        "WIDTH": 25,
+        "ALIGN": "Left",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6234,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Event Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6235,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "In Alarm Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6236,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Acknowledge Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6237,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Date",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Out of Alarm Time",
+        "HEADING_TEXT": "",
+        "WIDTH": 165,
+        "ALIGN": "Left",
+        "FORMAT": "Short Date + Time",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MM/DD/YYYY hh:mm:ss",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6238,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 8,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Area",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "/Process Area 1/Premix",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6239,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 9,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Server Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "Premix Main Server",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6240,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 10,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Group",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "Group1.SubGroup1",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6241,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 11,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Right",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "[Line1Controller]Program:Line1Program.MixingTank1",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6242,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 12,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Alarm Short Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 180,
+        "ALIGN": "Right",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "MixingTank1",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6243,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 14,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Condition Name",
+        "HEADING_TEXT": "",
+        "WIDTH": 80,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "H|H|",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6244,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 14,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Text",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Message",
+        "HEADING_TEXT": "",
+        "WIDTH": 340,
+        "ALIGN": "Left",
+        "FORMAT": "Text",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "Mixing Tak1 level near capacity",
+        "TOOLTIP": ""
+      },
+      {
+        "COLUMN_ID": 6245,
+        "SHAPE_ID": 1764,
+        "ROW_ORDER": 15,
+        "ALARM_TYPE": "Banner",
+        "ROW_TYPE": "Number",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Alarm Count",
+        "HEADING_TEXT": "",
+        "WIDTH": 40,
+        "ALIGN": "Left",
+        "FORMAT": "Number",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "5",
+        "TOOLTIP": ""
+      }
+    ],
+    "total": 15
+  },
+  "statusBarButton": {
+    "data": [
+      {
+        "COLUMN_ID": 6417,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Acknowledge",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Acknowledge the selected alarm."
+      },
+      {
+        "COLUMN_ID": 6418,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Acknowledge",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Acknowledge the selected alarm."
+      },
+      {
+        "COLUMN_ID": 6419,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Acknowledge with comment",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 10 L70 10 L70 70 L10 70 Z\" fill=\"#FFD700\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 40 L35 53 L60 25\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26 42 L36 51 L56 29\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Acknowledge the selected alarm with a comment."
+      },
+      {
+        "COLUMN_ID": 6420,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Acknowledge with comment",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 10 L70 10 L70 70 L10 70 Z\" fill=\"#FFD700\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 40 L35 53 L60 25\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26 42 L36 51 L56 29\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Acknowledge the selected alarm with a comment."
+      },
+      {
+        "COLUMN_ID": 6421,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Shelve",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"100\" height=\"80\" viewBox=\"0 0 100 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 60 L90 60 L82 46 L18 46 Z\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M10 34 L90 34 L82 20 L18 20 Z\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Shelve selected alarm for specific time."
+      },
+      {
+        "COLUMN_ID": 6422,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Shelve",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"100\" height=\"80\" viewBox=\"0 0 100 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10 60 L90 60 L82 46 L18 46 Z\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M10 34 L90 34 L82 20 L18 20 Z\" fill=\"#FF8C00\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Shelve selected alarm for specific time."
+      },
+      {
+        "COLUMN_ID": 6423,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Silence All Alarms",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"120\" height=\"140\" viewBox=\"0 0 120 140\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 20 C38 20 32 34 32 50 L32 70 C32 76 28 78 21 82 L79 82 C72 78 68 76 68 70 L68 50 C68 34 62 20 50 20 Z\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"4\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"90\" r=\"8\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"22\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"14\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><line x1=\"86\" y1=\"66\" x2=\"66\" y2=\"90\" stroke=\"#FF0000\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Silence all the alarms."
+      },
+      {
+        "COLUMN_ID": 6424,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Silence All Alarms",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"120\" height=\"140\" viewBox=\"0 0 120 140\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 20 C38 20 32 34 32 50 L32 70 C32 76 28 78 21 82 L79 82 C72 78 68 76 68 70 L68 50 C68 34 62 20 50 20 Z\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"4\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"90\" r=\"8\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"22\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"14\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><line x1=\"86\" y1=\"66\" x2=\"66\" y2=\"90\" stroke=\"#FF0000\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Silence all the alarms."
+      },
+      {
+        "COLUMN_ID": 6425,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Audible Sound Enabled",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"120\" height=\"140\" viewBox=\"0 0 120 140\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 20 C38 20 32 34 32 50 L32 70 C32 76 28 78 21 82 L79 82 C72 78 68 76 68 70 L68 50 C68 34 62 20 50 20 Z\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"4\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"90\" r=\"8\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"22\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M60 78 L70 90 L94 62\" fill=\"none\" stroke=\"#000000\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Audible Sound for the bell is Enabled."
+      },
+      {
+        "COLUMN_ID": 6426,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Audible Sound Enabled",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"120\" height=\"140\" viewBox=\"0 0 120 140\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 20 C38 20 32 34 32 50 L32 70 C32 76 28 78 21 82 L79 82 C72 78 68 76 68 70 L68 50 C68 34 62 20 50 20 Z\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"4\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"90\" r=\"8\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"22\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M60 78 L70 90 L94 62\" fill=\"none\" stroke=\"#000000\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Audible Sound for the bell is Enabled."
+      },
+      {
+        "COLUMN_ID": 6427,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Audible Sound Disabled",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"120\" height=\"140\" viewBox=\"0 0 120 140\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 20 C38 20 32 34 32 50 L32 70 C32 76 28 78 21 82 L79 82 C72 78 68 76 68 70 L68 50 C68 34 62 20 50 20 Z\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"4\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"90\" r=\"8\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"22\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><line x1=\"58\" y1=\"78\" x2=\"94\" y2=\"78\" stroke=\"#FFFFFF\" stroke-width=\"5\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Audible Sound for the bell is Disabled."
+      },
+      {
+        "COLUMN_ID": 6428,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Audible Sound Disabled",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"120\" height=\"140\" viewBox=\"0 0 120 140\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 20 C38 20 32 34 32 50 L32 70 C32 76 28 78 21 82 L79 82 C72 78 68 76 68 70 L68 50 C68 34 62 20 50 20 Z\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"4\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"90\" r=\"8\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"76\" cy=\"78\" r=\"22\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><line x1=\"58\" y1=\"78\" x2=\"94\" y2=\"78\" stroke=\"#FFFFFF\" stroke-width=\"5\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Audible Sound for the bell is Disabled."
+      },
+      {
+        "COLUMN_ID": 6429,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Run Alarm Command",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"15\" width=\"60\" height=\"10\" rx=\"3\" ry=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"2\"/><rect x=\"10\" y=\"25\" width=\"60\" height=\"65\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M40 38 C34 38 30 44 30 52 L30 62 C30 65 28 66 25 68 L55 68 C52 66 50 65 50 62 L50 52 C50 44 46 38 40 38 Z\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"35\" r=\"2.5\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"72\" r=\"4\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"2\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Run the alarm command associated with the selected alarm."
+      },
+      {
+        "COLUMN_ID": 6430,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Run Alarm Command",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"15\" width=\"60\" height=\"10\" rx=\"3\" ry=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"2\"/><rect x=\"10\" y=\"25\" width=\"60\" height=\"65\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M40 38 C34 38 30 44 30 52 L30 62 C30 65 28 66 25 68 L55 68 C52 66 50 65 50 62 L50 52 C50 44 46 38 40 38 Z\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"35\" r=\"2.5\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"2\"/><circle cx=\"40\" cy=\"72\" r=\"4\" fill=\"#00AA00\" stroke=\"#000000\" stroke-width=\"2\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Run the alarm command associated with the selected alarm."
+      },
+      {
+        "COLUMN_ID": 6431,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 8,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Run Alarm and Event Summary",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"15\" width=\"60\" height=\"10\" rx=\"3\" ry=\"3\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"2\"/><rect x=\"10\" y=\"25\" width=\"60\" height=\"65\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M44 38 C38 38 34 44 34 52 L34 62 C34 65 32 66 29 68 L59 68 C56 66 54 65 54 62 L54 52 C54 44 50 38 44 38 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"44\" cy=\"35\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"2\"/><circle cx=\"44\" cy=\"72\" r=\"4\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M16 55 L24 65 L36 48\" fill=\"none\" stroke=\"#000000\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Run alarm and event summary command."
+      },
+      {
+        "COLUMN_ID": 6432,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 8,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Run Alarm and Event Summary",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"15\" width=\"60\" height=\"10\" rx=\"3\" ry=\"3\" fill=\"#808080\" stroke=\"#000000\" stroke-width=\"2\"/><rect x=\"10\" y=\"25\" width=\"60\" height=\"65\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M44 38 C38 38 34 44 34 52 L34 62 C34 65 32 66 29 68 L59 68 C56 66 54 65 54 62 L54 52 C54 44 50 38 44 38 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"44\" cy=\"35\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"2\"/><circle cx=\"44\" cy=\"72\" r=\"4\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"2\"/><path d=\"M16 55 L24 65 L36 48\" fill=\"none\" stroke=\"#000000\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Run alarm and event summary command."
+      },
+      {
+        "COLUMN_ID": 6433,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 9,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Refresh",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M52 20 A20 20 0 0 0 28 20\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"7\" stroke-linecap=\"round\"/><polygon points=\"52,10 52,30 64,20\" fill=\"#00AA00\"/><path d=\"M28 60 A20 20 0 0 0 52 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"7\" stroke-linecap=\"round\"/><polygon points=\"28,70 28,50 16,60\" fill=\"#00AA00\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Refresh alarm list."
+      },
+      {
+        "COLUMN_ID": 6434,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 9,
+        "ALARM_TYPE": "Status Bar Button",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Refresh",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M52 20 A20 20 0 0 0 28 20\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"7\" stroke-linecap=\"round\"/><polygon points=\"52,10 52,30 64,20\" fill=\"#00AA00\"/><path d=\"M28 60 A20 20 0 0 0 52 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"7\" stroke-linecap=\"round\"/><polygon points=\"28,70 28,50 16,60\" fill=\"#00AA00\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Refresh alarm list."
+      }
+    ],
+    "total": 18
+  },
+  "statusBarPanel": {
+    "data": [
+      {
+        "COLUMN_ID": 6399,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Server Status Connectd",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" />  <!-- Green light (only the active one is shown bright) --><circle cx=\"20\" cy=\"60\" r=\"10\" fill=\"#00FF00\" /></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Connected"
+      },
+      {
+        "COLUMN_ID": 6400,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 1,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Server Status Connectd",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" />  <!-- Green light (only the active one is shown bright) --><circle cx=\"20\" cy=\"60\" r=\"10\" fill=\"#00FF00\" /></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Connected"
+      },
+      {
+        "COLUMN_ID": 6401,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Server Status Disconnectd",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" /><circle cx=\"20\" cy=\"20\" r=\"10\" fill=\"#FF0000\" /></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Disconnectd"
+      },
+      {
+        "COLUMN_ID": 6402,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 2,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "N",
+        "SHOW_COLUMN_FIELD": "Server Status Disconnectd",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"80\" viewBox=\"0 0 40 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"5\" y=\"5\" width=\"30\" height=\"70\" rx=\"8\" ry=\"8\" fill=\"#000000\" /><circle cx=\"20\" cy=\"20\" r=\"10\" fill=\"#FF0000\" /></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Disconnectd"
+      },
+      {
+        "COLUMN_ID": 6403,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm Queue",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Indicates if the limitexceeded 2000 events or if a refresh should be performed"
+      },
+      {
+        "COLUMN_ID": 6404,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 3,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm Queue",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "",
+        "IMAGE_ICON": "",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Indicates if the limitexceeded 2000 events or if a refresh should be performed"
+      },
+      {
+        "COLUMN_ID": 6405,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "In Alarm and Unacknowledged",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of In Alarm and Unacknowledged alarms"
+      },
+      {
+        "COLUMN_ID": 6406,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 4,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "In Alarm and Unacknowledged",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of In Alarm and Unacknowledged alarms"
+      },
+      {
+        "COLUMN_ID": 6407,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "In Alarm and Acknowledged",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 6 C33 6 29 14 29 24 L29 35 C29 38 27 40 23 41 L57 41 C53 40 51 38 51 35 L51 24 C51 14 47 6 40 6 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"3\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"4.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of In Alarm and Acknowledged alarms"
+      },
+      {
+        "COLUMN_ID": 6408,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 5,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "In Alarm and Acknowledged",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 6 C33 6 29 14 29 24 L29 35 C29 38 27 40 23 41 L57 41 C53 40 51 38 51 35 L51 24 C51 14 47 6 40 6 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"3\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"4.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of In Alarm and Acknowledged alarms"
+      },
+      {
+        "COLUMN_ID": 6409,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Normal and Unacknowledged alarms",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of Normal and Unacknowledged alarms"
+      },
+      {
+        "COLUMN_ID": 6410,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 6,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Normal and Unacknowledged alarms",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of Normal and Unacknowledged alarms"
+      },
+      {
+        "COLUMN_ID": 6411,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Event Active",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 5 L15 45 L37.5 45 L30 75 L65 35 L42.5 35 L50 5 Z\" fill=\"#000000\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of Event Active alarms"
+      },
+      {
+        "COLUMN_ID": 6412,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 7,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Event Active",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 5 L15 45 L37.5 45 L30 75 L65 35 L42.5 35 L50 5 Z\" fill=\"#000000\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of Event Active alarms"
+      },
+      {
+        "COLUMN_ID": 6413,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 8,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm Fault",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"40\" cy=\"40\" r=\"36\" fill=\"#FFD700\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M30 30 C30 22 36 18 40 18 C46 18 52 22 52 30 C52 36 47 38 43 42 C41 44 40 46 40 50\" fill=\"none\" stroke=\"#000000\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"60\" r=\"4\" fill=\"#000000\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of faults for all items"
+      },
+      {
+        "COLUMN_ID": 6414,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 8,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Alarm Fault",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"40\" cy=\"40\" r=\"36\" fill=\"#FFD700\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M30 30 C30 22 36 18 40 18 C46 18 52 22 52 30 C52 36 47 38 43 42 C41 44 40 46 40 50\" fill=\"none\" stroke=\"#000000\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"60\" r=\"4\" fill=\"#000000\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Number of faults for all items"
+      },
+      {
+        "COLUMN_ID": 6415,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 9,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Ignore Unknown Messages",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"200\" height=\"120\" viewBox=\"0 0 200 120\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"20\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M10 23 L45 48 L80 23\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"50\" y=\"35\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M50 38 L85 63 L120 38\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"60\" r=\"19\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><line x1=\"83\" y1=\"60\" x2=\"117\" y2=\"60\" stroke=\"#FFFFFF\" stroke-width=\"4\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Ignore Unknown alarm messages"
+      },
+      {
+        "COLUMN_ID": 6416,
+        "SHAPE_ID": 1767,
+        "ROW_ORDER": 9,
+        "ALARM_TYPE": "Status Bar Panel",
+        "ROW_TYPE": "Icon",
+        "SHOW_COLUMN_BUTTON_PANEL": "Y",
+        "SHOW_COLUMN_FIELD": "Ignore Unknown Messages",
+        "HEADING_TEXT": "",
+        "WIDTH": "",
+        "ALIGN": "",
+        "FORMAT": "Icon",
+        "IMAGE_ICON": "<svg width=\"200\" height=\"120\" viewBox=\"0 0 200 120\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"20\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M10 23 L45 48 L80 23\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"50\" y=\"35\" width=\"70\" height=\"50\" rx=\"3\" ry=\"3\" fill=\"#FFFFFF\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M50 38 L85 63 L120 38\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"60\" r=\"19\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><line x1=\"83\" y1=\"60\" x2=\"117\" y2=\"60\" stroke=\"#FFFFFF\" stroke-width=\"4\"/></svg>",
+        "CAPTION": "",
+        "SAMPLE": "",
+        "TOOLTIP": "Ignore Unknown alarm messages"
+      }
+    ],
+    "total": 18
+  },
+  "states": {
+    "data": [
+      {
+        "STATE_ID": 1755,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "EVENT_TYPE": "In Alarm Unacknowledged",
+        "PRIORITY": "Urgent",
+        "TEXT_COLOR": "#D70040",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "Y",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 almost empty"
+      },
+      {
+        "STATE_ID": 1756,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "High",
+        "TEXT_COLOR": "#FF8C00",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 level low"
+      },
+      {
+        "STATE_ID": 1757,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Medium",
+        "TEXT_COLOR": "#FFD580",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 valve 1 close time exceeded"
+      },
+      {
+        "STATE_ID": 1758,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Low",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 level less than 0."
+      },
+      {
+        "STATE_ID": 1759,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"100\" viewBox=\"0 0 80 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 6 C33 6 29 14 29 24 L29 35 C29 38 27 40 23 41 L57 41 C53 40 51 38 51 35 L51 24 C51 14 47 6 40 6 Z\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"3\" r=\"2.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"46\" r=\"4.5\" fill=\"#FF0000\" stroke=\"#000000\" stroke-width=\"3\"/><path d=\"M15 78 L32 95 L65 60\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 80 L33 92 L60 65\" fill=\"none\" stroke=\"#00AA00\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+        "EVENT_TYPE": "In Alarm Acknowledged",
+        "PRIORITY": "Urgent",
+        "TEXT_COLOR": "#D70040",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "Y",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 almost empty"
+      },
+      {
+        "STATE_ID": 1760,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "High",
+        "TEXT_COLOR": "#FF8C00",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 level low"
+      },
+      {
+        "STATE_ID": 1761,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Medium",
+        "TEXT_COLOR": "#FFD580",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 valve 1 close time exceeded"
+      },
+      {
+        "STATE_ID": 1762,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Low",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 level less than 0."
+      },
+      {
+        "STATE_ID": 1763,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M40 12 C31 12 26 22 26 34 L26 48 C26 52 23 54 18 56 L62 56 C57 54 54 52 54 48 L54 34 C54 22 49 12 40 12 Z\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"8\" r=\"3\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/><circle cx=\"40\" cy=\"62\" r=\"6\" fill=\"#ADD8E6\" stroke=\"#000000\" stroke-width=\"3\"/></svg>",
+        "EVENT_TYPE": "Normal Unacknowledged",
+        "PRIORITY": "Urgent",
+        "TEXT_COLOR": "#D70040",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "Y",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 almost empty"
+      },
+      {
+        "STATE_ID": 1764,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "High",
+        "TEXT_COLOR": "#FF8C00",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 level low"
+      },
+      {
+        "STATE_ID": 1765,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Medium",
+        "TEXT_COLOR": "#FFD580",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 valve 1 close time exceeded"
+      },
+      {
+        "STATE_ID": 1766,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "",
+        "IMAGE_ICON": "",
+        "EVENT_TYPE": "",
+        "PRIORITY": "Low",
+        "TEXT_COLOR": "#3A753A",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "N",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 level less than 0."
+      },
+      {
+        "STATE_ID": 1767,
+        "SHAPE_ID": 1764,
+        "SHOW_EVENT_TYPE": "Y",
+        "IMAGE_ICON": "<svg width=\"80\" height=\"80\" viewBox=\"0 0 80 80\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 5 L15 45 L37.5 45 L30 75 L65 35 L42.5 35 L50 5 Z\" fill=\"#000000\"/></svg>",
+        "EVENT_TYPE": "Event Active",
+        "PRIORITY": "Event",
+        "TEXT_COLOR": "#57B9FF",
+        "BACKGROUND_COLOR": "#FFFFFF",
+        "BLINK": "Y",
+        "SOUND": "N",
+        "SAMPLE": "Mixing Tank1 Filling"
+      }
+    ],
+    "total": 13
+  },
+  "sort": {
+    "SORT_ID": 12,
+    "SHAPE_ID": 1764,
+    "SORT_BY_FIELD": "Event Time",
+    "SORT_BY_FIELD_ASC_DESC": "ASC",
+    "THEN_BY": "none",
+    "THEN_BY_FIELD_ASC_DESC": "ASC",
+    "THEN_BY_2": "none",
+    "THEN_BY_2_FIELD_ASC_DESC": "ASC"
   }
 };
