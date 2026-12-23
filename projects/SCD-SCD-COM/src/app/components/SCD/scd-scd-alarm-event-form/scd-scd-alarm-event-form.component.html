@@ -4,5 +4,5 @@
       <div class="line" *ngFor="let item of column"><b>{{ item.label }}</b><span>{{ item.value }}</span></div>
     </div>
   </ng-container>
-  <ng-template #none><span class="hint">Click an alarm to see its details.</span></ng-template>
+  <ng-template #none><span class="hint" data-details-hint>{{ mode === 'log' ? 'No message selected.' : 'Click an alarm to see its details.' }}</span></ng-template>
 </div>

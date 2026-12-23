@@ -402,12 +402,18 @@
 //   }
 // }
 
-.target-box {
+
+.diagram-stage {
   position: relative;
+  width: 100%;
+  min-width: 800px;
+  max-width: 100%;
+  height: 75vh;
+  min-height: 500px;
+  overflow: hidden;
   background: var(--display-bg, #fafafa);
 
   &.insert-shape-active {
-    // Ensure the Kendo diagram & all its SVG children use our cursor
     kendo-diagram,
     .k-diagram,
     .k-diagram-surface,
@@ -416,28 +422,28 @@
       cursor: inherit !important;
     }
   }
-}
 
-.target-box.grid-visible {
-  background-color: var(--display-bg, #fafafa) !important;
-  background-image:
-    linear-gradient(to right, rgba(100, 110, 125, 0.20) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(100, 110, 125, 0.20) 1px, transparent 1px) !important;
-  background-size: 20px 20px !important;
-}
+  &.grid-visible {
+    background-color: var(--display-bg, #fafafa) !important;
+    background-image:
+      linear-gradient(to right, rgba(100, 110, 125, 0.20) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(100, 110, 125, 0.20) 1px, transparent 1px) !important;
+    background-size: 20px 20px !important;
 
-.target-box.grid-visible kendo-diagram,
-.target-box.grid-visible .k-diagram {
-  background-color: transparent !important;
-}
+    kendo-diagram,
+    .k-diagram {
+      background-color: transparent !important;
+    }
+  }
 
-.diagram-stage.freehand-active {
-  cursor: crosshair;
-  touch-action: none;
-}
+  &.freehand-active {
+    cursor: crosshair;
+    touch-action: none;
 
-.diagram-stage.freehand-active kendo-diagram {
-  pointer-events: none;
+    kendo-diagram {
+      pointer-events: none;
+    }
+  }
 }
 
 /* The stage is the coordinate space for the live FreeHand SVG preview. */
@@ -521,33 +527,10 @@
       
     }
 
-.summary-window-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
 
-  overflow:hidden;
-  pointer-events: none;
-  z-index: 1000;
-}
-
-.summary-window-overlay kendo-window {
-  position: absolute !important;
-  pointer-events: auto;
-}
-
-
-/* The window buttons of the Summary: the Kendo icon font is not loaded in this app, so the icons are drawn as symbols. */
-:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon { display: inline-block; width: 16px; text-align: center; font-family: Arial, sans-serif; font-size: 16px; line-height: 1; }
-:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-window-minimize::before { content: "\2013"; }
-:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-window::before { content: "\25A1"; }
-:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-window-restore::before { content: "\29C9"; }
-:host ::ng-deep kendo-window.summary-window .k-window-titlebar-action kendo-icon.k-i-close::before { content: "\2715"; }
-:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon { display: inline-block; width: 16px; text-align: center; font-family: Arial, sans-serif; font-size: 16px; line-height: 1; }
-:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-window-minimize::before { content: "\2013"; }
-:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-window::before { content: "\25A1"; }
-:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-window-restore::before { content: "\29C9"; }
-:host ::ng-deep kendo-window.banner-window .k-window-titlebar-action kendo-icon.k-i-close::before { content: "\2715"; }
-:host ::ng-deep kendo-window.banner-window .k-window-content { padding: 0; overflow: hidden; }
+.scripts-group { flex-wrap: wrap; align-items: flex-start; flex: 1 1 100%; }
+.script-text { flex: 1 1 420px; min-width: 260px; font-family: Consolas, monospace; font-size: 13px; resize: vertical; }
+.script-help { flex: 1 1 100%; font-size: 12px; color: #6b7280; }
+.edit-mode { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+/* The component that takes the place of a Summary, Banner or Log Viewer shape while the display runs. */
+.alarm-view { position: absolute; z-index: 20; box-sizing: border-box; overflow: hidden; background: #ffffff; border: 1px solid #555555; }

@@ -305,7 +305,7 @@ public disableTHEN_BY_2_FIELD_ASC_DESC = false;
   get f():any { return this.form.controls; }
   public formRec;
    async callBackFunction(data:any) {
-    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:", JSON.stringify(data));
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:lkpArrSORT_BY_FIELD:", JSON.stringify(this.lkpArrSORT_BY_FIELD_ASC_DESC));
      this.form.markAllAsTouched()
     setTimeout(() => {
       this.formValidationChangedOutput.emit(this.form.valid)

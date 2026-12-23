@@ -1,4 +1,4 @@
- :host { display: block; height: 100%; }
+:host { display: block; height: 100%; }
 .summary { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #fff; }
 .master { flex: 1 1 0; min-height: 0; }
 .detail { flex: 0 0 auto; min-height: 60px; border-top: 2px solid #0e8a8a; overflow: hidden; }
@@ -7,3 +7,17 @@
 .summary-status .count b { font-weight: 600; }
 
 .splitter { flex: 0 0 5px; cursor: row-resize; background: #0e8a8a; }
+.summary-status .panel { padding: 0 10px; border-left: 1px solid #b0b0b0; }
+.summary-status .panel:first-child { border-left: none; padding-left: 0; }
+
+/* banner mode: the list has the height of its rows, then the status bar with its buttons */
+.summary.is-banner { height: auto; outline: none; }
+.master.list { flex: 0 0 auto; overflow: hidden; }
+.banner-status { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 2px 8px; border-top: 1px solid #b0b0b0; background: #d4d0c8; font: 12px Arial, sans-serif; }
+.banner-status .grow { flex: 1; }
+.banner-status .panel { display: inline-flex; align-items: center; gap: 4px; }
+.banner-status .panel b { font-weight: 600; }
+.banner-status .status-img { width: auto; display: block; }
+.banner-status .status-button { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; padding: 1px 4px; border: 1px solid transparent; background: transparent; cursor: pointer; border-radius: 3px; font-size: 14px; }
+.banner-status .status-button:hover:not([disabled]) { border-color: #888; background: rgba(0, 0, 0, 0.06); }
+.banner-status .status-button[disabled] { opacity: 0.4; cursor: default; }

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { SortDescriptor } from '@progress/kendo-data-query';
-import { SUMMARY_FIELDS, SummaryRow, bannerRowCount, bannerToGridProps, fontStyle, formatSummaryTime, safeColor, summaryRowOf, svgImage } from '../scd-alarm-event-summary/summary-model';
+import { DisplayFilter, LOG_FIELDS, SUMMARY_FIELDS, SummaryRow, bannerRowCount, bannerToGridProps, fontStyle, formatSummaryTime, logRowOf, logViewerToGridProps, parseDisplayFilters, rowMatchesFilter, safeColor, summaryRowOf, svgImage } from '../scd-alarm-event-summary/summary-model';
+import { logViewerProperties } from '../scd-alarm-event-log-viewer/log-viewer-properties';
 
 /** What a button of the banner status bar or a row double-click asks the screen to do. */
 export interface BannerAction {
@@ -32,8 +33,11 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   @Input() public connected = true;
   /** The setup (summaryProperties, or bannerProperties in banner mode); the sample is used when none is given. */
   @Input() public properties: any = null;
-  /** 'summary' (the Alarm and Event Summary) or 'banner' (the Alarm and Event Banner). */
-  @Input() public mode: 'summary' | 'banner' = 'summary';
+  /** 'summary' (the Alarm and Event Summary), 'banner' (the Alarm and Event Banner) or 'log' (the Alarm and Event Log Viewer). */
+  @Input() public mode: 'summary' | 'banner' | 'log' = 'summary';
+  /** Log Viewer: the display filters of the setup (the two queries of the Display Filters tab); they make the Filter List. */
+  @Input() public displayFilters: any[] = [];
+
 
   @Output() readCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() clearCompletedOutput: EventEmitter<any> = new EventEmitter();
@@ -46,6 +50,8 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   @Output() rowActionOutput: EventEmitter<{ action: string; row: SummaryRow }> = new EventEmitter();
   /** Banner: the status bar buttons (acknowledge, run a command) and the row double-click action. */
   @Output() actionOutput: EventEmitter<BannerAction> = new EventEmitter();
+  /** Log Viewer: the toolbar buttons that the screen carries out ('Refresh' reads the database again, 'Stop' stops reading, 'Edit Filter'). */
+  @Output() logCommandOutput: EventEmitter<string> = new EventEmitter();
 
   /** Kept for the parent screens that send a componentConfig; the grid has nothing to take from it. */
   @Input() public set setComponentConfig_Input(_config: any) { /* nothing to take */ }
@@ -75,7 +81,11 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   private shelveTimers: any[] = [];
 
   private bannerCache: { source: any; props: any } | null = null;
+  private logCache: { source: any; props: any } | null = null;
   public get isBanner(): boolean { return this.mode === 'banner'; }
+  public get isLog(): boolean { return this.mode === 'log'; }
+  /** Banner and Log Viewer draw the icons of their setup (svg) instead of the built-in ones. */
+  public get usesSetupIcons(): boolean { return this.isBanner || this.isLog; }
   /** The setup of the banner as it was given (General, Columns, ...). */
   public get bannerSetup(): any { return this.properties ?? bannerProperties; }
   private get props(): any {
@@ -85,6 +95,13 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
         this.bannerCache = { source, props: bannerToGridProps(source) };
       }
       return this.bannerCache.props;
+    }
+    if (this.isLog) {
+      const source = this.properties ?? logViewerProperties;
+      if (this.logCache?.source !== source) {
+        this.logCache = { source, props: logViewerToGridProps(source) };
+      }
+      return this.logCache.props;
     }
     return this.properties ?? this.sample;
   }
@@ -98,6 +115,13 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     if (changes['properties'] || changes['mode']) {
       this.detailsShown = this.yes(this.appearance.DETAILS_PANE_DISPLAYED);
       this.detailsToggleOutput.emit(this.detailsShown);
+    }
+    if (changes['displayFilters']) {
+      this.parsedFilters = parseDisplayFilters(this.displayFilters);
+      if (this.filterMode !== 'all' && !this.parsedFilters.some(f => 'f' + f.id === this.filterMode) && this.isLog) {
+        this.filterMode = 'all';
+      }
+      this.recompute();
     }
     if (changes['alarms'] || changes['running'] || changes['properties'] || changes['mode']) {
       this.read();
@@ -131,8 +155,10 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     if (!this.running) {
       this.all = [];
     } else if (!this.frozen) {
-      this.all = (this.alarms ?? []).map(summaryRowOf);
-      this.playSounds();
+      this.all = (this.alarms ?? []).map(this.isLog ? logRowOf : summaryRowOf);
+      if (!this.isLog) {
+        this.playSounds();
+      }
     }
     this.recompute();
   }
@@ -175,7 +201,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
       .map((c: any, index: number) => ({ c, index }))
       .sort((a, b) => (Number(a.c.ROW_ORDER) - Number(b.c.ROW_ORDER)) || (a.index - b.index))
       .map(({ c }) => {
-        const key = SUMMARY_FIELDS[String(c.SHOW_COLUMN_FIELD)] ?? null;
+        const key = (this.isLog ? LOG_FIELDS : SUMMARY_FIELDS)[String(c.SHOW_COLUMN_FIELD)] ?? null;
         const icon = key === 'icon-priority' || key === 'icon-state';
         return {
           field: String(c.SHOW_COLUMN_FIELD),
@@ -201,6 +227,11 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   public readonly toolIcons: Record<string, string> = {
     'Edit Filter': '\u2699', 'Refresh': '\u27F3', 'Stop': '\u25A0', 'Find': '\u{1F50D}', 'Details Pane': '\u25A4', 'Print': '\u{1F5A8}'
   };
+
+  /** Log Viewer: the image of a toolbar button (the setup has an svg for it). */
+  public toolImage(t: any): string {
+    return this.isLog ? svgImage(t?.IMAGE_ICON) : '';
+  }
 
   public get showToolbar(): boolean { return this.yes(this.appearance.TOOLBAR_DISPLAYED); }
   public get showStatusBar(): boolean { return this.yes(this.appearance.STATUS_BAR_DISPLAYED); }
@@ -291,7 +322,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     let current = '';
     for (const s of (this.props.states?.data ?? [])) {
       if (s.EVENT_TYPE) {
-        current = String(s.EVENT_TYPE);
+        current = String(s.EVENT_TYPE).trim();
       }
       if (current === type && String(s.PRIORITY) === priority) {
         return s;
@@ -300,10 +331,14 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     return null;
   }
 
-  private readonly stateTypeOf: Record<string, string> = {
-    inAlarmUnack: 'In Alarm Unacknowledged', inAlarmAck: 'In Alarm Acknowledged',
-    normalUnack: 'Normal Unacknowledged', normalAck: 'Normal Acknowledged', event: 'Event Active'
-  };
+  /** The event type of the States tab for a state of a row (the Log Viewer calls the events "Active Event" and "Normal Event"). */
+  private get stateTypeOf(): Record<string, string> {
+    return {
+      inAlarmUnack: 'In Alarm Unacknowledged', inAlarmAck: 'In Alarm Acknowledged',
+      normalUnack: 'Normal Unacknowledged', normalAck: 'Normal Acknowledged',
+      event: this.isLog ? 'Active Event' : 'Event Active', normalEvent: 'Normal Event'
+    };
+  }
 
   /**
    * Not acknowledged alarms are red (the most urgent ones with a red background), acknowledged ones black; the colour and
@@ -313,6 +348,11 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     const a = this.appearance;
     if (row.ALARM_ID === this.selectedId) {
       return { background: safeColor(a.SELECTION_BACKGROUND_COLOR, '#57B9FF'), color: safeColor(a.SELECTION_FOREGROUND_COLOR, '#ffffff') };
+    }
+    if (this.isLog) {
+      // The States tab gives the colours of each event type and priority.
+      const logConfig = this.stateConfig(this.stateTypeOf[row.stateKind], row.priority);
+      return { background: safeColor(logConfig?.BACKGROUND_COLOR, safeColor(a.BKG_COLOR_GRID, '#ffffff')), color: safeColor(logConfig?.TEXT_COLOR, '#000000') };
     }
     const config = this.stateConfig(this.stateTypeOf[row.stateKind], row.priority);
     const bg = safeColor(config?.BACKGROUND_COLOR, safeColor(a.BKG_COLOR_GRID, '#ffffff'));
@@ -329,13 +369,27 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
 
   // ---- filter, find and sort ----
 
-  public readonly filterOptions = [
+  private readonly summaryFilters = [
     { id: 'all', label: 'Not Filtered' }, { id: 'unack', label: 'Not acknowledged' },
     { id: 'ack', label: 'Acknowledged' }, { id: 'inAlarm', label: 'In alarm' }
   ];
 
+  private parsedFilters: DisplayFilter[] = [];
+
+  /** The Filter List of the toolbar. The Log Viewer has "(No Filter)" and the display filters of its setup. */
+  public get filterOptions(): { id: string; label: string }[] {
+    return this.isLog
+      ? [{ id: 'all', label: '(No Filter)' }, ...this.parsedFilters.map(f => ({ id: 'f' + f.id, label: f.name }))]
+      : this.summaryFilters;
+  }
+
+  /** The filter that is chosen in the Filter List (Log Viewer), with its conditions. */
+  public get selectedDisplayFilter(): DisplayFilter | null {
+    return this.isLog ? (this.parsedFilters.find(f => 'f' + f.id === this.filterMode) ?? null) : null;
+  }
+
   public get filterLabel(): string {
-    return this.filterOptions.find(f => f.id === this.filterMode)?.label ?? 'Not Filtered';
+    return this.filterMode === 'all' ? 'Not Filtered' : (this.filterOptions.find(f => f.id === this.filterMode)?.label ?? 'Not Filtered');
   }
 
   public setFilter(mode: string): void {
@@ -394,12 +448,13 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     const find = this.findText.trim().toLowerCase();
     const now = Date.now();
     let rows = this.all.filter(r => {
-      if (this.isBanner && !this.stateShown(r)) { return false; }
+      if ((this.isBanner || this.isLog) && !this.stateShown(r)) { return false; }
       if ((this.shelvedUntil.get(r.ALARM_ID) ?? 0) > now) { return false; }
       if (this.filterMode === 'unack' && !r.stateKind.endsWith('Unack')) { return false; }
       if (this.filterMode === 'ack' && !r.stateKind.endsWith('Ack')) { return false; }
       if (this.filterMode === 'inAlarm' && !r.stateKind.startsWith('inAlarm')) { return false; }
-      return !find || [r.alarmName, r.message, r.conditionName, r.area, r.serverName].some(v => String(v).toLowerCase().includes(find));
+      if (this.isLog && this.filterMode !== 'all' && !rowMatchesFilter(r, this.selectedDisplayFilter)) { return false; }
+      return !find || [r.alarmName, r.message, r.conditionName, r.area, r.serverName, r.userName, r.userComment].some(v => String(v).toLowerCase().includes(find));
     });
     const user = this.userSort[0];
     const setup = this.setupSort();
@@ -409,6 +464,10 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
         if (user?.field) {
           const diff = this.compare((x.row as any)[user.field], (y.row as any)[user.field]) * (user.dir === 'desc' ? -1 : 1);
           if (diff) { return diff; }
+        } else if (this.isLog) {
+          // The log: the newest event on top (the times are ISO text, so they sort as text).
+          const newest = this.compare(y.row.eventTime, x.row.eventTime);
+          if (newest) { return newest; }
         } else {
           const rank = this.groupRank[x.row.stateKind] - this.groupRank[y.row.stateKind];
           if (rank) { return rank; }
@@ -442,14 +501,14 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   /** States tab "Show event type": a state that is not ticked is not shown (the banner). */
   private stateShown(row: SummaryRow): boolean {
     const type = this.stateTypeOf[row.stateKind];
-    const config = (this.props.states?.data ?? []).find((s: any) => s.EVENT_TYPE === type);
+    const config = (this.props.states?.data ?? []).find((s: any) => String(s.EVENT_TYPE ?? '').trim() === type);
     return !config || this.yes(config.SHOW_EVENT_TYPE, true);
   }
 
   /** The icon of the alarm state of a row (the States tab), else the one of the column. */
   public stateImage(row: SummaryRow, col: any): string {
     const type = this.stateTypeOf[row.stateKind];
-    const config = (this.props.states?.data ?? []).find((s: any) => s.EVENT_TYPE === type && s.IMAGE_ICON);
+    const config = (this.props.states?.data ?? []).find((s: any) => String(s.EVENT_TYPE ?? '').trim() === type && s.IMAGE_ICON);
     return svgImage(config?.IMAGE_ICON) || col.image;
   }
 
@@ -620,6 +679,10 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   public rowClass = (context: any): any => ({ 'summary-row': true, 'summary-selected': context?.dataItem?.ALARM_ID === this.selectedId });
 
   public toolbarClick(name: string): void {
+    if (this.isLog && (name === 'Refresh' || name === 'Stop' || name === 'Edit Filter')) {
+      // The screen reads the database; the grid only shows what it is given.
+      this.logCommandOutput.emit(name);
+    }
     switch (name) {
       case 'Refresh': this.refresh(); break;
       case 'Stop': this.stop(); break;
@@ -639,10 +702,12 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     }
     const cols = this.columns.filter(c => !c.icon);
     const esc = (t: any): string => String(t ?? '').replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch] as string));
-    const html = `<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse;font:12px Arial"><tr>${cols.map(c => `<th>${esc(c.field)}</th>`).join('')}</tr>${this.view.map(r => `<tr>${cols.map(c => `<td>${esc(this.cell(r, c))}</td>`).join('')}</tr>`).join('')}</table>`;
+    const font = this.isLog ? fontStyle(this.appearance.FONT_PRINT) : {};
+    const fontCss = font['font-family'] || font['font-size'] ? `font-family:${font['font-family'] ?? 'Arial'};font-size:${font['font-size'] ?? '12px'}` : 'font:12px Arial';
+    const html = `<table border="1" cellspacing="0" cellpadding="3" style="border-collapse:collapse;${fontCss}"><tr>${cols.map(c => `<th>${esc(c.field)}</th>`).join('')}</tr>${this.view.map(r => `<tr>${cols.map(c => `<td>${esc(this.cell(r, c))}</td>`).join('')}</tr>`).join('')}</table>`;
     const w = window.open('', '_blank', 'width=900,height=600');
     if (w) {
-      w.document.write(`<title>Alarm and Event Summary</title>${html}`);
+      w.document.write(`<title>${this.isLog ? 'Alarm and Event Log Viewer' : 'Alarm and Event Summary'}</title>${html}`);
       w.document.close();
       w.print();
     }

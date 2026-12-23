@@ -1,6 +1,9 @@
-<div class="summary" data-summary>
-  <div class="master">
-    <app-scd-scd-alarm-event-grid #grid [alarms]="alarms" [running]="running" [properties]="properties" [connected]="connected"
+<div class="summary" [class.is-banner]="isBanner" [attr.data-summary]="isBanner ? null : ''" [attr.data-banner]="isBanner ? '' : null"
+     [attr.data-log-viewer]="mode === 'log' ? '' : null" [attr.tabindex]="isBanner ? 0 : null" (focusout)="onFocusOut($event)">
+  <div class="master" [class.list]="isBanner" [style.height.px]="isBanner ? listHeight : null" [attr.data-banner-list]="isBanner ? '' : null">
+    <app-scd-scd-alarm-event-grid #grid [mode]="mode" [alarms]="alarms" [running]="running" [properties]="activeProperties" [connected]="connected" [displayFilters]="displayFilters"
+                                  (actionOutput)="actionOutput.emit($event)"
+                                  (logCommandOutput)="onLogCommand($event)"
                                   (readCompletedOutput)="readCompletedHandler($event)"
                                   (clearCompletedOutput)="clearCompletedHandler($event)"
                                   (saveCompletedOutput)="saveCompletedHandler($event)"
@@ -8,17 +11,41 @@
                                   (setComponentConfig_Output)="onComponentConfig_Output($event)">
     </app-scd-scd-alarm-event-grid>
   </div>
-  <div class="splitter" *ngIf="detailsShown && canResize" (mousedown)="startResize($event)" title="Drag to change the height of the details" data-summary-splitter></div>
-  <div class="detail" *ngIf="detailsShown" [style.flex-basis.%]="detailsHeight">
-    <app-scd-scd-alarm-event-form [detail_Input]="selected" [properties]="properties"
-                                  (formValidationChangedOutput)="formValidationChangedMD($event, 2)"
-                                  (setComponentConfig_Output)="onComponentConfig_Output($event)">
-    </app-scd-scd-alarm-event-form>
-  </div>
-  <div class="summary-status" *ngIf="grid.showStatusBar" [ngStyle]="grid.statusStyle" data-summary-status>
-    <span class="count" *ngFor="let item of grid.statusItems" [title]="item.tip" [style.color]="item.color">{{ item.icon }}<ng-container *ngIf="item.value !== null">&nbsp;<b [attr.data-summary-count]="item.key" style="color: inherit">{{ item.value }}</b></ng-container></span>
-    <span class="grow"></span>
-    <span>Filter: {{ grid.filterLabel }}</span>
-    <span>Sorted by: {{ grid.sortedBy }}</span>
-  </div>
+  <ng-container *ngIf="!isBanner">
+    <div class="splitter" *ngIf="detailsShown && canResize" (mousedown)="startResize($event)" title="Drag to change the height of the details" data-summary-splitter></div>
+    <div class="detail" *ngIf="detailsShown" [style.flex-basis.%]="detailsHeight">
+      <app-scd-scd-alarm-event-form [detail_Input]="selected" [properties]="detailProps" [mode]="mode === 'log' ? 'log' : 'summary'"
+                                    (formValidationChangedOutput)="formValidationChangedMD($event, 2)"
+                                    (setComponentConfig_Output)="onComponentConfig_Output($event)">
+      </app-scd-scd-alarm-event-form>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="grid.showStatusBar">
+    <div class="banner-status" *ngIf="isBanner" [ngStyle]="grid.statusStyle" data-banner-status>
+      <span class="panel" *ngFor="let item of grid.statusItems" [attr.title]="grid.tip(item.tip)" [style.color]="item.color" [attr.data-banner-panel]="item.key">
+        <img *ngIf="item.image; else panelIcon" class="status-img" [src]="item.image" [style.height.px]="grid.buttonSize" alt="" />
+        <ng-template #panelIcon>{{ item.icon }}</ng-template>
+        <b *ngIf="item.value !== null" [attr.data-banner-count]="item.key" style="color: inherit">{{ item.value }}</b>
+      </span>
+      <span class="grow"></span>
+      <button type="button" class="status-button" *ngFor="let b of grid.statusButtons" [attr.title]="grid.tip(b.tip)"
+              [disabled]="b.needsAlarm && !grid.selectedRow" (click)="grid.buttonClick(b.field)" [attr.data-banner-button]="b.field">
+        <img *ngIf="b.image; else buttonIcon" class="status-img" [src]="b.image" [style.height.px]="grid.buttonSize" alt="" />
+        <ng-template #buttonIcon>{{ b.icon }}</ng-template>
+      </button>
+    </div>
+    <div class="summary-status" *ngIf="!isBanner" [ngStyle]="grid.statusStyle" data-summary-status>
+      <ng-container *ngIf="mode !== 'log'; else logStatus">
+        <span class="count" *ngFor="let item of grid.statusItems" [title]="item.tip" [style.color]="item.color">{{ item.icon }}<ng-container *ngIf="item.value !== null">&nbsp;<b [attr.data-summary-count]="item.key" style="color: inherit">{{ item.value }}</b></ng-container></span>
+        <span class="grow"></span>
+        <span>Filter: {{ grid.filterLabel }}</span>
+        <span>Sorted by: {{ grid.sortedBy }}</span>
+      </ng-container>
+      <ng-template #logStatus>
+        <span class="panel" data-log-panel="events">Events: <b data-log-count>{{ grid.view.length }}</b></span>
+        <span class="panel" data-log-panel="filter">{{ grid.filterLabel }}</span>
+        <span class="panel grow" data-log-panel="note">{{ filterNote || statusNote }}</span>
+      </ng-template>
+    </div>
+  </ng-container>
 </div>

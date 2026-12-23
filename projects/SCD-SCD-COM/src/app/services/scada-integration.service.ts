@@ -174,7 +174,23 @@ export class ScadaIntegrationService {
   getAlarmsForServer(serverName: string): Alarm[] {
     return this.rawAlarmsSubject.getValue().filter(a => a.server_name === serverName);
   }
+// ============= Log (sqlite in the backend): the Angular layer only displays and emits =============
 
+  getLogEvents(params: { limit?: number; offset?: number; since?: string; until?: string; kind?: string; text?: string } = {}): Promise<{ total: number; events: any[] } | null> {
+    return this.scadaService.getLogEvents(params);
+  }
+
+  getLogConfig(): Promise<{ tags: string[]; triggers: any[] } | null> {
+    return this.scadaService.getLogConfig();
+  }
+
+  setLogConfig(config: { tags: string[]; triggers: any[] }): Promise<{ success: boolean; error?: string }> {
+    return this.scadaService.setLogConfig(config);
+  }
+
+  logOnDemand(tags?: string[]): Promise<{ success: boolean; logged?: number; skipped?: number; error?: string }> {
+    return this.scadaService.logOnDemand(tags);
+  }
   async acknowledgeAlarm(alarmId: string, comment: string = ''): Promise<boolean> {
     return this.scadaService.acknowledgeAlarm(alarmId, comment);
   }

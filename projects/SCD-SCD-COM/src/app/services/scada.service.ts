@@ -447,6 +447,47 @@ enablePolling(): void {
       return false;
     }
   }
+// ---- the log (sqlite) of the backend: the events and alarms of the Log Viewer, and the setup of the logging ----
+
+  /** The events and alarms of the log, newest first; null when the backend could not be read. */
+  async getLogEvents(params: { limit?: number; offset?: number; since?: string; until?: string; kind?: string; text?: string } = {}): Promise<{ total: number; events: any[] } | null> {
+    try {
+      const query = Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&');
+      const answer = await this.http.get<{ total: number; events: any[] }>(`${this.OPCUA_SERVER_BASE}/log/events${query ? '?' + query : ''}`).toPromise();
+      return answer && Array.isArray(answer.events) ? answer : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /** The setup of the logging: { tags: [...], triggers: [{ LOG_TRIGGER_ID, TRIGGER_OPTIONS, ... }] }; null when it could not be read. */
+  async getLogConfig(): Promise<{ tags: string[]; triggers: any[] } | null> {
+    try {
+      return (await this.http.get<{ tags: string[]; triggers: any[] }>(`${this.OPCUA_SERVER_BASE}/log/config`).toPromise()) ?? null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /** Sends a new setup of the logging (tags to log and their triggers); the answer says whether the backend took it. */
+  async setLogConfig(config: { tags: string[]; triggers: any[] }): Promise<{ success: boolean; error?: string }> {
+    try {
+      const answer: any = await this.http.put(`${this.OPCUA_SERVER_BASE}/log/config`, config).toPromise();
+      return { success: answer?.success !== false };
+    } catch (error: any) {
+      return { success: false, error: error?.error?.error || error?.message || 'The setup was not accepted' };
+    }
+  }
+
+  /** ON_DEMAND trigger: logs the current value of the tags now. */
+  async logOnDemand(tags?: string[]): Promise<{ success: boolean; logged?: number; skipped?: number; error?: string }> {
+    try {
+      const answer: any = await this.http.post(`${this.OPCUA_SERVER_BASE}/log/demand`, tags ? { tags } : {}).toPromise();
+      return { success: answer?.success !== false, logged: answer?.logged, skipped: answer?.skipped };
+    } catch (error: any) {
+      return { success: false, error: error?.error?.error || error?.message || 'Could not log on demand' };
+    }
+  }
 
   async getTagHistory(serverIdOrName: number | string, tagName: string, hours: number = 24): Promise<any[]> {
     try {

@@ -8,7 +8,7 @@
       <button *ngIf="t.SHOW_COLUMN_FIELD !== 'Filter List'" type="button" class="tool-button"
               [attr.data-summary-tool]="t.SHOW_COLUMN_FIELD" [title]="tip(t.TOOLTIP) || ''"
               [class.on]="(t.SHOW_COLUMN_FIELD === 'Stop' && frozen) || (t.SHOW_COLUMN_FIELD === 'Find' && findOpen) || (t.SHOW_COLUMN_FIELD === 'Details Pane' && detailsShown)"
-              (click)="toolbarClick(t.SHOW_COLUMN_FIELD)">{{ toolIcons[t.SHOW_COLUMN_FIELD] || t.CAPTION }}</button>
+              (click)="toolbarClick(t.SHOW_COLUMN_FIELD)"><img *ngIf="toolImage(t); else toolText" class="tool-img" [src]="toolImage(t)" [style.height.px]="toolbarIconSize" alt="" data-log-tool-icon /><ng-template #toolText>{{ toolIcons[t.SHOW_COLUMN_FIELD] || t.CAPTION }}</ng-template></button>
     </ng-container>
   </div>
   <div class="find-row" *ngIf="findOpen">
@@ -27,18 +27,18 @@
         <div class="cell" [ngStyle]="rowStyle(dataItem)" [style.text-align]="col.align" data-summary-cell
              (dblclick)="onRowDblClick(dataItem)" (contextmenu)="onRowContext($event, dataItem)">
           <ng-container *ngIf="col.key === 'icon-priority'">
-            <img *ngIf="isBanner && col.image; else priorityDiamond" class="icon-img" [src]="col.image" [title]="dataItem.priority" alt="" data-banner-icon="priority" />
+            <img *ngIf="usesSetupIcons && col.image; else priorityDiamond" class="icon-img" [src]="col.image" [title]="dataItem.priority" alt="" data-banner-icon="priority" />
             <ng-template #priorityDiamond><span class="diamond" [style.background]="priorityColor(dataItem)" [title]="dataItem.priority">!</span></ng-template>
           </ng-container>
           <ng-container *ngIf="col.key === 'icon-state'">
-            <img *ngIf="isBanner && stateImage(dataItem, col); else stateText" class="icon-img" [src]="stateImage(dataItem, col)" [title]="dataItem.stateText" alt="" data-banner-icon="state" />
+            <img *ngIf="usesSetupIcons && stateImage(dataItem, col); else stateText" class="icon-img" [src]="stateImage(dataItem, col)" [title]="dataItem.stateText" alt="" data-banner-icon="state" />
             <ng-template #stateText><span class="state-icon" [title]="dataItem.stateText">{{ dataItem.stateKind.endsWith('Unack') ? '🔔' : '✓' }}</span></ng-template>
           </ng-container>
           <ng-container *ngIf="!col.icon">{{ cell(dataItem, col) }}</ng-container>
         </div>
       </ng-template>
     </kendo-grid-column>
-    <ng-template kendoGridNoRecordsTemplate><span data-summary-empty>{{ running ? 'No alarms' : '' }}</span></ng-template>
+    <ng-template kendoGridNoRecordsTemplate><span data-summary-empty>{{ running && !isLog ? 'No alarms' : '' }}</span></ng-template>
   </kendo-grid>
 
   <div class="row-menu" *ngIf="menu" [style.left.px]="menu.x" [style.top.px]="menu.y" data-summary-menu (click)="$event.stopPropagation()">

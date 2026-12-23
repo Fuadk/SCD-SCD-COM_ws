@@ -13,6 +13,8 @@ export class ScdAlarmEventScdScdAlarmEventFormFormComponent {
   @Input() public detail_Input: SummaryRow | null | undefined = null;
   /** The setup of the summary; its Appearance tab gives the colours of the details pane. */
   @Input() public properties: any = null;
+  /** 'log' = the details pane of the Alarm and Event Log Viewer. */
+  @Input() public mode: 'summary' | 'log' = 'summary';
   @Output() formValidationChangedOutput: EventEmitter<boolean> = new EventEmitter();
   @Output() saveCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() setComponentConfig_Output: EventEmitter<any> = new EventEmitter();
@@ -32,6 +34,30 @@ export class ScdAlarmEventScdScdAlarmEventFormFormComponent {
     const r = this.detail_Input;
     if (!r) {
       return [[], []];
+    }
+    if (this.mode === 'log') {
+      return [
+        [
+          { label: 'Priority:', value: r.priority },
+          { label: 'Alarm State:', value: r.stateText },
+          { label: 'Event Time:', value: this.time(r.eventTime) },
+          { label: 'Condition Name:', value: r.conditionName },
+          { label: 'Event Source:', value: r.alarmName },
+          { label: 'Message:', value: r.message },
+          { label: 'Severity:', value: String(r.severity) }
+        ],
+        [
+          { label: 'User Name:', value: r.userName },
+          { label: 'Computer:', value: r.computer },
+          { label: 'User Comment:', value: r.userComment },
+          { label: 'Current Value:', value: r.currentValue },
+          { label: 'Limit Value Exceeded:', value: r.limitValueExceeded },
+          { label: 'Tag 1 Value:', value: r.tag1 },
+          { label: 'Area:', value: r.area },
+          { label: 'Server Name:', value: r.serverName },
+          { label: 'Group:', value: r.group }
+        ]
+      ];
     }
     return [
       [

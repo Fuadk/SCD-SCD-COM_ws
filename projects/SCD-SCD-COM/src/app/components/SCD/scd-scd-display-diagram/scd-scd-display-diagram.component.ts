@@ -44,6 +44,8 @@ import { scddisplayScdScdDisplayDiagram , componentConfigDef} from '@modeldir/mo
 import { ScadaIntegrationService, ScadaChangeEvent } from '../../../services/scada-integration.service';
 import { ServerInfo } from "../../../services/scada.service";
 import { BannerAction, bannerProperties, summaryProperties } from "../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component";
+import { logViewerProperties } from '../scd-alarm-event-log-viewer/log-viewer-properties';
+import { logViewerDisplayFilters } from '../scd-alarm-event-log-viewer/log-viewer-filters';
 import { ServerConfig } from '../../../services/scada.service';
 import {ScdAlarmEventSummaryComponent} from '../scd-alarm-event-summary/scd-alarm-event-summary.component';
 import {ScdAnimationPropertiesComponent} from '../scd-animation-properties/scd-animation-properties.component';
@@ -370,6 +372,7 @@ public disableDISPLAY_DATA = false;
     //  'pointerdown',
     //  this.onPointerDown
     //);
+    this.alarmViewTimer = setInterval(() => this.refreshAlarmViews(), 250);
     setTimeout(() => {
      // this.reapplySavedBounds();
       this.syncInspectorFromSelection();
@@ -783,6 +786,7 @@ public disableDISPLAY_DATA = false;
     this.scadaSubscriptions.forEach(subscription => subscription.unsubscribe());
     this.scadaSubscriptions = [];
     clearInterval(this.liveKeepAlive);
+    clearInterval(this.alarmViewTimer);
     clearTimeout(this.tagUpdateTimer);
     if (typeof document !== "undefined") {
       document.removeEventListener("keydown", this.polyKeyHandler, true);
@@ -2767,6 +2771,7 @@ public visualTemplate = (options: any): Group => {
     this._isEditMode = next;
     this.updateScdAnimation();
     this.applyLiveTags();
+    this.refreshAlarmViews();
     if (!was && will) {
       this.runDisplayEvent("AnimationStart");
     } else if (was && !will) {
@@ -4688,40 +4693,57 @@ public onStagePointerDown(event: PointerEvent): void {
    // ---- Button command: the Button (ACTION = Run Command) runs a commandString built with the Command Wizard ----
 
   /** The Command Wizard (commands grid + wizard) is open to add a command to the selected Button. */
-  // ---------------- Alarm and Event Summary (shapeType "Summary") ----------------
-  /** The window with the summary component (the grid of the alarms and the detail form). */
-  public summaryWindowOpen = false;
+  // ---------------- Alarm and Event Summary, Banner and Log Viewer (shapeType "Summary", "Banner", "Log Viewer") ----------------
+  // One component, app-scd-alarm-event-summary, does all three; its input "mode" says which. In Edit mode only the shape (a picture) is on the
+  // stage. While the display runs (Edit mode off) the shape is hidden and the component is shown in its place, over the same rectangle.
+
   /** The setup of the summary (appearance, columns, toolBar, states, sort, behavior); the sample until the database gives it. */
   public summaryProps: any = summaryProperties;
-  /** The alarms of the server, replaced only when they change (the window's inputs must stay the same object). */
+  /** The alarms of the server, replaced only when they change (the component's inputs must stay the same object). */
   public summaryAlarms: any[] = [];
   private summaryAlarmsKey = "[]";
+  /** The setup of the banner (General, Columns, statusBarButton, statusBarPanel, states, sort); the sample until the database gives it. */
+  public bannerProps: any = bannerProperties;
+  /** The setup of the log viewer (General, Columns, toolbar, states). */
+  public logViewerProps: any = logViewerProperties;
+  /** The display filters of the log viewer (the Display Filters tab). */
+  public logViewerFilters: any[] = logViewerDisplayFilters;
+  /** The records read from the log database (sqlite of the backend), newest first. */
+  public logViewerEvents: any[] = [];
+  /** The last panel of the status bar of the log viewer ("Reading...", "Stopped", ...). */
+  public logViewerNote = "";
+  /** The most records one read brings. */
+  public  LOG_VIEWER_LIMIT = 5000;
+  private logViewerTicket = 0;
 
-  /** The summary shows data only while the display runs (Edit mode off); in Edit mode it is empty. */
-  public get summaryRunning(): boolean {
+  /** The components that are shown now: one per Summary, Banner or Log Viewer shape, in the rectangle of its shape (empty in Edit mode). */
+  public alarmViews: { key: string; kind: "summary" | "banner" | "log"; left: number; top: number; width: number; height: number }[] = [];
+  private alarmViewsKey = "[]";
+  private alarmViewTimer: any = null;
+  private logViewerShown = false;
+  private  ALARM_VIEW_KINDS: Record<string, "summary" | "banner" | "log"> = { summary: "summary", banner: "banner", logviewer: "log" };
+
+  /** The components show data only while the display runs (Edit mode off); in Edit mode the shape is shown instead. */
+  public get alarmViewsRunning(): boolean {
     return this.scriptsRunning;
   }
 
-  /** Adds a Summary shape and opens its window. */
+  /** Adds a Summary shape: only the shape; the component takes its place when Edit mode is switched off. */
   public addSummaryShape(): void {
-    console.log("addSummaryShape")
     this.addLibraryShape("summary", { width: 520, height: 300, fillColor: "#ffffff" });
-    this.openSummaryWindow();
   }
 
-  public openSummaryWindow(): void {
-    this.refreshSummaryAlarms();
-    this.summaryWindowOpen = true;
+  /** Adds a Banner shape. */
+  public addBannerShape(): void {
+    this.addLibraryShape("banner", { width: 520, height: 110, fillColor: "#ffffff" });
   }
 
-  public closeSummaryWindow(): void {
-    this.summaryWindowOpen = false;
+  /** Adds a Log Viewer shape. */
+  public addLogViewerShape(): void {
+    this.addLibraryShape("logviewer", { width: 520, height: 300, fillColor: "#ffffff" });
   }
 
-  public get hasSummaryShape(): boolean {
-    return this.selectedShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "summary");
-  }
-
+  
   private refreshSummaryAlarms(): void {
     const key = JSON.stringify(this.currentAlarms());
     if (key !== this.summaryAlarmsKey) {
@@ -4729,43 +4751,56 @@ public onStagePointerDown(event: PointerEvent): void {
       this.summaryAlarms = JSON.parse(key);
     }
   }
-  // ---------------- Alarm and Event Banner (shapeType "Banner") ----------------
-  /** The window with the banner component (the grid of the alarms and its status bar). */
-  public bannerWindowOpen = false;
-  /** The setup of the banner (General, Columns, statusBarButton, statusBarPanel, states, sort); the sample until the database gives it. */
-  public bannerProps: any = bannerProperties;
+  /**
+   * Works out which components are shown and where: while the display runs, every Summary, Banner and Log Viewer shape is replaced by its
+   * component, over the rectangle of the shape on the stage. Called when Edit mode changes and by a short timer (the shape can be moved,
+   * the view zoomed or the window resized). The list changes only when a rectangle changes.
+   */
+  public refreshAlarmViews(): void {
+    
+    const views: this["alarmViews"] = [];
+    const stage = typeof document !== "undefined" ? document.querySelector(".diagram-stage") as HTMLElement | null : null;
 
-  /** The banner shows data only while the display runs (Edit mode off); in Edit mode it is empty. */
-  public get bannerRunning(): boolean {
-    return this.scriptsRunning;
-  }
-
-  /** Rows of the list, the status bar and the title of the window: the window is as high as the banner. */
-  public get bannerWindowHeight(): number {
-    const general = this.bannerProps?.General ?? {};
-    const rows = Math.max(1, Math.min(50, Math.floor(Number(general.NUMBER_OF_ROWS)) || 3));
-    const size = Number(/(\d+)\s*x/i.exec(String(general.BUTTON_SIZE))?.[1]) || (/large/i.test(String(general.BUTTON_SIZE)) ? 32 : /medium/i.test(String(general.BUTTON_SIZE)) ? 24 : 16);
-    const status = String(general.HIDE_BAR).toUpperCase().startsWith("Y") ? 0 : size + 12;
-    return 44 + rows * 24 + status + 4;
-  }
-
-  /** Adds a Banner shape and opens its window. */
-  public addBannerShape(): void {
-    this.addLibraryShape("banner", { width: 520, height: 110, fillColor: "#ffffff" });
-    this.openBannerWindow();
-  }
-
-  public openBannerWindow(): void {
-    this.refreshSummaryAlarms();
-    this.bannerWindowOpen = true;
-  }
-
-  public closeBannerWindow(): void {
-    this.bannerWindowOpen = false;
-  }
-
-  public get hasBannerShape(): boolean {
-    return this.selectedShapes().some(shape => this.shapeDataItem(shape)?.libraryKind === "banner");
+    console.log("Dynamic:shape:",this.alarmViewsRunning , "stage:", stage, "this.diagram:",this.diagram, )
+    if (this.alarmViewsRunning && this.diagram && stage) {
+      
+      const rect = stage.getBoundingClientRect();
+      for (const shape of (this.diagram.diagramShapes || []) as any[]) {
+        console.log("Dynamic:shape:",shape)
+        const kind = this.ALARM_VIEW_KINDS[this.shapeDataItem(shape)?.libraryKind];
+        if (!kind || typeof shape?.bounds !== "function") {
+          continue;
+        }
+        const b = shape.bounds();
+        const topLeft = this.diagram.modelToDocument(b.topLeft());
+        const bottomRight = this.diagram.modelToDocument(b.bottomRight());
+        views.push({
+          key: this.runtimeShapeId(shape) || String(views.length), kind,
+          left: Math.round(topLeft.x - (rect.left + window.scrollX)), top: Math.round(topLeft.y - (rect.top + window.scrollY)),
+          width: Math.max(1, Math.round(bottomRight.x - topLeft.x)), height: Math.max(1, Math.round(bottomRight.y - topLeft.y))
+        });
+      }
+    }
+    const key = JSON.stringify(views);
+    
+    if (key !== this.alarmViewsKey) {
+      this.alarmViewsKey = key;
+      this.alarmViews = views;
+    }
+    if (views.length) {
+      this.refreshSummaryAlarms();
+    }
+    // The Log Viewer reads the database when it appears ("Display report on start up", General tab).
+    const logShown = views.some(view => view.kind === "log");
+    if (logShown !== this.logViewerShown) {
+      this.logViewerShown = logShown;
+      this.logViewerTicket++;
+      this.logViewerEvents = [];
+      this.logViewerNote = "";
+      if (logShown && String(this.logViewerProps?.General?.DISPLAY_REPORT_ON_STARTUP ?? "Y").toUpperCase().startsWith("Y")) {
+        void this.readLogViewer();
+      }
+    }
   }
 
   /** The status bar buttons and the row double-click of the banner: acknowledge on the server, or run the command of the setup. */
@@ -4787,6 +4822,44 @@ public onStagePointerDown(event: PointerEvent): void {
   /** General tab "Display errors from operator action in a dialog". */
   private bannerShowsErrors(): boolean {
     return String(this.bannerProps?.General?.DISPLAY_ERROR_OPERATOR_ACTIONS_DIALOG ?? "Y").toUpperCase().startsWith("Y");
+  }
+  
+  /** Reads the events and alarms from the log database of the backend. */
+  public async readLogViewer(): Promise<void> {
+    const ticket = ++this.logViewerTicket;
+    this.logViewerNote = "Reading events...";
+    const answer = await this.scadaIntegration.getLogEvents({ limit: this.LOG_VIEWER_LIMIT });
+    if (ticket !== this.logViewerTicket) {
+      return;   // Stop was pressed, or the viewer was hidden or read again
+    }
+    if (!answer) {
+      this.logViewerNote = "The log could not be read (is the backend running?)";
+      return;
+    }
+    this.logViewerEvents = answer.events;
+    this.logViewerNote = answer.total > answer.events.length ? `Showing the newest ${answer.events.length} of ${answer.total}` : "";
+  }
+
+  /** The toolbar of the log viewer: Refresh reads the database again, Stop stops reading, Edit Filter. */
+  public onLogViewerCommand(command: string): void {
+    if (command === "Refresh") {
+      if (this.alarmViewsRunning) {
+        void this.readLogViewer();
+      }
+    } else if (command === "Stop") {
+      this.logViewerTicket++;
+      this.logViewerNote = "Stopped reading events from the database";
+    }
+    // Edit Filter: the component shows the condition of the chosen filter itself.
+  }
+
+  public trackAlarmView(_index: number, view: { key: string; kind: string }): string {
+    return view.kind + ":" + view.key;
+  }
+
+  /** Clicks and keys inside a component belong to it, not to the diagram under it. */
+  public keepInsideAlarmView(event: Event): void {
+    event.stopPropagation();
   }
   public commandWizardOpen = false;
   /** The last commands that were run by a Button, newest last. */
@@ -6279,6 +6352,20 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
         }
         group.append(new Rectangle({ x, y: y + h - barHeight, width: w, height: barHeight, stroke: { color: "#555555", width: 1 }, fill: { color: "#d4d0c8" } }));
         group.append(new TextBlock({ text: "Alarm and Event Banner", x: x + 8, y: y + h - barHeight + 3, fill: "#000000", fontSize: 11, fontWeight: "bold" } as any));
+        frame();
+        return true;
+      }
+      // ---------------- Alarm and Event Log Viewer: a small picture of the toolbar, the list, the details pane and the status bar ----------------
+      case "logviewer": {
+        group.append(new Rectangle({ x, y, width: w, height: h, stroke: { color: "#555555", width: 1 }, fill: { color: "#ffffff" } }));
+        const tool = Math.min(18, h / 6);
+        const status = Math.min(14, h / 8);
+        const details = Math.min(60, h / 4);
+        group.append(new Rectangle({ x, y, width: w, height: tool, stroke: { color: "#555555", width: 1 }, fill: { color: "#d4d0c8" } }));
+        group.append(new Rectangle({ x, y: y + tool, width: w, height: Math.min(16, h / 8), stroke: { color: "#555555", width: 1 }, fill: { color: "#eeeeee" } }));
+        group.append(new TextBlock({ text: "Alarm and Event Log Viewer", x: x + 8, y: y + 2, fill: "#000000", fontSize: 11, fontWeight: "bold" } as any));
+        group.append(new Rectangle({ x, y: y + h - status - details, width: w, height: details, stroke: { color: "#555555", width: 1 }, fill: { color: "#f0f0f0" } }));
+        group.append(new Rectangle({ x, y: y + h - status, width: w, height: status, stroke: { color: "#555555", width: 1 }, fill: { color: "#d4d0c8" } }));
         frame();
         return true;
       }
@@ -11208,6 +11295,7 @@ private nextInsertPosition(): { x: number; y: number } {
       wedge: "Wedge",
       summary: "Alarm and Event Summary",
       banner: "Alarm and Event Banner",
+      logviewer: "Alarm and Event Log Viewer",
       numericDisplay: "Numeric Display",
       stringDisplay: "String Display",
       timeDateDisplay: "Time and Date Display",
@@ -11677,7 +11765,8 @@ private finishPolyDrawing(): void {
         panel: () => this.addLibraryShape("panel", { width: 160, height: 100, fillColor: "#d9e8f5" }),
         wedge: () => this.addLibraryShape("wedge", { width: 140, height: 140, fillColor: "#d9e8f5" }),
         summary: () => this.addSummaryShape(),
-        banner: () => this.addBannerShape()
+        banner: () => this.addBannerShape(),
+        logviewer: () => this.addLogViewerShape()
       },
       button: new Proxy({} as Record<string, () => void>, {
         get: (_target, name: string) => () => this.addButtonShape(name)
@@ -12142,10 +12231,7 @@ console.log("populateshapeAttributes:options:",{...options})
         fontSize: 15
       };
     }
-    if (kind == "summary")
-      this.openSummaryWindow();
-    if (kind == "banner")
-      this.openBannerWindow();
+    
     (this.shapes as any[]).push(model);
     const runtime = this.diagram.addShape(model, true);
     this.diagram.deselect();
@@ -14199,7 +14285,7 @@ private applySelectedRichTextFormatting(
     'Alarms and Events': 'list',
     'Banner': 'banner',
     'Status Explorer': 'statusExplorer',
-    'Log Viewer': 'logViewer',
+    'Log Viewer': 'logviewer',
     'Summary': 'summary',
 
     'Symbol': 'symbol',

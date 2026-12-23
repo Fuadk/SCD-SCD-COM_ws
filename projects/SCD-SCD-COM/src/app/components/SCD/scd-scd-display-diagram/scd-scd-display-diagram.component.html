@@ -251,7 +251,7 @@
       <button type="button" class="tool-btn" (click)="toggleAnimationRun()" [class.active]="animationRunning">{{ animationRunning ? 'Stop Animation' : 'Run Animation' }}</button>
     </div>
 
-<div #myTargetBox #diagramHost class="target-box" [class.insert-shape-active]="pendingDragShapeType || freehandMode"
+<div class="diagram-stage" #myTargetBox #diagramHost [class.insert-shape-active]="pendingDragShapeType || freehandMode"
   [style.cursor]="insertCursor" [class.grid-visible]="showGrid" [class.freehand-active]="freehandMode"
   (pointerdown)="onPolyPointerDown($event); onFreehandPointerDown($event)" (contextmenu)="onPolyContextMenu($event)"
   (pointermove)="onPolyPointerMove($event); onFreehandPointerMove($event)" (pointerdown)="onFreehandPointerDown($event)"
@@ -296,6 +296,17 @@
     <h4>{{selectedPartId}}</h4>
     <button (click)="popupVisible=false">Close</button>
   </div>
+   <!-- Summary, Banner and Log Viewer: while the display runs the shape is replaced by this one component, in the rectangle of the shape. -->
+    <div *ngFor="let view of alarmViews; trackBy: trackAlarmView" class="alarm-view" [attr.data-alarm-view]="view.kind"
+         [style.left.px]="view.left" [style.top.px]="view.top" [style.width.px]="view.width" [style.height.px]="view.height"
+         (pointerdown)="keepInsideAlarmView($event)" (pointerup)="keepInsideAlarmView($event)" (pointermove)="keepInsideAlarmView($event)"
+         (click)="keepInsideAlarmView($event)" (wheel)="keepInsideAlarmView($event)" (contextmenu)="keepInsideAlarmView($event)">
+      <app-scd-alarm-event-summary [mode]="view.kind" [alarms]="view.kind === 'log' ? logViewerEvents : summaryAlarms" [running]="alarmViewsRunning"
+                                   [connected]="!!scadaData?.connectionStatus"
+                                   [properties]="view.kind === 'banner' ? bannerProps : view.kind === 'log' ? logViewerProps : summaryProps"
+                                   [statusNote]="view.kind === 'log' ? logViewerNote : ''" [displayFilters]="view.kind === 'log' ? logViewerFilters : []"
+                                   (actionOutput)="onBannerAction($event)" (logCommandOutput)="onLogViewerCommand($event)"></app-scd-alarm-event-summary>
+    </div>
 </div>
 
 <kendo-contextmenu *ngIf="isEditMode" [target]="myTargetBox" #contextMenu [items]="items"
@@ -326,31 +337,9 @@
   </div>
 </kendo-window>
 
-<div class="summary-window-overlay" *ngIf="summaryWindowOpen">
-  <kendo-window
-    title="Alarm and Event Summary"
-    [width]="720"
-    [height]="540"
-    [top]="60"
-    [left]="60"
-    (close)="closeSummaryWindow()">
-    <kendo-window-titlebar>
-  </kendo-window-titlebar>
 
-    <app-scd-alarm-event-summary
-      [alarms]="summaryAlarms"
-      [running]="summaryRunning"
-      [connected]="!!scadaData?.connectionStatus"
-      [properties]="summaryProps">
-    </app-scd-alarm-event-summary>
 
-  </kendo-window>
-</div>
 
-<div class="summary-window-overlay" *ngIf="bannerWindowOpen">
-<kendo-window  class="banner-window" title="Alarm and Event Banner" 
-[width]="760" [height]="bannerWindowHeight" [top]="80" [left]="80"
-              (close)="closeBannerWindow()">
-  <app-scd-alarm-event-banner [alarms]="summaryAlarms" [running]="bannerRunning" [connected]="!!scadaData?.connectionStatus" [properties]="bannerProps" (actionOutput)="onBannerAction($event)"></app-scd-alarm-event-banner>
-</kendo-window>
-</div>
+   
+
+
