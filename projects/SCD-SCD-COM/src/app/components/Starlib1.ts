@@ -628,7 +628,125 @@ gridUserSelectionChange(object, selectedData) {
   }
   object.sendToOrder(componentConfig);
 }
- async setShapeDefaults(insertCMD,shapeType ){
+public csv;
+async loadShapeDefaults( ){
+    function jsonArrayToCsv(data) {
+      var rows = Array.isArray(data) ? data : [];
+
+      // Collect all keys across all objects, in first-seen order.
+      var headers = [];
+      var seen = {};
+      for (var i = 0; i < rows.length; i++) {
+        var obj = rows[i] || {};
+        for (var key in obj) {
+          if (Object.prototype.hasOwnProperty.call(obj, key) && !seen[key]) {
+            seen[key] = true;
+            headers.push(key);
+          }
+        }
+      }
+
+      function esc(v) {
+        var s = (v === null || v === undefined) ? '' : String(v);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      var lines = [headers.map(esc).join(',')];
+      for (var r = 0; r < rows.length; r++) {
+        var obj = rows[r] || {};
+        lines.push(headers.map(function (h) { return esc(obj[h]); }).join(','));
+      }
+      return lines.join('\r\n');
+    }
+    let whereClause = "";
+        let body = [
+            {
+                "_QUERY": "GET_SCD_SHAPE_DEFAULTS_QUERY",
+                "_WHERE": whereClause
+            }
+        ];
+        console.log("loadShapeDefaults:body:", body)
+        let data = await this.starServices.execSQLBody(this, body, this.starServices.MASTER_DB);
+        let ShapeDefaults = [];
+        if (typeof data[0].data != "undefined") {
+            ShapeDefaults = data[0].data;
+            console.log("loadShapeDefaults:ShapeDefaults:", JSON.stringify(ShapeDefaults))
+            this.csv = jsonArrayToCsv(ShapeDefaults)
+        }
+            
+}
+private _shapeDefaultsCache: Array<Record<string, any>> | null = null;
+private loadShapeDefaultsFromMemory(): Array<Record<string, any>> {
+  if (this._shapeDefaultsCache) return this._shapeDefaultsCache;
+  const rows: Array<Record<string, any>> = [];
+  const lines = this.csv.split(/\r?\n/);
+  console.log("lines:",lines)
+
+  // Proper CSV parse (handles quoted fields with embedded commas / doubled quotes).
+  const parseCsvLine = (line: string): string[] => {
+    const out: string[] = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cur += ch; }
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ',') { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  };
+
+  const header = parseCsvLine(lines[0]).map(h => h.trim());
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const cols = parseCsvLine(lines[i]);
+    const row: Record<string, any> = {};
+    for (let j = 0; j < header.length; j++) row[header[j]] = cols[j] ?? "";
+    rows.push(row);
+  }
+
+  this._shapeDefaultsCache = rows;
+  return rows;
+
+}
+setShapeDefaults(insertCMD: string, shapeType?: string | null) {
+  console.log("insertSCDShapeTables:insertCMD:", insertCMD, shapeType);
+
+  const screenName = insertCMD.replace("INSERT_", "").toUpperCase();
+
+  const all = this.loadShapeDefaultsFromMemory();
+
+  let filtered = all.filter(r => (r['SCREEN_NAME'] ?? "").toUpperCase() === screenName);
+
+  if (shapeType != null) {
+    filtered = filtered.filter(r => r['SHAPE_TYPE'] === shapeType);
+  }
+
+  // ORDER BY SHAPE_TYPE, REC_NUM
+  filtered.sort((a, b) => {
+    const sa = (a['SHAPE_TYPE'] ?? "").toString();
+    const sb = (b['SHAPE_TYPE'] ?? "").toString();
+    if (sa < sb) return -1;
+    if (sa > sb) return 1;
+
+    const ra = parseInt(a['REC_NUM'], 10);
+    const rb = parseInt(b['REC_NUM'], 10);
+    const na = isNaN(ra) ? Number.POSITIVE_INFINITY : ra;
+    const nb = isNaN(rb) ? Number.POSITIVE_INFINITY : rb;
+    return na - nb;
+  });
+
+  console.log("insertSCDShapeTables:ShapeDefaults:", filtered);
+  return filtered;
+}
+ async setShapeDefaults_del(insertCMD,shapeType ){
   console.log("insertSCDShapeTables:insertCMD:", insertCMD, shapeType)
     let result ={};
     

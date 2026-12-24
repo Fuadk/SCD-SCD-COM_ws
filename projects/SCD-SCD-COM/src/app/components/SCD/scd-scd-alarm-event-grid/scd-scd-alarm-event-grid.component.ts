@@ -37,7 +37,8 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   @Input() public mode: 'summary' | 'banner' | 'log' = 'summary';
   /** Log Viewer: the display filters of the setup (the two queries of the Display Filters tab); they make the Filter List. */
   @Input() public displayFilters: any[] = [];
-
+  /** Banner: the Event Subscriptions, the alarm names to show ("*" stands for any text). None = all alarms are shown. */
+  @Input() public eventSubscriptions: string | string[] | null = null;
 
   @Output() readCompletedOutput: EventEmitter<any> = new EventEmitter();
   @Output() clearCompletedOutput: EventEmitter<any> = new EventEmitter();
@@ -62,6 +63,10 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   private all: SummaryRow[] = [];
   public view: SummaryRow[] = [];
   public selectedId = '';
+  /** Banner: how long a clicked row stays blue before it takes its own colour again. */
+  public static readonly HIGHLIGHT_MS = 5000;
+  private highlightId = '';
+  private highlightTimer: any = null;
   public filterMode = 'all';
   public findText = '';
   public findOpen = false;
@@ -123,7 +128,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
       }
       this.recompute();
     }
-    if (changes['alarms'] || changes['running'] || changes['properties'] || changes['mode']) {
+    if (changes['alarms'] || changes['running'] || changes['properties'] || changes['mode'] || changes['eventSubscriptions']) {
       this.read();
     }
     if (changes['running']) {
@@ -133,6 +138,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
 
   ngOnDestroy(): void {
     this.stopBlink();
+    clearTimeout(this.highlightTimer);
     this.shelveTimers.forEach(t => clearTimeout(t));
     this.silenceAll();
   }
@@ -156,11 +162,26 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
       this.all = [];
     } else if (!this.frozen) {
       this.all = (this.alarms ?? []).map(this.isLog ? logRowOf : summaryRowOf);
+      if (this.isBanner) {
+        this.all = this.subscribed(this.all);
+      }
       if (!this.isLog) {
         this.playSounds();
       }
     }
     this.recompute();
+  }
+
+  /** The alarms of the Event Subscriptions: the list given to the component, else the one of the setup; all alarms when there is none. */
+  private subscribed(rows: SummaryRow[]): SummaryRow[] {
+    const given = this.eventSubscriptions ?? this.bannerSetup.EventSubscriptions?.data ?? [];
+    const names = (Array.isArray(given) ? given : String(given).split(','))
+      .map((n: any) => String(n?.EVENT_SOURCE ?? n ?? '').trim()).filter(Boolean);
+    if (!names.length) {
+      return rows;
+    }
+    const patterns = names.map(n => new RegExp('^' + n.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i'));
+    return rows.filter(r => patterns.some(p => p.test(r.alarmName) || p.test(r.alarmShortName)));
   }
 
   /** The States tab can name a sound for a state: it plays once when a new alarm of that state arrives. */
@@ -194,6 +215,12 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
   }
 
   // ---- columns, toolbar and states from the setup ----
+
+  // The getters of the template build new objects each time. Without these the columns, cells and buttons were thrown away and
+  // drawn again on every change detection, and a click that was held for a moment never reached the row.
+  public trackColumn(_index: number, col: { field: string }): string { return col.field; }
+  public trackField(_index: number, t: any): string { return String(t?.SHOW_COLUMN_FIELD ?? t?.field ?? t?.key); }
+  public trackId(_index: number, f: { id: string }): string { return f.id; }
 
   public get columns(): any[] {
     const rows: any[] = (this.props.columns?.data ?? []).filter((c: any) => this.yes(c.SHOW_COLUMN_BUTTON_PANEL, false));
@@ -346,7 +373,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
    */
   public rowStyle(row: SummaryRow): Record<string, string> {
     const a = this.appearance;
-    if (row.ALARM_ID === this.selectedId) {
+    if (this.isHighlighted(row.ALARM_ID)) {
       return { background: safeColor(a.SELECTION_BACKGROUND_COLOR, '#57B9FF'), color: safeColor(a.SELECTION_FOREGROUND_COLOR, '#ffffff') };
     }
     if (this.isLog) {
@@ -521,8 +548,23 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     return this.all.find(r => r.ALARM_ID === this.selectedId) ?? null;
   }
 
+  /** The row that is drawn in the selection colour: the selected one; in the banner only for a few seconds after the click. */
+  public isHighlighted(alarmId: string): boolean {
+    return !!alarmId && alarmId === (this.isBanner ? this.highlightId : this.selectedId);
+  }
+
+  private select(alarmId: string): void {
+    this.selectedId = alarmId;
+    clearTimeout(this.highlightTimer);
+    this.highlightId = alarmId;
+    if (this.isBanner) {
+      this.highlightTimer = setTimeout(() => { this.highlightId = ''; }, ScdAlarmEventScdScdAlarmEventGridGridComponent.HIGHLIGHT_MS);
+    }
+  }
+
   public clearSelection(): void {
     this.selectedId = '';
+    this.highlightId = '';
     this.clearCompletedOutput.emit({});
   }
 
@@ -631,7 +673,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     if (!row) {
       return;
     }
-    this.selectedId = row.ALARM_ID;
+    this.select(row.ALARM_ID);
     this.readCompletedOutput.emit(row);
   }
 
@@ -640,7 +682,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     if (!row || /^no action$/i.test(action)) {
       return;
     }
-    this.selectedId = row.ALARM_ID;
+    this.select(row.ALARM_ID);
     this.readCompletedOutput.emit(row);
     if (this.isBanner) {
       this.bannerDoubleClick(action, row);
@@ -657,7 +699,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
       return;
     }
     event.preventDefault();
-    this.selectedId = row.ALARM_ID;
+    this.select(row.ALARM_ID);
     this.readCompletedOutput.emit(row);
     this.menu = { x: event.clientX, y: event.clientY, row };
   }
@@ -676,7 +718,7 @@ export class ScdAlarmEventScdScdAlarmEventGridGridComponent implements OnChanges
     }
   }
 
-  public rowClass = (context: any): any => ({ 'summary-row': true, 'summary-selected': context?.dataItem?.ALARM_ID === this.selectedId });
+  public rowClass = (context: any): any => ({ 'summary-row': true, 'summary-selected': this.isHighlighted(context?.dataItem?.ALARM_ID) });
 
   public toolbarClick(name: string): void {
     if (this.isLog && (name === 'Refresh' || name === 'Stop' || name === 'Edit Filter')) {

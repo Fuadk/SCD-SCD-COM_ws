@@ -1,7 +1,7 @@
 <div class="summary" [class.is-banner]="isBanner" [attr.data-summary]="isBanner ? null : ''" [attr.data-banner]="isBanner ? '' : null"
      [attr.data-log-viewer]="mode === 'log' ? '' : null" [attr.tabindex]="isBanner ? 0 : null" (focusout)="onFocusOut($event)">
   <div class="master" [class.list]="isBanner" [style.height.px]="isBanner ? listHeight : null" [attr.data-banner-list]="isBanner ? '' : null">
-    <app-scd-scd-alarm-event-grid #grid [mode]="mode" [alarms]="alarms" [running]="running" [properties]="activeProperties" [connected]="connected" [displayFilters]="displayFilters"
+    <app-scd-scd-alarm-event-grid #grid [mode]="mode" [alarms]="alarms" [running]="running" [properties]="activeProperties" [connected]="connected" [displayFilters]="displayFilters" [eventSubscriptions]="eventSubscriptions"
                                   (actionOutput)="actionOutput.emit($event)"
                                   (logCommandOutput)="onLogCommand($event)"
                                   (readCompletedOutput)="readCompletedHandler($event)"
@@ -22,13 +22,13 @@
   </ng-container>
   <ng-container *ngIf="grid.showStatusBar">
     <div class="banner-status" *ngIf="isBanner" [ngStyle]="grid.statusStyle" data-banner-status>
-      <span class="panel" *ngFor="let item of grid.statusItems" [attr.title]="grid.tip(item.tip)" [style.color]="item.color" [attr.data-banner-panel]="item.key">
+      <span class="panel" *ngFor="let item of grid.statusItems; trackBy: trackPanel" [attr.title]="grid.tip(item.tip)" [style.color]="item.color" [attr.data-banner-panel]="item.key">
         <img *ngIf="item.image; else panelIcon" class="status-img" [src]="item.image" [style.height.px]="grid.buttonSize" alt="" />
         <ng-template #panelIcon>{{ item.icon }}</ng-template>
         <b *ngIf="item.value !== null" [attr.data-banner-count]="item.key" style="color: inherit">{{ item.value }}</b>
       </span>
       <span class="grow"></span>
-      <button type="button" class="status-button" *ngFor="let b of grid.statusButtons" [attr.title]="grid.tip(b.tip)"
+      <button type="button" class="status-button" *ngFor="let b of grid.statusButtons; trackBy: trackButton" [attr.title]="grid.tip(b.tip)"
               [disabled]="b.needsAlarm && !grid.selectedRow" (click)="grid.buttonClick(b.field)" [attr.data-banner-button]="b.field">
         <img *ngIf="b.image; else buttonIcon" class="status-img" [src]="b.image" [style.height.px]="grid.buttonSize" alt="" />
         <ng-template #buttonIcon>{{ b.icon }}</ng-template>
@@ -36,7 +36,7 @@
     </div>
     <div class="summary-status" *ngIf="!isBanner" [ngStyle]="grid.statusStyle" data-summary-status>
       <ng-container *ngIf="mode !== 'log'; else logStatus">
-        <span class="count" *ngFor="let item of grid.statusItems" [title]="item.tip" [style.color]="item.color">{{ item.icon }}<ng-container *ngIf="item.value !== null">&nbsp;<b [attr.data-summary-count]="item.key" style="color: inherit">{{ item.value }}</b></ng-container></span>
+        <span class="count" *ngFor="let item of grid.statusItems; trackBy: trackPanel" [title]="item.tip" [style.color]="item.color">{{ item.icon }}<ng-container *ngIf="item.value !== null">&nbsp;<b [attr.data-summary-count]="item.key" style="color: inherit">{{ item.value }}</b></ng-container></span>
         <span class="grow"></span>
         <span>Filter: {{ grid.filterLabel }}</span>
         <span>Sorted by: {{ grid.sortedBy }}</span>

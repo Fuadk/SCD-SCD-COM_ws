@@ -1,5 +1,5 @@
 import { Component, OnInit, Output,Input, EventEmitter, HostListener } from '@angular/core';
-import {  scdshapeScdTpCommonScreen  ,scdalarmScdSymbolStatesProperties  ,scdsymbolGeneralScdSgSymbolGeneral  , componentConfigDef} from '@modeldir/model';
+import {  scdshapeScdTpCommonScreen  ,scdalarmScdSymbolStatesProperties  ,scdsymbolGeneralScdSgSymbolGeneral  ,scdshapeConnectionScdScShapeConnections  , componentConfigDef} from '@modeldir/model';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 import { Subscription } from 'rxjs';
 import { starServices } from 'starlib';
@@ -45,12 +45,19 @@ export class ScdSymbolPropertiesComponent implements OnInit {
   public form_0_SCD_SHAPE : scdshapeScdTpCommonScreen;
   public formtabs_1_SCD_ALARM : scdalarmScdSymbolStatesProperties;
   public formdivs_2_SCD_SYMBOL_GENERAL : scdsymbolGeneralScdSgSymbolGeneral;
+  public grid_3_SCD_SHAPE_CONNECTION : scdshapeConnectionScdScShapeConnections;
   public  SCD_SHAPEForm_0Config : componentConfigDef;
   public  hide_comp_1 = false
+  public  comp_title_1 = "Common";
   public  SCD_ALARMFormtabs_1Config : componentConfigDef;
   public  hide_comp_2 = false
+  public  comp_title_2 = "States";
   public  SCD_SYMBOL_GENERALFormdivs_2Config : componentConfigDef;
   public  hide_comp_3 = false
+  public  comp_title_3 = "General";
+  public  SCD_SHAPE_CONNECTIONGrid_3Config : componentConfigDef;
+  public  hide_comp_4 = false
+  public  comp_title_4 = "Connections";
   public PDFfileName = this.title + ".PDF";
   public routineAuth = "ScdSymbolProperties";
 
@@ -93,6 +100,7 @@ export class ScdSymbolPropertiesComponent implements OnInit {
    this.SCD_SHAPEForm_0Config.title = this.starServices.getNLS([],"scd_symbol_properties.scd_symbol_properties.compsTitleID1","Common");
    this.SCD_SHAPEForm_0Config.isMaster = true;
    this.SCD_SHAPEForm_0Config.isSearchScreen = this.isSearchScreen;
+   this.SCD_SHAPEForm_0Config.masterSelector = 'app-scd-symbol-properties';
 	if (this.visibleOK_BTNS) 
    	this.SCD_SHAPEForm_0Config.showToolBar = !this.visibleOK_BTNS; 
    if (typeof this['steps']  !== 'undefined') {
@@ -107,6 +115,7 @@ export class ScdSymbolPropertiesComponent implements OnInit {
    this.SCD_ALARMFormtabs_1Config.isChild = true;
    this.SCD_ALARMFormtabs_1Config.masterSelector = 'app-scd-symbol-properties';
    this.SCD_ALARMFormtabs_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_ALARMFormtabs_1Config.screenTitle = this.comp_title_2; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_ALARMFormtabs_1Config.navigable = false;
      //this.SCD_ALARMFormtabs_1Config.insertable = true;
@@ -117,10 +126,22 @@ export class ScdSymbolPropertiesComponent implements OnInit {
    this.SCD_SYMBOL_GENERALFormdivs_2Config.isChild = true;
    this.SCD_SYMBOL_GENERALFormdivs_2Config.masterSelector = 'app-scd-symbol-properties';
    this.SCD_SYMBOL_GENERALFormdivs_2Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_SYMBOL_GENERALFormdivs_2Config.screenTitle = this.comp_title_3; 
    if (typeof this['steps']  !== 'undefined') {
      this.SCD_SYMBOL_GENERALFormdivs_2Config.navigable = false;
      //this.SCD_SYMBOL_GENERALFormdivs_2Config.insertable = true;
      //this.SCD_SYMBOL_GENERALFormdivs_2Config.removeable = true;
+   }
+   this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
+   this.SCD_SHAPE_CONNECTIONGrid_3Config.title = this.starServices.getNLS([],"scd_symbol_properties.scd_symbol_properties.compsTitleID4","Connections");
+   this.SCD_SHAPE_CONNECTIONGrid_3Config.isChild = true;
+   this.SCD_SHAPE_CONNECTIONGrid_3Config.masterSelector = 'app-scd-symbol-properties';
+   this.SCD_SHAPE_CONNECTIONGrid_3Config.showToolBar = !this.visibleOK_BTNS; 
+   this.SCD_SHAPE_CONNECTIONGrid_3Config.screenTitle = this.comp_title_4; 
+   if (typeof this['steps']  !== 'undefined') {
+     this.SCD_SHAPE_CONNECTIONGrid_3Config.navigable = false;
+     //this.SCD_SHAPE_CONNECTIONGrid_3Config.insertable = true;
+     //this.SCD_SHAPE_CONNECTIONGrid_3Config.removeable = true;
    }
   }
   public ngOnDestroy(): void {
@@ -136,6 +157,8 @@ export class ScdSymbolPropertiesComponent implements OnInit {
     	this.SCD_ALARMFormtabs_1Config.formattedWhere  = form_SCD_SHAPE;
     	this.SCD_SYMBOL_GENERALFormdivs_2Config = new componentConfigDef();
     	this.SCD_SYMBOL_GENERALFormdivs_2Config.formattedWhere  = form_SCD_SHAPE;
+    	this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
+    	this.SCD_SHAPE_CONNECTIONGrid_3Config.formattedWhere  = form_SCD_SHAPE;
     	return;
 	  }
     //this.formtabs_1_SCD_ALARM = new scdalarmScdSymbolStatesProperties();
@@ -164,12 +187,27 @@ export class ScdSymbolPropertiesComponent implements OnInit {
      //this.SCD_SYMBOL_GENERALFormdivs_2Config.removeable = true;
      //this.SCD_SYMBOL_GENERALFormdivs_2Config.updateable = true;
    }
+    //this.grid_3_SCD_SHAPE_CONNECTION = new scdshapeConnectionScdScShapeConnections();
+    //for (let i = 0; i< masterKeyNameArr.length; i++){
+    //   this.grid_3_SCD_SHAPE_CONNECTION[masterKeyNameArr[i]] = masterKeyArr[i];
+    //}
+    this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
+    this.SCD_SHAPE_CONNECTIONGrid_3Config.masterKeyArr =  [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID];
+    this.SCD_SHAPE_CONNECTIONGrid_3Config.masterKeyNameArr =  ["SHAPE_ID","DISPLAY_ID"];
+    this.SCD_SHAPE_CONNECTIONGrid_3Config.masterReadCompleted = true;
+   if (typeof this['steps'] !== 'undefined') {
+     this.SCD_SHAPE_CONNECTIONGrid_3Config.queryable = false;
+     //this.SCD_SHAPE_CONNECTIONGrid_3Config.removeable = true;
+     //this.SCD_SHAPE_CONNECTIONGrid_3Config.updateable = true;
+   }
   }
   async clearCompletedHandler( form_SCD_SHAPE) {
      //await this.starServices.sleep(200);
     this.SCD_ALARMFormtabs_1Config = new componentConfigDef();
      //await this.starServices.sleep(200);
     this.SCD_SYMBOL_GENERALFormdivs_2Config = new componentConfigDef();
+     //await this.starServices.sleep(200);
+    this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
   }
   public keyNameArr = ["SHAPE_ID","DISPLAY_ID"];
 
@@ -196,6 +234,10 @@ export class ScdSymbolPropertiesComponent implements OnInit {
   	this.SCD_SYMBOL_GENERALFormdivs_2Config = new componentConfigDef(); 
   	this.SCD_SYMBOL_GENERALFormdivs_2Config = componentConfig; 
    }
+   if ( (pageNo + 1) == 4){
+  	this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef(); 
+  	this.SCD_SHAPE_CONNECTIONGrid_3Config = componentConfig; 
+   }
  } 
   public saveCompletedHandler( form_SCD_SHAPE) {
  let key:any = [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID]; 
@@ -209,6 +251,11 @@ export class ScdSymbolPropertiesComponent implements OnInit {
     this.SCD_SYMBOL_GENERALFormdivs_2Config.masterSaved = form_SCD_SHAPE;
     this.SCD_SYMBOL_GENERALFormdivs_2Config.masterKeyArr =  [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID];
     this.SCD_SYMBOL_GENERALFormdivs_2Config.masterKeyNameArr =  ["SHAPE_ID","DISPLAY_ID"];
+  
+    this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
+    this.SCD_SHAPE_CONNECTIONGrid_3Config.masterSaved = form_SCD_SHAPE;
+    this.SCD_SHAPE_CONNECTIONGrid_3Config.masterKeyArr =  [form_SCD_SHAPE.SHAPE_ID,form_SCD_SHAPE.DISPLAY_ID];
+    this.SCD_SHAPE_CONNECTIONGrid_3Config.masterKeyNameArr =  ["SHAPE_ID","DISPLAY_ID"];
   
     this.saveTriggerOutput.emit(form_SCD_SHAPE);
   } 
@@ -236,19 +283,27 @@ export class ScdSymbolPropertiesComponent implements OnInit {
     this.formValidationChangedOutput.emit(formValidation)
   }
   public onComponentConfig_Output(ComponentConfig)
-  {
-  if (typeof ComponentConfig !== 'undefined'){
-    this.setComponentConfig_Output.emit(ComponentConfig);
-    if (ComponentConfig.hideComponents != null) { 
-      for (let i=0; i < ComponentConfig.hideComponents.length;i++){
-        let comp = ComponentConfig.hideComponents[i];
-        let comp_name = 'hide_comp_' + comp;
-        this[comp_name] = !this[comp_name];
-      }
-    }
-  }
-}
-  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
+
+	{
+		if (typeof ComponentConfig !== 'undefined') {
+			this.setComponentConfig_Output.emit(ComponentConfig);
+			if (ComponentConfig.hideComponents != null) {
+				for (let i = 2; i < 20; i++) {
+					let comp_name = 'hide_comp_' + i;
+					if (typeof this[comp_name] !== 'undefined') {
+						this[comp_name] = true;
+					}
+				}
+				for (let i = 0; i < ComponentConfig.hideComponents.length; i++) {
+					let comp = ComponentConfig.hideComponents[i];
+					this.selectedTab = comp;
+					let comp_name = 'hide_comp_' + comp;
+					this[comp_name] = false;
+				}
+			}
+		}
+	}
+	  @Input() public set setComponentConfig_Input(ComponentConfig: componentConfigDef) {
     this.handleComponentConfig(ComponentConfig);
     } 
     public setSteps(object){
@@ -283,6 +338,9 @@ export class ScdSymbolPropertiesComponent implements OnInit {
              this.SCD_SYMBOL_GENERALFormdivs_2Config = new componentConfigDef();
              this.SCD_SYMBOL_GENERALFormdivs_2Config.languageChanged = ComponentConfig.languageChanged;
              this.SCD_SYMBOL_GENERALFormdivs_2Config.title = this.starServices.getNLS([],"scd_symbol_properties.scd_symbol_properties.compsTitleID3","General");
+             this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
+             this.SCD_SHAPE_CONNECTIONGrid_3Config.languageChanged = ComponentConfig.languageChanged;
+             this.SCD_SHAPE_CONNECTIONGrid_3Config.title = this.starServices.getNLS([],"scd_symbol_properties.scd_symbol_properties.compsTitleID4","Connections");
            this.setSteps(this);
            }, 500);
        }
@@ -290,22 +348,32 @@ export class ScdSymbolPropertiesComponent implements OnInit {
        this.SCD_SHAPEForm_0Config = new componentConfigDef();
        this.SCD_ALARMFormtabs_1Config = new componentConfigDef();
        this.SCD_SYMBOL_GENERALFormdivs_2Config = new componentConfigDef();
+       this.SCD_SHAPE_CONNECTIONGrid_3Config = new componentConfigDef();
    		
        if (ComponentConfig.masterParams != null) {
               this.SCD_SHAPEForm_0Config.masterParams = ComponentConfig.masterParams;
               this.SCD_ALARMFormtabs_1Config.masterParams = ComponentConfig.masterParams;
               this.SCD_SYMBOL_GENERALFormdivs_2Config.masterParams = ComponentConfig.masterParams;
+              this.SCD_SHAPE_CONNECTIONGrid_3Config.masterParams = ComponentConfig.masterParams;
    		
        }
        if (ComponentConfig.showToolBar != null) {
               this.SCD_SHAPEForm_0Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_ALARMFormtabs_1Config.showToolBar = ComponentConfig.showToolBar;
               this.SCD_SYMBOL_GENERALFormdivs_2Config.showToolBar = ComponentConfig.showToolBar;
+              this.SCD_SHAPE_CONNECTIONGrid_3Config.showToolBar = ComponentConfig.showToolBar;
+       }
+       if (ComponentConfig.screenTitle != null) {
+              this.SCD_SHAPEForm_0Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_ALARMFormtabs_1Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_SYMBOL_GENERALFormdivs_2Config.screenTitle = ComponentConfig.screenTitle;
+              this.SCD_SHAPE_CONNECTIONGrid_3Config.screenTitle = ComponentConfig.screenTitle;
        }
        if (ComponentConfig.masterSelector != null) {
               this.SCD_SHAPEForm_0Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_ALARMFormtabs_1Config.masterSelector = ComponentConfig.masterSelector;
               this.SCD_SYMBOL_GENERALFormdivs_2Config.masterSelector = ComponentConfig.masterSelector;
+              this.SCD_SHAPE_CONNECTIONGrid_3Config.masterSelector = ComponentConfig.masterSelector;
        }
       if (ComponentConfig.masterSaved != null)//here1
       {
@@ -316,12 +384,14 @@ export class ScdSymbolPropertiesComponent implements OnInit {
        this.SCD_SHAPEForm_0Config.newRec = ComponentConfig.newRec;
        this.SCD_ALARMFormtabs_1Config.newRec = ComponentConfig.newRec;
        this.SCD_SYMBOL_GENERALFormdivs_2Config.newRec = ComponentConfig.newRec;
+       this.SCD_SHAPE_CONNECTIONGrid_3Config.newRec = ComponentConfig.newRec;
       }
       if (ComponentConfig.clearScreen != null)
       {
        this.SCD_SHAPEForm_0Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_ALARMFormtabs_1Config.clearScreen = ComponentConfig.clearScreen;
        this.SCD_SYMBOL_GENERALFormdivs_2Config.clearScreen = ComponentConfig.clearScreen;
+       this.SCD_SHAPE_CONNECTIONGrid_3Config.clearScreen = ComponentConfig.clearScreen;
 	   }
       if ((ComponentConfig.masterKeyArr != null) && (ComponentConfig.masterKeyNameArr != null) )
       {
@@ -345,6 +415,12 @@ export class ScdSymbolPropertiesComponent implements OnInit {
          {
              this.SCD_SYMBOL_GENERALFormdivs_2Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
+         this.SCD_SHAPE_CONNECTIONGrid_3Config.masterKeyArr = ComponentConfig.masterKeyArr;
+         this.SCD_SHAPE_CONNECTIONGrid_3Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
+         if (ComponentConfig.masterReadCompleted != null) 
+         {
+             this.SCD_SHAPE_CONNECTIONGrid_3Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
+          }
        }
       }
     }
@@ -363,6 +439,14 @@ export class ScdSymbolPropertiesComponent implements OnInit {
   }
   public  formdivs_2_SCD_SYMBOL_GENERALOpen() { 
     this.formdivs_2_SCD_SYMBOL_GENERALOpened = true;  
+  }
+  
+  public grid_3_SCD_SHAPE_CONNECTIONOpened = false;
+  public  grid_3_SCD_SHAPE_CONNECTIONClose() { 
+    this.grid_3_SCD_SHAPE_CONNECTIONOpened = false;  
+  }
+  public  grid_3_SCD_SHAPE_CONNECTIONOpen() { 
+    this.grid_3_SCD_SHAPE_CONNECTIONOpened = true;  
   }
   
  

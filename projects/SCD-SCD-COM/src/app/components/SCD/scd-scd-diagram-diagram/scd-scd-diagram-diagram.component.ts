@@ -3594,7 +3594,7 @@ public getInsertTables(shapeType: string): string[] {
             useshapeType = shapeType;
         }
 
-        let TableDefauls = await this.starlib1.setShapeDefaults(tables[i], useshapeType);
+        let TableDefauls:any =  await this.starlib1.setShapeDefaults_del(tables[i], useshapeType);
         console.log("insertSCDShapeTables:TableDefauls:", JSON.stringify(TableDefauls));
         let TableDefaulsArr = groupByFieldName(TableDefauls);
         console.log("insertSCDShapeTables:TableDefauls:new", TableDefaulsArr);
@@ -3605,8 +3605,8 @@ public getInsertTables(shapeType: string): string[] {
           console.log("insertSCDShapeTables:keys:", keys)
           let object = {};
           for (let j = 0; j < TableDefauls.length; j++) {
-            let field = TableDefauls[j].FIELD_NAME;
-            let val = TableDefauls[j].FIELD_VALUE;
+            let field = TableDefauls[j]['FIELD_NAME'];
+            let val = TableDefauls[j]['FIELD_VALUE'];
             object[field] = val;
           }
           

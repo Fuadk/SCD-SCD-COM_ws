@@ -23,6 +23,8 @@ declare function getParamConfig(): any;
 	 import { ScdApplicationDisplayComponent } from '../scd-application-display/scd-application-display.component';
 		
 	 import { ScdOpcuaServerDefinitionComponent } from '../scd-opcua-server-definition/scd-opcua-server-definition.component';
+		
+	 import { ScdApplicationLogManagementComponent } from '../scd-application-log-management/scd-application-log-management.component';
 		//
 	  
 	declare function getParamConfig(): any;
@@ -185,6 +187,7 @@ declare function getParamConfig(): any;
         shouldOpenOutside = true; 
       if (masterParams.MDI_ID != null)
       winId = masterParams.MDI_ID;
+    console.log("winId:", winId)
       if (winId != '' ){
           this.openWin(winId+'', masterParams, shouldOpenOutside);
       }
@@ -264,6 +267,9 @@ getComponentToRender(shapeType: string): any {
 		
 	case '6':
 		return ScdOpcuaServerDefinitionComponent;
+		
+	case '7':
+		return ScdApplicationLogManagementComponent;
 	
       default:
         return null;
@@ -817,5 +823,10 @@ onComponentConfig_Output(event: { windowId: string, componentConfig: any }): voi
 	 //      this.scd-opcua-server-definition5_5Config = new componentConfigDef();
 
 	 //      this.scd_opcua_server_definition5_5Config = ComponentConfig;
+ 
+		
+	 //      this.scd-application-log-management6_6Config = new componentConfigDef();
+
+	 //      this.scd_application_log_management6_6Config = ComponentConfig;
  
 	}

@@ -982,6 +982,7 @@ public mapSampleData() {
 
     // Generate the JSON
 const result = this.buildHierarchy(mapppedData);
+if (this.paramConfig.DEBUG_FLAG) console.log("result:1:", result)
 this.treeData=result;
 
 

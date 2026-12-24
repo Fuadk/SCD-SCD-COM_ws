@@ -1,9 +1,9 @@
 <div class="summary-grid" [ngStyle]="gridStyle" [attr.data-toolbar-position]="toolbarPosition" [attr.data-mode]="mode" (click)="closeMenu()">
   <div class="summary-toolbar" *ngIf="showToolbar" [ngStyle]="toolbarStyle" data-summary-toolbar>
-    <ng-container *ngFor="let t of toolbarItems">
+    <ng-container *ngFor="let t of toolbarItems; trackBy: trackField">
       <select *ngIf="t.SHOW_COLUMN_FIELD === 'Filter List'" class="tool-filter" [style.width.px]="+t.FORMAT || 100"
               [title]="tip(t.TOOLTIP) || ''" [ngModel]="filterMode" (ngModelChange)="setFilter($event)" data-summary-filter>
-        <option *ngFor="let f of filterOptions" [value]="f.id">{{ f.label }}</option>
+        <option *ngFor="let f of filterOptions; trackBy: trackId" [value]="f.id">{{ f.label }}</option>
       </select>
       <button *ngIf="t.SHOW_COLUMN_FIELD !== 'Filter List'" type="button" class="tool-button"
               [attr.data-summary-tool]="t.SHOW_COLUMN_FIELD" [title]="tip(t.TOOLTIP) || ''"
@@ -18,7 +18,7 @@
   <kendo-grid class="summary-kgrid" [data]="view" [rowClass]="rowClass" [resizable]="behavior.ALLOW_COLUMNS_RESIZED !== 'N'"
               [sortable]="behavior.ALLOW_SORTING_CLICK_HEADINGS !== 'N'" [sort]="userSort" (sortChange)="onSort($event)"
               (cellClick)="onRowClick($event)" [style.height.%]="100">
-    <kendo-grid-column *ngFor="let col of columns" [field]="col.icon ? '' : col.key" [title]="col.title" [width]="col.width"
+    <kendo-grid-column *ngFor="let col of columns; trackBy: trackColumn" [field]="col.icon ? '' : col.key" [title]="col.title" [width]="col.width"
                        [sortable]="!col.icon" [headerStyle]="headerStyle" [style]="{ padding: '0' }" [hidden]="false">
       <ng-template kendoGridHeaderTemplate>
         <span [title]="tip(col.tip) || ''">{{ col.title }}</span>

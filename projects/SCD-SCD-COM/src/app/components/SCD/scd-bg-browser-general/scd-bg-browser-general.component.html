@@ -47,24 +47,14 @@
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelSHAPE_IDTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSHAPE_ID >
-		<kendo-label *ngIf="(!labelSHAPE_IDTop && !isPhonePortrait) && labelSHAPE_IDVisible" class="form-label" [for]="SHAPE_ID" [text]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHAPE_ID','Shape Id') + ' *'"></kendo-label>
+		<kendo-label *ngIf="(!labelSHAPE_IDTop && !isPhonePortrait) && labelSHAPE_IDVisible" class="form-label"  [text]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHAPE_ID','Shape Id') + ' *'"></kendo-label>
 		<label *ngIf="(labelSHAPE_IDTop || isPhonePortrait) && labelSHAPE_IDVisible" class="form-label"  >{{starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHAPE_ID','Shape Id') + ' *'}}</label>
-		<kendo-combobox  #SHAPE_ID class="form-field-combobox"  [formControlName]="'SHAPE_ID'"
-		[data]="lkpArrSHAPE_ID" [textField]="'CODETEXT_LANG'"  [valueField]="'CODE'"
-
+		<input   formControlName="SHAPE_ID"
+ kendoTextBox  #SHAPE_ID
 		[ngClass]="{ 'ng-invalid-required  ng-touched': submitted && f.SHAPE_ID.errors }"  required 
-		[readonly]="primarKeyReadOnlyArr.isSHAPE_IDreadOnly" [placeholder]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHAPE_ID_Hint','Please enter Shape Id.')"		(click)="ON_CLICK_SHAPE_ID($event)"
- (valueChange)="onValueChange_SHAPE_ID($event)"      adaptiveMode="auto" 
-		 (filterChange)="starServices.handleFilterCode(this, $event)" 
-		[valuePrimitive]="true"  [kendoDropDownFilter]="{ operator: 'contains' }">
-		 <ng-template kendoDropDownListNoDataTemplate>
-		 <div> 
-		 	<button *ngIf="filterCode" kendoButton (click)="starServices.addNewCode(this, 'SHAPE_ID')"> 
-		 		{{starServices.getNLS([],'ADD_NEW_ITEM','Add new item')}} 
-		 	</button> 
-		 </div> 
-		 </ng-template> 
-		</kendo-combobox>
+		[readonly]="primarKeyReadOnlyArr.isSHAPE_IDreadOnly" [placeholder]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHAPE_ID_Hint','Please enter Shape Id.')"
+		(click)="ON_CLICK_SHAPE_ID($event)"
+[ngClass]="customerFacing ?  'summaryClass' : 'form-input' " (change)="onChange_SHAPE_ID($event)"      adaptiveMode="auto"  />
 	</kendo-formfield>
 
 	<kendo-formfield class="form-field" [orientation]="'horizontal'" [ngClass]="(labelSHOW_ADDRESS_BARTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleSHOW_ADDRESS_BAR >
@@ -73,6 +63,7 @@
 		<input [ngClass]="customerFacing ?  'summaryClass' : 'form-input' "  formControlName="SHOW_ADDRESS_BAR"
   #SHOW_ADDRESS_BAR kendoCheckBox type="checkbox"   [placeholder]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHOW_ADDRESS_BAR_Hint','Please enter Show Address Bar.')"		(click)="ON_CLICK_SHOW_ADDRESS_BAR($event)"
  (change)="onChange_SHOW_ADDRESS_BAR($event)"      adaptiveMode="auto" 
+	 name="SHOW_ADDRESS_BAR"  ToggleValue  [true]= "'Y'" [false]= "'N'" 
  kendoTooltip 
  [title]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.SHOW_ADDRESS_BAR_Hint','Please enter Show Address Bar.')" 
  />
@@ -99,6 +90,7 @@
 		<input [ngClass]="customerFacing ?  'summaryClass' : 'form-input' "  formControlName="USE_PARAMETER_PLACEHOLDER"
   #USE_PARAMETER_PLACEHOLDER kendoCheckBox type="checkbox"   [placeholder]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.USE_PARAMETER_PLACEHOLDER_Hint','Please enter Use Parameter Placeholder.')"		(click)="ON_CLICK_USE_PARAMETER_PLACEHOLDER($event)"
  (change)="onChange_USE_PARAMETER_PLACEHOLDER($event)"      adaptiveMode="auto" 
+	 name="USE_PARAMETER_PLACEHOLDER"  ToggleValue  [true]= "'Y'" [false]= "'N'" 
  kendoTooltip 
  [title]="starServices.getNLS([],'SCD_BG_BROWSER_GENERAL.scdbrowserGeneralScdBgBrowserGeneral.USE_PARAMETER_PLACEHOLDER_Hint','Please enter Use Parameter Placeholder.')" 
  />

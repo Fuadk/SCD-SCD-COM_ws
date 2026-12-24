@@ -4056,6 +4056,7 @@ import { ScdAnimationExpressionScdScdAnimationExpressionFormFormComponent } from
 import { ScdAnimationScdScdAnimationFormFormComponent } from '../components/SCD/scd-scd-animation-form/scd-scd-animation-form.component';
 import { ScdAlarmEventScdScdAlarmEventGridGridComponent } from '../components/SCD/scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component';
 import { ScdAlarmEventScdScdAlarmEventFormFormComponent } from '../components/SCD/scd-scd-alarm-event-form/scd-scd-alarm-event-form.component';
+import { ScdWebBrowserComponent } from '../components/SCD/scd-web-browser/scd-web-browser.component';
 import { ScdAlarmEventSummaryComponent } from '../components/SCD/scd-alarm-event-summary/scd-alarm-event-summary.component';
 
 
@@ -8203,6 +8204,7 @@ export const PanelbarRoutes: Routes = [
 	{ path: 'scd_scd_animation_form', component: ScdAnimationScdScdAnimationFormFormComponent },
 	{ path: 'scd_scd_alarm_event_grid', component: ScdAlarmEventScdScdAlarmEventGridGridComponent },
 	{ path: 'scd_scd_alarm_event_form', component: ScdAlarmEventScdScdAlarmEventFormFormComponent },
+	{ path: 'scd_web_browser', component: ScdWebBrowserComponent },
 	{ path: 'scd_alarm_event_summary', component: ScdAlarmEventSummaryComponent },
 	
 

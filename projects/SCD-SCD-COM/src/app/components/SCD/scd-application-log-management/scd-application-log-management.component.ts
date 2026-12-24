@@ -57,13 +57,23 @@ public ngAfterViewInit() {
     // to stop initial loading remove [executeQueryInput]="form_dsp_template"  from this (parent) html file
    this.scd_alm_application_log_management0_0Config = new componentConfigDef();
    this.scd_alm_application_log_management0_0Config.showToolBar = !this.visibleOK_BTNS; 
+   this.scd_alm_application_log_management0_0Config.screenTitle = this.comp_title_1; 
    this.scd_lt_log_triggers1_1Config = new componentConfigDef();
    this.scd_lt_log_triggers1_1Config.showToolBar = !this.visibleOK_BTNS; 
+   this.scd_lt_log_triggers1_1Config.screenTitle = this.comp_title_2; 
+   this.scd_tags_in_model2_2Config = new componentConfigDef();
+   this.scd_tags_in_model2_2Config.showToolBar = !this.visibleOK_BTNS; 
+   this.scd_tags_in_model2_2Config.screenTitle = this.comp_title_3; 
   }
   public  scd_alm_application_log_management0_0Config : componentConfigDef;
   public  hide_comp_1 = false;
+  public  comp_title_1 = "Log Management";
   public  scd_lt_log_triggers1_1Config : componentConfigDef;
   public  hide_comp_2 = false;
+  public  comp_title_2 = "Log Triggers";
+  public  scd_tags_in_model2_2Config : componentConfigDef;
+  public  hide_comp_3 = false;
+  public  comp_title_3 = "Tags in Model";
   public onComponentConfig_Output(ComponentConfig) 
 {
     this.setComponentConfig_Output.emit(ComponentConfig);
@@ -80,35 +90,44 @@ public ngAfterViewInit() {
              this.scd_lt_log_triggers1_1Config = new componentConfigDef();
              this.scd_lt_log_triggers1_1Config.languageChanged = ComponentConfig.languageChanged;
             // this.scd_lt_log_triggers2Config.title = this.starServices.getNLS([],"SCD_application_log_management.SCD_application_log_management.compsTitleID","");
+             this.scd_tags_in_model2_2Config = new componentConfigDef();
+             this.scd_tags_in_model2_2Config.languageChanged = ComponentConfig.languageChanged;
+            // this.scd_tags_in_model3Config.title = this.starServices.getNLS([],"SCD_application_log_management.SCD_application_log_management.compsTitleID","");
            }, 400);
        }
   
        this.scd_alm_application_log_management0_0Config = new componentConfigDef();
        this.scd_lt_log_triggers1_1Config = new componentConfigDef();
+       this.scd_tags_in_model2_2Config = new componentConfigDef();
        if (ComponentConfig.masterParams != null) {
               this.scd_alm_application_log_management0_0Config.masterParams = ComponentConfig.masterParams;
               this.scd_lt_log_triggers1_1Config.masterParams = ComponentConfig.masterParams;
+              this.scd_tags_in_model2_2Config.masterParams = ComponentConfig.masterParams;
    		
        }
       if (ComponentConfig.masterSaved != null)
       {
        this.scd_alm_application_log_management0_0Config.masterSaved = ComponentConfig.masterSaved;
        this.scd_lt_log_triggers1_1Config.masterSaved = ComponentConfig.masterSaved;
+       this.scd_tags_in_model2_2Config.masterSaved = ComponentConfig.masterSaved;
       }
       if (ComponentConfig.newRec != null)
       {
        this.scd_alm_application_log_management0_0Config.newRec = ComponentConfig.newRec;
        this.scd_lt_log_triggers1_1Config.newRec = ComponentConfig.newRec;
+       this.scd_tags_in_model2_2Config.newRec = ComponentConfig.newRec;
       }
       if (ComponentConfig.showToolBar != null)
       {
        this.scd_alm_application_log_management0_0Config.showToolBar = ComponentConfig.showToolBar;
        this.scd_lt_log_triggers1_1Config.showToolBar = ComponentConfig.showToolBar;
+       this.scd_tags_in_model2_2Config.showToolBar = ComponentConfig.showToolBar;
       }
       if (ComponentConfig.clearScreen != null)
       {
        this.scd_alm_application_log_management0_0Config.clearScreen = ComponentConfig.clearScreen;
        this.scd_lt_log_triggers1_1Config.clearScreen = ComponentConfig.clearScreen;
+       this.scd_tags_in_model2_2Config.clearScreen = ComponentConfig.clearScreen;
 	   }
       if ((ComponentConfig.masterKeyArr != null) && (ComponentConfig.masterKeyNameArr != null) )
       {
@@ -125,6 +144,12 @@ public ngAfterViewInit() {
          if (ComponentConfig.masterReadCompleted != null) 
          {
              this.scd_lt_log_triggers1_1Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
+          }
+         this.scd_tags_in_model2_2Config.masterKeyArr = ComponentConfig.masterKeyArr;
+         this.scd_tags_in_model2_2Config.masterKeyNameArr = ComponentConfig.masterKeyNameArr;
+         if (ComponentConfig.masterReadCompleted != null) 
+         {
+             this.scd_tags_in_model2_2Config.masterReadCompleted = ComponentConfig.masterReadCompleted;
           }
        }
       }

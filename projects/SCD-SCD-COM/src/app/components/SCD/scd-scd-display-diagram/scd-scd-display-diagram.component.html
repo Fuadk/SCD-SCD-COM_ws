@@ -301,11 +301,18 @@
          [style.left.px]="view.left" [style.top.px]="view.top" [style.width.px]="view.width" [style.height.px]="view.height"
          (pointerdown)="keepInsideAlarmView($event)" (pointerup)="keepInsideAlarmView($event)" (pointermove)="keepInsideAlarmView($event)"
          (click)="keepInsideAlarmView($event)" (wheel)="keepInsideAlarmView($event)" (contextmenu)="keepInsideAlarmView($event)">
-      <app-scd-alarm-event-summary [mode]="view.kind" [alarms]="view.kind === 'log' ? logViewerEvents : summaryAlarms" [running]="alarmViewsRunning"
+      <app-scd-web-browser *ngIf="view.kind === 'browser'" [url]="view.url"></app-scd-web-browser>
+      <!-- <app-scd-web-browser
+        [setComponentConfig_Input]="browserConfig"
+        [url]="view.url"
+        (saveCompletedOutput)="onBrowserSaved($event, view.key)">
+      </app-scd-web-browser> -->
+
+      <app-scd-alarm-event-summary *ngIf="view.kind !== 'browser'" [mode]="$any(view.kind)" [alarms]="view.kind === 'log' ? logViewerEvents : summaryAlarms" [running]="alarmViewsRunning"
                                    [connected]="!!scadaData?.connectionStatus"
-                                   [properties]="view.kind === 'banner' ? bannerProps : view.kind === 'log' ? logViewerProps : summaryProps"
+                                   [properties]="view.properties"
                                    [statusNote]="view.kind === 'log' ? logViewerNote : ''" [displayFilters]="view.kind === 'log' ? logViewerFilters : []"
-                                   (actionOutput)="onBannerAction($event)" (logCommandOutput)="onLogViewerCommand($event)"></app-scd-alarm-event-summary>
+                                   (actionOutput)="onBannerAction($event, view.key)" [eventSubscriptions]="view.kind === 'banner' ? view.subscriptions : null" (logCommandOutput)="onLogViewerCommand($event)"></app-scd-alarm-event-summary>
     </div>
 </div>
 

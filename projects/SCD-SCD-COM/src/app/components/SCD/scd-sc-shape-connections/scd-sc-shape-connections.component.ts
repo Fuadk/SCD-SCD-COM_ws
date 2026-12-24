@@ -70,17 +70,19 @@ export class ScdShapeConnectionScdScShapeConnectionsGridComponent implements OnI
   public isNew!: boolean;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   
   		public  isSHAPE_CONNECTION_IDEnable : boolean = true; 
 public  isSHAPE_IDEnable : boolean = true; 
 
+  
   public  isFilterable : boolean = false;
   public  isColumnMenu : boolean = false;
   public  gridHeight = "";
 
-  private masterKeyArr = [];
-  private masterKeyNameArr = [];
+  public masterKeyArr = [];
+  public masterKeyNameArr = [];
   private masterKey ="";
   private masterKeyName ="SHAPE_ID";
   private insertCMD = "INSERT_SCD_SHAPE_CONNECTION";
@@ -303,7 +305,8 @@ public compSelector = 'app-scd-sc-shape-connections';
 
     if (!this.uploadimage && this.formGroup && this.formGroup.valid &&
         !matches(e.target, '#grid tbody *, #grid .k-grid-toolbar .k-button, .k-link') &&
-        !isTimePickerPopup && !isTimePickerSetButton) {
+        !isTimePickerPopup && !isTimePickerSetButton 
+        && (this.editedRowIndex != null && typeof this.editedRowIndex != "undefined" ) ) {
         this.saveCurrent();
     }
     else if (typeof this.formGroup !== "undefined") {
@@ -314,6 +317,8 @@ public compSelector = 'app-scd-sc-shape-connections';
   
 
   public addHandler(): void {
+    if (this.paramConfig.DEBUG_FLAG) console.log("addHandler:this.gridInitialValues:", 
+        {...this.gridInitialValues});
     this.isNew = true;
     if (this.isSearch != true){
       this.setInitialValues();
@@ -325,9 +330,9 @@ public compSelector = 'app-scd-sc-shape-connections';
 
   if (this.formGroup.valid == false) {
         this.formGroup.markAllAsTouched()
-        setTimeout(() => {
+        //setTimeout(() => {
           this.formValidationChangedOutput.emit(this.formGroup.valid)
-        }, 100)
+        //}, 100)
       }
   }
    public setInitialValues() {
@@ -389,19 +394,18 @@ public compSelector = 'app-scd-sc-shape-connections';
    async callBackFunction(data:any) {
       if (data.total === 0)
          return;
-
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:grid:", JSON.stringify(data));
       let GridData:any;
       GridData = Object.assign([], this.grid.data);
-      for (let i = 0; i < GridData.data.length; i++){
-        this.POST_QUERY(GridData.data[i], i);
-        if (this.att_arr.length != 0 || this.img_arr.length != 0){
-          await this.starServices.callGetSaveAttachemts("fetch", GridData.data[i],this); 
-          await this.starServices.sleep(100);
-          this.starServices.att_img_populateArrs(GridData.data[i],this);
-          await this.starServices.sleep(100);
+      setTimeout(() => {
+        for (let i = 0; i < GridData.data.length; i++) {
+          this.POST_QUERY(GridData.data[i], i);
+          if (this.att_arr.length != 0 || this.img_arr.length != 0 || this.svg_arr.length != 0) {
+            this.starServices.callGetSaveAttachemts("fetch", GridData.data[i], this);
+            this.starServices.att_img_populateArrs(GridData.data[i], this);
+          }
         }
-
-      }
+      }, 100)
       if (this.img_arr.length != 0){
         this.grid.data = [];
         await this.starServices.sleep(10);
@@ -451,8 +455,9 @@ public compSelector = 'app-scd-sc-shape-connections';
 
   }
    async  executeQuery (grid : GridComponent){
-    if (this.formGroup)
-       this.PRE_QUERY(this.formGroup.value);
+    this.PRE_QUERY(this.formGroup?.value ?? {});
+   if (this.FORM_TRIGGER_FAILURE == true)
+         return;
     if ( (this.WhereClause != "") && (this.isSearch != true) )
     {
       this.formattedWhere = this.WhereClause;
@@ -465,6 +470,8 @@ public compSelector = 'app-scd-sc-shape-connections';
     if ( (typeof grid !== "undefined") && (typeof grid.autoSize == "undefined") )
       this.starServices.removeNonValidColumns(newGrid,formGroup.value);
     this.starServices.executeQuery_grid( newGrid,this);
+    if (this.paramConfig.DEBUG_FLAG) console.log("this.gridInitialValues:executeQuery:2:", 
+        {...this.gridInitialValues});
     this.editableMode = false;
   } 
 
@@ -628,6 +635,15 @@ return rec;
 public printScreen(){
   window.print();
 }
+public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
    public handleComponentConfig(ComponentConfig:any) {
 
       if (typeof ComponentConfig !== "undefined") {
@@ -694,7 +710,8 @@ public printScreen(){
 	 if (ComponentConfig.masterReadCompleted != null) {
             if (typeof this.grid !== "undefined") {
               this.isSearch = false;
-              this.isChild = true;
+              this.isChildMaster = true;
+              //this.isChild = true; Causing problems to master if it has a master and a child
                this.executeQuery(this.grid)
             }
           }
@@ -719,9 +736,9 @@ async WHEN_NOTIFY(ComponentConfig){
     
 }
 async WHEN_NEW_FORM_INSTANCE(){
-   	if (!this.isChild){
-this.executeQuery(this.grid);
-	}
+   // 	if (!this.isChild){
+// this.executeQuery(this.grid);
+// 	}
 
 
 }
@@ -969,6 +986,7 @@ public DSP_WEBCAMConfig!: componentConfigDef;
 public att_arr = [];
 public img_arr = [];
 public AttDwnUrl = "";
+public svg_arr = [];
 public uploadimage = false;
 
 

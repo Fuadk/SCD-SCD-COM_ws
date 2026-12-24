@@ -196,10 +196,12 @@
 
 </div>
 <div [ngClass]="isPhonePortrait || customerFacing ? 'wrapno1' : 'wrap' ">
+	<div class="form-field"  [ngClass]="(labelIMAGE_SELECT_SYMBOLTop || (isPhonePortrait && !customerFacing) ) ? 'displayBlock' : 'standard' "  *ngIf=visibleIMAGE_SELECT_SYMBOL >
 		<button  (valueChange)="onValueChange_IMAGE_SELECT_SYMBOL($event)"  style="height : 30px ;"    adaptiveMode="auto" 		 class="k-button k-primary" kendoButton  
-		 title="starServices.getNLS([],'SCD_SG_SYMBOL_GENERAL.scdsymbolGeneralScdSgSymbolGeneral.IMAGE_SELECT_SYMBOL_Hint','Please enter Image Select Symbol.')" 
- iconClass="fas fa-image"  *ngIf=visibleIMAGE_SELECT_SYMBOL 		(click)="ON_CLICK_IMAGE_SELECT_SYMBOL($event)"
+		 [title]="starServices.getNLS([],'SCD_SG_SYMBOL_GENERAL.scdsymbolGeneralScdSgSymbolGeneral.IMAGE_SELECT_SYMBOL_Hint','Please enter Image Select Symbol.')" 
+ [icon]="'image'" 		(click)="ON_CLICK_IMAGE_SELECT_SYMBOL($event)"
  >{{starServices.getNLS([],'SCD_SG_SYMBOL_GENERAL.scdsymbolGeneralScdSgSymbolGeneral.IMAGE_SELECT_SYMBOL','...')}}</button>
+	</div>
 </div>
 
 

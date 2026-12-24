@@ -45,6 +45,10 @@ import { ScadaIntegrationService, ScadaChangeEvent } from '../../../services/sca
 import { ServerInfo } from "../../../services/scada.service";
 import { BannerAction, bannerProperties, summaryProperties } from "../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component";
 import { logViewerProperties } from '../scd-alarm-event-log-viewer/log-viewer-properties';
+import { AlarmShapeKind, buildAlarmProperties } from "../scd-alarm-event-summary/alarm-shape-properties";
+import { DEFAULT_BROWSER_URL } from "../scd-web-browser/scd-web-browser.component";
+import { SymbolState, defaultSymbolStates, resizeSymbolStates } from "../scd-symbol/symbol-model";
+
 import { logViewerDisplayFilters } from '../scd-alarm-event-log-viewer/log-viewer-filters';
 import { ServerConfig } from '../../../services/scada.service';
 import {ScdAlarmEventSummaryComponent} from '../scd-alarm-event-summary/scd-alarm-event-summary.component';
@@ -372,7 +376,9 @@ public disableDISPLAY_DATA = false;
     //  'pointerdown',
     //  this.onPointerDown
     //);
-    this.alarmViewTimer = setInterval(() => this.refreshAlarmViews(), 250);
+    if (this.scriptsRunning) {
+      this.syncAlarmViews();
+    }
     setTimeout(() => {
      // this.reapplySavedBounds();
       this.syncInspectorFromSelection();
@@ -513,7 +519,7 @@ public disableDISPLAY_DATA = false;
   private readonly LIVE_KINDS = ["barGraph", "gauge", "numericDisplay", "stringDisplay",
     "listIndicator", "controlList", "pilotedList", "displayList", "multistateIndicator",
     "momentary", "maintained", "latched", "interlocked", "multistateButton", "rampButton", "navigationButton",
-    "scale", "container", "numericInput", "stringInput"];
+    "scale", "container", "numericInput", "stringInput", "symbol"];
 
   /**
    * The live value of a tag name typed in a Value / Minimum / Maximum tag box. The key of a tag is "Server:Tag";
@@ -1545,6 +1551,15 @@ await this.scadaIntegration.ensureServersConnected(this.starlib1.myServerConfigs
             title = shapeType + ' Properties';
             Id = 'Control_List_Selector_Properties';
             break;
+          case 'Web Browser':
+            title = shapeType + ' Properties';
+            Id = 'Browser_Properties';
+          break;
+          case 'Symbol':
+            title = shapeType + ' Properties';
+            Id = 'Symbol_Properties';
+          break;
+
           default:
             break;
         }
@@ -2771,7 +2786,7 @@ public visualTemplate = (options: any): Group => {
     this._isEditMode = next;
     this.updateScdAnimation();
     this.applyLiveTags();
-    this.refreshAlarmViews();
+    this.syncAlarmViews();
     if (!was && will) {
       this.runDisplayEvent("AnimationStart");
     } else if (was && !will) {
@@ -4032,6 +4047,7 @@ public visualTemplate = (options: any): Group => {
     }
     this.animationRunning = !this.animationRunning;
     this.applyLiveTags();
+    this.syncAlarmViews();
     // After the shapes are started or stopped, not in the middle of it.
     setTimeout(() => {
       if (!was && this.scriptsRunning) {
@@ -4697,15 +4713,11 @@ public onStagePointerDown(event: PointerEvent): void {
   // One component, app-scd-alarm-event-summary, does all three; its input "mode" says which. In Edit mode only the shape (a picture) is on the
   // stage. While the display runs (Edit mode off) the shape is hidden and the component is shown in its place, over the same rectangle.
 
-  /** The setup of the summary (appearance, columns, toolBar, states, sort, behavior); the sample until the database gives it. */
-  public summaryProps: any = summaryProperties;
+  
+  
   /** The alarms of the server, replaced only when they change (the component's inputs must stay the same object). */
   public summaryAlarms: any[] = [];
   private summaryAlarmsKey = "[]";
-  /** The setup of the banner (General, Columns, statusBarButton, statusBarPanel, states, sort); the sample until the database gives it. */
-  public bannerProps: any = bannerProperties;
-  /** The setup of the log viewer (General, Columns, toolbar, states). */
-  public logViewerProps: any = logViewerProperties;
   /** The display filters of the log viewer (the Display Filters tab). */
   public logViewerFilters: any[] = logViewerDisplayFilters;
   /** The records read from the log database (sqlite of the backend), newest first. */
@@ -4717,11 +4729,11 @@ public onStagePointerDown(event: PointerEvent): void {
   private logViewerTicket = 0;
 
   /** The components that are shown now: one per Summary, Banner or Log Viewer shape, in the rectangle of its shape (empty in Edit mode). */
-  public alarmViews: { key: string; kind: "summary" | "banner" | "log"; left: number; top: number; width: number; height: number }[] = [];
+  public alarmViews: { key: string; kind: "summary" | "banner" | "log" | "browser"; left: number; top: number; width: number; height: number; subscriptions: string; url: string; properties: any }[] = [];
   private alarmViewsKey = "[]";
   private alarmViewTimer: any = null;
   private logViewerShown = false;
-  private  ALARM_VIEW_KINDS: Record<string, "summary" | "banner" | "log"> = { summary: "summary", banner: "banner", logviewer: "log" };
+  private ALARM_VIEW_KINDS: Record<string, "summary" | "banner" | "log" | "browser"> = { summary: "summary", banner: "banner", logviewer: "log", webBrowser: "browser" };
 
   /** The components show data only while the display runs (Edit mode off); in Edit mode the shape is shown instead. */
   public get alarmViewsRunning(): boolean {
@@ -4736,6 +4748,101 @@ public onStagePointerDown(event: PointerEvent): void {
   /** Adds a Banner shape. */
   public addBannerShape(): void {
     this.addLibraryShape("banner", { width: 520, height: 110, fillColor: "#ffffff" });
+  }
+  /** Adds a Symbol: a picture that changes with its state (the value of its tag). */
+  public addSymbolShape(): void {
+    this.addLibraryShape("symbol", {
+      width: 120, height: 120, fillColor: "transparent",
+      symbolStates: defaultSymbolStates(), triggerType: "Value", listTagValue: 0, connValue: ""
+    });
+  }
+
+  /** Adds a Web Browser with its initial URL. */
+  public addWebBrowserShape(): void {
+    this.addLibraryShape("webBrowser", { width: 520, height: 320, fillColor: "#ffffff", url: DEFAULT_BROWSER_URL });
+  }
+
+  // ---- settings of the selected Symbol ----
+
+  private selectedSymbolShapes(): any[] {
+    return this.editableShapes("free").filter(shape => this.shapeDataItem(shape)?.libraryKind === "symbol");
+  }
+
+  public get hasSymbolShape(): boolean {
+    return this.selectedSymbolShapes().length > 0;
+  }
+
+  /** The state whose name, picture and blinking are shown in the boxes. */
+  public symbolStateIndex = 0;
+  private readonly noSymbolState: SymbolState = { name: "", source: "", blink: false };
+
+  public get selectedSymbol(): any {
+    return this.shapeDataItem(this.selectedSymbolShapes()[0]) ?? {};
+  }
+
+  public get selectedSymbolStates(): SymbolState[] {
+    return this.selectedSymbol.symbolStates ?? [];
+  }
+
+  public get editedSymbolState(): SymbolState {
+    const states = this.selectedSymbolStates;
+    return states[Math.min(this.symbolStateIndex, states.length - 1)] ?? this.noSymbolState;
+  }
+
+  public trackIndex(index: number): number {
+    return index;
+  }
+
+  /** Tag, trigger type and preview value of the Symbol. */
+  public setSymbolProp(key: "connValue" | "triggerType" | "listTagValue", value: any): void {
+    const shapes = this.selectedSymbolShapes();
+    this.patchShapes(shapes, { [key]: key === "listTagValue" ? Number(value) || 0 : String(value ?? "") });
+    if (key === "connValue") {
+      this.updateConnectionTooltip(shapes);
+      this.applyLiveTags(shapes);
+      this.statusMessage = this.liveTagReport(shapes[0]);
+    } else {
+      this.statusMessage = `Symbol ${key} saved.`;
+    }
+  }
+
+  public setSymbolStateCount(count: any): void {
+    for (const shape of this.selectedSymbolShapes()) {
+      this.patchShapes([shape], { symbolStates: resizeSymbolStates(this.shapeDataItem(shape).symbolStates ?? [], count) });
+    }
+    this.symbolStateIndex = Math.min(this.symbolStateIndex, this.selectedSymbolStates.length - 1);
+    this.statusMessage = `The Symbol has ${this.selectedSymbolStates.length} state(s).`;
+  }
+
+  public setSymbolStateProp(key: keyof SymbolState, value: any): void {
+    for (const shape of this.selectedSymbolShapes()) {
+      const states: SymbolState[] = (this.shapeDataItem(shape).symbolStates ?? []).map((state: SymbolState) => ({ ...state }));
+      const state = states[Math.min(this.symbolStateIndex, states.length - 1)];
+      if (state) {
+        Object.assign(state, { [key]: key === "blink" ? !!value : String(value ?? "").trim() });
+        this.patchShapes([shape], { symbolStates: states });
+      }
+    }
+    this.statusMessage = `Symbol state ${this.symbolStateIndex + 1}: ${key} saved.`;
+  }
+
+  // ---- settings of the selected Web Browser ----
+
+  private selectedBrowserShapes(): any[] {
+    return this.editableShapes("free").filter(shape => this.shapeDataItem(shape)?.libraryKind === "webBrowser");
+  }
+
+  public get hasWebBrowserShape(): boolean {
+    return this.selectedBrowserShapes().length > 0;
+  }
+
+  public get selectedBrowserUrl(): string {
+    return String(this.shapeDataItem(this.selectedBrowserShapes()[0])?.url ?? "");
+  }
+
+  public setSelectedBrowserUrl(url: string): void {
+    this.patchShapes(this.selectedBrowserShapes(), { url: String(url ?? "").trim() });
+    this.statusMessage = "Web Browser URL saved.";
   }
 
   /** Adds a Log Viewer shape. */
@@ -4752,21 +4859,76 @@ public onStagePointerDown(event: PointerEvent): void {
     }
   }
   /**
-   * Works out which components are shown and where: while the display runs, every Summary, Banner and Log Viewer shape is replaced by its
-   * component, over the rectangle of the shape on the stage. Called when Edit mode changes and by a short timer (the shape can be moved,
-   * the view zoomed or the window resized). The list changes only when a rectangle changes.
+   * Starts and stops the timer that places the components. It runs only while the display runs: in Edit mode there is nothing to place,
+   * so refreshAlarmViews is not called at all. When the display stops it is called once more, to take the components away.
    */
+  private syncAlarmViews(): void {
+    if (this.scriptsRunning) {
+      this.refreshAlarmViews();
+      this.alarmViewTimer ??= setInterval(() => this.refreshAlarmViews(), 250);
+    } else if (this.alarmViewTimer !== null) {
+      clearInterval(this.alarmViewTimer);
+      this.alarmViewTimer = null;
+      this.refreshAlarmViews();
+    }
+  }
+
+  /**
+   * Works out which components are shown and where: while the display runs, every Summary, Banner and Log Viewer shape is replaced by its
+   * component, over the rectangle of the shape on the stage. Called when the display starts and stops, and by a short timer while it runs
+   * (the shape can be moved, the view zoomed or the window resized). The list changes only when a rectangle changes.
+   */
+  /** The properties of one alarm shape, from its rows in the SCD tables. */
+  private alarmPropertiesFromTables(kind: AlarmShapeKind, shapeID: string): any {
+    const sample = kind === "banner" ? bannerProperties : kind === "logviewer" ? logViewerProperties : summaryProperties;
+    const rows: any[] = (this.ShapesInfoArr as any)?.[shapeID] ?? [];
+    // The setup of the Summary has no entry for its toolbar and status bar: their default values are used.
+    const defaults = (type: string): any[] => this.alarmDefaultRecords(type).map(record => ({ ...record, SHAPE_ID: shapeID }));
+    const extra = kind === "summary" ? { toolbar: defaults("Toolbar"), statusBarPanel: defaults("Status Bar Panel") } : {};
+    return buildAlarmProperties(kind, rows, sample, extra);
+  }
+
+  private alarmDefaultRecords(type: string): any[] {
+    const records = new Map<string, any>();
+    for (const row of this.starlib1.setShapeDefaults("INSERT_SCD_ALARM_COLUMNS", type)) {
+      const record = records.get(row["REC_NUM"]) ?? {};
+      record[row["FIELD_NAME"]] = row["FIELD_VALUE"];
+      records.set(row["REC_NUM"], record);
+    }
+    return Array.from(records.values());
+  }
+
+  private alarmDefaultCache: Partial<Record<AlarmShapeKind, any>> = {};
+
+  /** The properties that are sent to the component of a shape: its own; the default ones for a shape saved without them. */
+  private alarmPropertiesOf(dataItem: any): any {
+    if (dataItem?.alarmProperties) {
+      return dataItem.alarmProperties;
+    }
+    const kind = dataItem?.libraryKind as AlarmShapeKind;
+    if (!this.alarmDefaultCache[kind]) {
+      const tempId = `__defaults:${kind}`;
+      try {
+        this.insertSCDShapeTables(tempId, kind);
+        this.alarmDefaultCache[kind] = this.alarmPropertiesFromTables(kind, tempId);
+      } finally {
+        this.ShapesInfo = (this.ShapesInfo as any[]).filter(row => row.SHAPE_ID !== tempId);
+        delete (this.ShapesInfoArr as any)[tempId];
+      }
+    }
+    return this.alarmDefaultCache[kind];
+  }
   public refreshAlarmViews(): void {
     
     const views: this["alarmViews"] = [];
     const stage = typeof document !== "undefined" ? document.querySelector(".diagram-stage") as HTMLElement | null : null;
 
-    console.log("Dynamic:shape:",this.alarmViewsRunning , "stage:", stage, "this.diagram:",this.diagram, )
+    //console.log("Dynamic:shape:",this.alarmViewsRunning , "stage:", stage, "this.diagram:",this.diagram, )
     if (this.alarmViewsRunning && this.diagram && stage) {
       
       const rect = stage.getBoundingClientRect();
       for (const shape of (this.diagram.diagramShapes || []) as any[]) {
-        console.log("Dynamic:shape:",shape)
+        //console.log("Dynamic:shape:",shape)
         const kind = this.ALARM_VIEW_KINDS[this.shapeDataItem(shape)?.libraryKind];
         if (!kind || typeof shape?.bounds !== "function") {
           continue;
@@ -4777,17 +4939,19 @@ public onStagePointerDown(event: PointerEvent): void {
         views.push({
           key: this.runtimeShapeId(shape) || String(views.length), kind,
           left: Math.round(topLeft.x - (rect.left + window.scrollX)), top: Math.round(topLeft.y - (rect.top + window.scrollY)),
-          width: Math.max(1, Math.round(bottomRight.x - topLeft.x)), height: Math.max(1, Math.round(bottomRight.y - topLeft.y))
+          width: Math.max(1, Math.round(bottomRight.x - topLeft.x)), height: Math.max(1, Math.round(bottomRight.y - topLeft.y)),
+          subscriptions: kind === "banner" ? String(this.shapeDataItem(shape)?.eventSubscriptions ?? "") : "",
+          url: kind === "browser" ? String(this.shapeDataItem(shape)?.url ?? "") : "",
+          properties: kind === "browser" ? null : this.alarmPropertiesOf(this.shapeDataItem(shape))
         });
       }
     }
-    const key = JSON.stringify(views);
-    
+    const key = JSON.stringify(views, (name, value) => name === "properties" ? undefined : value);
     if (key !== this.alarmViewsKey) {
       this.alarmViewsKey = key;
       this.alarmViews = views;
     }
-    if (views.length) {
+    if (views.some(view => view.kind !== "browser")) {
       this.refreshSummaryAlarms();
     }
     // The Log Viewer reads the database when it appears ("Display report on start up", General tab).
@@ -4797,14 +4961,14 @@ public onStagePointerDown(event: PointerEvent): void {
       this.logViewerTicket++;
       this.logViewerEvents = [];
       this.logViewerNote = "";
-      if (logShown && String(this.logViewerProps?.General?.DISPLAY_REPORT_ON_STARTUP ?? "Y").toUpperCase().startsWith("Y")) {
+      if (logShown && String(views.find(view => view.kind === "log")?.properties?.General?.DISPLAY_REPORT_ON_STARTUP ?? "Y").toUpperCase().startsWith("Y")) {
         void this.readLogViewer();
       }
     }
   }
 
   /** The status bar buttons and the row double-click of the banner: acknowledge on the server, or run the command of the setup. */
-  public onBannerAction(action: BannerAction): void {
+  public onBannerAction(action: BannerAction, viewKey = ""): void {
     if (action.action === "acknowledge" || action.action === "acknowledgeWithComment") {
       const ids = new Set(action.rows.map(row => row.ALARM_ID));
       void this.acknowledgeAlarms(this.currentAlarms().filter(alarm => ids.has(String(alarm.id))), action.comment ?? "", this.bannerShowsErrors());
@@ -4814,14 +4978,55 @@ public onStagePointerDown(event: PointerEvent): void {
       } else {
         this.noteOpc("The Alarm and Event Summary command of the banner is empty.");
       }
-    } else {
-      this.noteOpc("There is no alarm command for this alarm.");
+     } else {
+      // Run Alarm Command: the command of this Banner, made with the Command Screen.
+      const shape = ((this.diagram?.diagramShapes || []) as any[]).find(s => this.runtimeShapeId(s) === viewKey);
+      const command = String(this.shapeDataItem(shape)?.alarmCommand ?? "").trim();
+      if (command) {
+        void this.runCommandString(command);
+      } else {
+        this.noteOpc("No alarm command is set for this Banner. Select it in Edit mode and use Banner > Add command...");
+      }
     }
+  }
+
+  // ---- settings of the selected Banner: its alarm command and its Event Subscriptions ----
+
+  private selectedBannerShapes(): any[] {
+    return this.editableShapes("free").filter(shape => this.shapeDataItem(shape)?.libraryKind === "banner");
+  }
+
+  public get hasBannerSettings(): boolean {
+    return this.selectedBannerShapes().length > 0;
+  }
+
+  public get selectedAlarmCommand(): string {
+    return String(this.shapeDataItem(this.selectedBannerShapes()[0])?.alarmCommand ?? "");
+  }
+
+  public setSelectedAlarmCommand(text: string): void {
+    this.patchShapes(this.selectedBannerShapes(), { alarmCommand: String(text ?? "") });
+    this.statusMessage = "Banner alarm command saved.";
+  }
+
+  public get selectedSubscriptions(): string {
+    return String(this.shapeDataItem(this.selectedBannerShapes()[0])?.eventSubscriptions ?? "");
+  }
+
+  public setSelectedSubscriptions(text: string): void {
+    this.patchShapes(this.selectedBannerShapes(), { eventSubscriptions: String(text ?? "") });
+    this.statusMessage = "Banner event subscriptions saved.";
+  }
+
+  /** The Command Screen for the Banner: what it builds is added to the alarm command. */
+  public openAlarmCommandWizard(): void {
+    this.commandWizardTarget = "banner";
+    this.commandWizardOpen = true;
   }
 
   /** General tab "Display errors from operator action in a dialog". */
   private bannerShowsErrors(): boolean {
-    return String(this.bannerProps?.General?.DISPLAY_ERROR_OPERATOR_ACTIONS_DIALOG ?? "Y").toUpperCase().startsWith("Y");
+    return String(this.alarmViews.find(view => view.kind === "banner")?.properties?.General?.DISPLAY_ERROR_OPERATOR_ACTIONS_DIALOG ?? "Y").toUpperCase().startsWith("Y");
   }
   
   /** Reads the events and alarms from the log database of the backend. */
@@ -4861,8 +5066,9 @@ public onStagePointerDown(event: PointerEvent): void {
   public keepInsideAlarmView(event: Event): void {
     event.stopPropagation();
   }
-  
   public commandWizardOpen = false;
+  /** What the command of the Command Wizard is added to. */
+  private commandWizardTarget: "button" | "banner" = "button";
   /** The last commands that were run by a Button, newest last. */
   public commandLog: string[] = [];
   /** What the last Button click did, shown in the status bar. */
@@ -4892,6 +5098,7 @@ public onStagePointerDown(event: PointerEvent): void {
   }
 
   public openCommandWizard(): void {
+    this.commandWizardTarget = "button";
     this.commandWizardOpen = true;
   }
 
@@ -4904,8 +5111,13 @@ public onStagePointerDown(event: PointerEvent): void {
     if (typeof text !== "string" || !text.trim()) {
       return;
     }
-    const current = this.selectedCommand.trim();
-    this.setSelectedCommand(current ? `${current};${text}` : text);
+    if (this.commandWizardTarget === "banner") {
+      const before = this.selectedAlarmCommand.trim();
+      this.setSelectedAlarmCommand(before ? `${before};${text}` : text);
+    } else {
+      const current = this.selectedCommand.trim();
+      this.setSelectedCommand(current ? `${current};${text}` : text);
+    }
     this.commandWizardOpen = false;
   }
 
@@ -6325,6 +6537,36 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
         }
         return true;
       }
+      // ---------------- Symbol: the picture of the current state ----------------
+      case "symbol": {
+        const states: SymbolState[] = Array.isArray(d.symbolStates) ? d.symbolStates : [];
+        const current = states[this.listIndex(d, states.length || 1)];
+        if (current?.blink && this.blinkPhase) {
+          frame();
+          return true;
+        }
+        if (current?.source) {
+          group.append(new DiagramImage({ source: current.source, x, y, width: w, height: h }));
+        } else {
+          group.append(new Rectangle({ x, y, width: w, height: h, stroke: { color: "#888888", width: 1 }, fill: { color: "#f6f7f8" } }));
+          group.append(new TextBlock({ text: current?.name || "Symbol", x: x + 8, y: y + h / 2 - 8, fill: "#555555", fontSize: 13 } as any));
+        }
+        frame();
+        return true;
+      }
+
+      // ---------------- Web Browser: a picture of a browser window (the site is shown while the display runs) ----------------
+      case "webBrowser": {
+        const bar = Math.min(24, h / 4);
+        group.append(new Rectangle({ x, y, width: w, height: h, stroke: { color: "#555555", width: 1 }, fill: { color: "#ffffff" } }));
+        group.append(new Rectangle({ x, y, width: w, height: bar, stroke: { color: "#555555", width: 1 }, fill: { color: "#e4e2dc" } }));
+        group.append(new TextBlock({ text: "Web Browser", x: x + 8, y: y + bar + 8, fill: "#000000", fontSize: 13, fontWeight: "bold" } as any));
+        const address = String(d.url ?? "");
+        const fit = Math.max(4, Math.floor((w - 20) / 7));
+        group.append(new TextBlock({ text: address.length > fit ? `${address.slice(0, fit - 3)}...` : address, x: x + 8, y: y + 4, fill: "#333333", fontSize: 12 } as any));
+        frame();
+        return true;
+      }
       case "button": {
         group.append(new Rectangle({
           x, y, width: w, height: h, stroke: { color: legacyStroke, width: 2 }, fill: { color: legacyFill }
@@ -6799,6 +7041,10 @@ public onKeyWhileEditingInput(event: KeyboardEvent): void {
 
   /** True when a shape has anything that blinks (the whole shape, a threshold colour, a caption or an icon). */
   private hasBlink(d: any): boolean {
+    if (d?.libraryKind === "symbol") {
+      const states: SymbolState[] = d.symbolStates ?? [];
+      return !!states[this.listIndex(d, states.length || 1)]?.blink;
+    }
     if (!d?.dbShape) {
       return false;
     }
@@ -10332,6 +10578,15 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
 
       return groups;
     }
+    function groupByRecord<T extends { FIELD_NAME: string; FIELD_VALUE: any }>(data: T[]): Array<Array<{ FIELD_NAME: string; FIELD_VALUE: any }>> {
+      const records = new Map<string, Array<{ FIELD_NAME: string; FIELD_VALUE: any }>>();
+      for (const item of data ?? []) {
+        const key = String((item as any).REC_NUM ?? "").trim();
+        if (!records.has(key)) records.set(key, []);
+        records.get(key)!.push({ FIELD_NAME: item.FIELD_NAME, FIELD_VALUE: item.FIELD_VALUE });
+      }
+      return Array.from(records.values());
+    }
     console.log("insertSCDShapeTables:shapeType:", shapeType)
     let tables = [];
 
@@ -10349,24 +10604,24 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
           if ((shapeType == "Maintained") || (shapeType == "Multistate"))
             useshapeType = "Momentry";
         }
-        if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && (shapeType == "Banner") ) {
+        if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && ((this.tablesKeyByKind[shapeType] ?? shapeType) == "Banner") ) {
           if (ALARM_COLUMNS == 0)
-            useshapeType = shapeType;
+            useshapeType = this.tablesKeyByKind[shapeType] ?? shapeType;
           if (ALARM_COLUMNS == 1)
             useshapeType = "Status Bar Panel";
           if (ALARM_COLUMNS == 2)
             useshapeType = "Status Bar Button";
             ALARM_COLUMNS++;
         }
-        if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && (shapeType == "Log Viewer") ) {
+        if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && ((this.tablesKeyByKind[shapeType] ?? shapeType) == "Log Viewer") ) {
           if (ALARM_COLUMNS == 0)
-            useshapeType = shapeType;
+            useshapeType = this.tablesKeyByKind[shapeType] ?? shapeType;
           if (ALARM_COLUMNS == 1)
             useshapeType = "Toolbar";
             ALARM_COLUMNS++;
         }
         if  (tables[i] == "INSERT_SCD_ALARM_STATES"){
-            useshapeType = shapeType;
+            useshapeType = this.tablesKeyByKind[shapeType] ?? shapeType;
         }
         if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && (shapeType == "Summary") ) {
             if (ALARM_COLUMNS == 0)
@@ -10378,9 +10633,13 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
             ALARM_COLUMNS++;
         }
 
-        let TableDefauls = await this.starlib1.setShapeDefaults(tables[i], useshapeType);
+        let TableDefauls =  this.starlib1.setShapeDefaults(tables[i], useshapeType);
         console.log("insertSCDShapeTables:TableDefauls:", JSON.stringify(TableDefauls));
-        let TableDefaulsArr = groupByFieldName(TableDefauls);
+        // The alarm tables have records that leave fields out, so their values are put together by record number.
+        const group = String(tables[i]).includes("_SCD_ALARM_") ? groupByRecord : groupByFieldName;
+        let TableDefaulsArr = group(
+          TableDefauls as Array<{ FIELD_NAME: string; FIELD_VALUE: any }>
+        );
         console.log("insertSCDShapeTables:TableDefauls:new", TableDefaulsArr);
         for (let k = 0; k < TableDefaulsArr.length; k++) {
           TableDefauls = TableDefaulsArr[k];
@@ -10389,8 +10648,8 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
           console.log("insertSCDShapeTables:keys:", keys)
           let object = {};
           for (let j = 0; j < TableDefauls.length; j++) {
-            let field = TableDefauls[j].FIELD_NAME;
-            let val = TableDefauls[j].FIELD_VALUE;
+            let field = TableDefauls[j]['FIELD_NAME'];
+            let val = TableDefauls[j]['FIELD_VALUE'];
             object[field] = val;
           }
           
@@ -10654,6 +10913,10 @@ public findRowsByTable(
     const num = (v: any, f: number): number => this.dbNumber(v, f);
     const col = (v: any, f: string): string => this.normalizeColor(v, f);
     const txt = (v: any, f: string): string => this.dbText(v, f);
+    if (kind === "summary" || kind === "banner" || kind === "logviewer") {
+      options.alarmProperties = this.alarmPropertiesFromTables(kind, shapeID);
+      return;
+    }
 
     const lineKinds = ["arc", "line", "polyline", "freehand"];
     const surfaceKinds = ["rectangle", "roundedRectangle", "ellipse", "polygon", "arrowVertical", "arrowHorizontal", "panel", "wedge"];
@@ -11297,6 +11560,8 @@ private nextInsertPosition(): { x: number; y: number } {
       summary: "Alarm and Event Summary",
       banner: "Alarm and Event Banner",
       logviewer: "Alarm and Event Log Viewer",
+      symbol: "Symbol",
+      webBrowser: "webBrowser",
       numericDisplay: "Numeric Display",
       stringDisplay: "String Display",
       timeDateDisplay: "Time and Date Display",
@@ -11348,7 +11613,8 @@ private readonly tablesKeyByKind: Record<string, string> = {
   numericDisplay: 'Numeric Display', stringDisplay: 'String Display', timeDateDisplay: 'Time and Date Display',
   localMessage: 'Local Message', numericInput: 'Numeric Input', stringInput: 'String Input',
   momentary: 'Momentry', maintained: 'Maintained', latched: 'Latched', interlocked: 'Interlocked',
-  multistateButton: 'Multistate', rampButton: 'Ramp Button', navigationButton: 'Navigation Button'
+  multistateButton: 'Multistate', rampButton: 'Ramp Button', navigationButton: 'Navigation Button',
+  summary: 'Summary', banner: 'Banner', logviewer: 'Log Viewer'
 };
   // 
   public addRichText(): void {
@@ -11767,7 +12033,9 @@ private finishPolyDrawing(): void {
         wedge: () => this.addLibraryShape("wedge", { width: 140, height: 140, fillColor: "#d9e8f5" }),
         summary: () => this.addSummaryShape(),
         banner: () => this.addBannerShape(),
-        logviewer: () => this.addLogViewerShape()
+        logviewer: () => this.addLogViewerShape(),
+        symbol: () => this.addSymbolShape(),
+        webBrowser: () => this.addWebBrowserShape()
       },
       button: new Proxy({} as Record<string, () => void>, {
         get: (_target, name: string) => () => this.addButtonShape(name)
@@ -12232,7 +12500,8 @@ console.log("populateshapeAttributes:options:",{...options})
         fontSize: 15
       };
     }
-       (this.shapes as any[]).push(model);
+    
+    (this.shapes as any[]).push(model);
     const runtime = this.diagram.addShape(model, true);
     this.diagram.deselect();
     this.diagram.select(runtime);
@@ -12327,7 +12596,7 @@ console.log("populateshapeAttributes:options:",{...options})
 
   /** A shape saved before the database attributes existed is drawn from its table defaults. */
   private withTableDefaults(kind: string, dataItem: any): any {
-    if (dataItem.dbShape || !this.tablesKeyByKind[kind] || ["richText", "button"].includes(kind)) {
+    if (dataItem.dbShape || !this.tablesKeyByKind[kind] || ["richText", "button", "summary", "banner", "logviewer"].includes(kind)) {
       return dataItem;
     }
     const defaults = this.tableDefaultsFor(kind);
@@ -14178,7 +14447,7 @@ private applySelectedRichTextFormatting(
       `<path d="M6 16 L12 16" stroke="#e94560" stroke-width="1.3" stroke-linecap="round"/>`,
     image:
       `<rect x="3" y="6" width="18" height="14" rx="2" fill="none" stroke="#e94560" stroke-width="2"/><circle cx="9" cy="11" r="2" fill="#e94560"/><path d="M4 18 L10 13 L14 17 L18 14 L21 17" fill="none" stroke="#e94560" stroke-width="2"/>`,
-    browser:
+    webBrowser:
       `<rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="#e94560" stroke-width="2"/><line x1="3" y1="10" x2="21" y2="10" stroke="#e94560" stroke-width="2"/><circle cx="6" cy="8" r="1" fill="#e94560"/>`,
     banner:
     `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -14289,7 +14558,7 @@ private applySelectedRichTextFormatting(
     'Summary': 'summary',
 
     'Symbol': 'symbol',
-    'Web Browser': 'browser',
+    'Web Browser': 'webBrowser',
     'Image': 'image',
     'Text': 'text',
     'Panel': 'rectangle',

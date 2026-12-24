@@ -36,6 +36,8 @@ export class ScdAlarmEventSummaryComponent {
   private _statusNote = '';
   /** Log Viewer: the display filters of the setup (the two queries GET_SCD_ALARM_DISPLAY_FILTERS_QUERY and ..._CONDITIONS_QUERY). */
   @Input() public displayFilters: any[] = [];
+  /** Banner: the Event Subscriptions (alarm names, "*" allowed). None = all alarms are shown. */
+  @Input() public eventSubscriptions: string | string[] | null = null;
 
   /** Banner: acknowledge, run a command (left to the screen). */
   @Output() actionOutput: EventEmitter<BannerAction> = new EventEmitter();
@@ -69,6 +71,9 @@ export class ScdAlarmEventSummaryComponent {
   private drag: { y: number; percent: number; total: number } | null = null;
 
   constructor(private readonly host: ElementRef<HTMLElement>) {}
+
+  public trackPanel(_index: number, item: { key: string }): string { return item.key; }
+  public trackButton(_index: number, b: { field: string }): string { return b.field; }
 
   public get isBanner(): boolean {
     return this.mode === 'banner';

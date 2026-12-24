@@ -23,6 +23,17 @@
     </app-scd-lt-log-triggers >
     </ng-template>
   </kendo-tabstrip-tab>
+<kendo-tabstrip-tab>
+    <ng-template   kendoTabTitle>
+      <legend>{{ this.starServices.getNLS([],"SCD_application_log_management.SCD_application_log_management.compsTitleID3","Tags in Model") }}</legend>
+     </ng-template>
+    <ng-template kendoTabContent>
+          <app-scd-tags-in-model 
+				(setComponentConfig_Output)="onComponentConfig_Output($event)"
+				[setComponentConfig_Input]="scd_tags_in_model2_2Config">
+    </app-scd-tags-in-model >
+    </ng-template>
+  </kendo-tabstrip-tab>
 </kendo-tabstrip>
 </div>
 <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; margin-top: 8px;">

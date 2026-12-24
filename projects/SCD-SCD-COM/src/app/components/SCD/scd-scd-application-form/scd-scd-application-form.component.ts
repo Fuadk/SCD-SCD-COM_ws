@@ -55,6 +55,7 @@ export class ScdApplicationScdScdApplicationFormFormComponent {
   public  executeQueryresult:any;
   public isSearch!: boolean;
   public isChild: boolean = false;
+  public isChildMaster: boolean = false;
   public isMaster: boolean = false;
   public isSearchScreen:boolean = false;
   public  isAPPLICATION_IDEnable : boolean = true;
@@ -189,7 +190,7 @@ public variableSTATUS_NOT_OK;
     this.onChanges();
     this.setlookupArrDef();
     this.form.reset(this.formInitialValues);
-    this.onNew(this.form);
+    //this.onNew(this.form); //Causes children to lose events. If needed add it in WHEN_NEW_FORM_INSTANCE
 
  // Subscribing the event.
     this.componentConfigChangeEvent = this.starNotify.subscribeEvent<componentConfigDef>('componentConfigDef', componentConfig => {
@@ -210,6 +211,8 @@ public variableSTATUS_NOT_OK;
     }, 100)
   // Watch form changes to update isDirty in componentConfig
   this.form.valueChanges.subscribe(() => {
+    this.ON_CHANGE();
+    
     if (this.componentConfig_output) {
       const wasDirty = this.componentConfig_output.isDirty;
       this.componentConfig_output = new componentConfigDef();
@@ -297,7 +300,7 @@ public variableSTATUS_NOT_OK;
   get f():any { return this.form.controls; }
   public formRec;
    async callBackFunction(data:any) {
-    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:", data);
+    if (this.paramConfig.DEBUG_FLAG) console.log("inside callBackFunction:data:", JSON.stringify(data));
      this.form.markAllAsTouched()
     setTimeout(() => {
       this.formValidationChangedOutput.emit(this.form.valid)
@@ -365,8 +368,10 @@ public variableSTATUS_NOT_OK;
     //  (item as any).visible = true;
     //});
     let nextTab = 1;
-    this.tabstrip.selectTab(nextTab);
-      this.starServices.callltransformForTreeView(this);
+    if (typeof this.tabstrip != "undefined"){
+       this.tabstrip.selectTab(nextTab);
+    }
+    this.starServices.callltransformForTreeView(this);
       if (this.paramConfig.DEBUG_FLAG) console.log("this.lookupArrDef:", this.lookupArrDef)
       
    }
@@ -588,6 +593,15 @@ public printScreen(){
         this.form.get(name).enable();
     });
   }
+  public onComponentConfig_Output(ComponentConfig)
+  {
+    if (typeof ComponentConfig !== 'undefined'){
+      this.WHEN_OUTPUT(ComponentConfig);
+    }
+  }
+async WHEN_OUTPUT(ComponentConfig){
+    
+}
   public handleComponentConfig(ComponentConfig:any) {
     if (typeof ComponentConfig !== "undefined") {
       if (this.paramConfig.DEBUG_FLAG) console.log("ScdApplicationScdScdApplicationFormForm ComponentConfig:", {...ComponentConfig});
@@ -640,7 +654,8 @@ public printScreen(){
       }
       if (ComponentConfig.masterReadCompleted != null) {
         this.isSearch = false;
-        this.isChild = true;
+        this.isChildMaster = true;
+        //this.isChild = true; Causing problems to master if it has a master and a child
         this.executeQuery(this.form.getRawValue())
       }
       if (ComponentConfig.clearComponent == true) {
@@ -680,6 +695,7 @@ public printScreen(){
 	// }
 
 this.onCancel(this.form)
+this.starlib1.loadShapeDefaults();
     
   }
   async WHEN_CREATE_RECORD(){
@@ -708,6 +724,9 @@ this.onCancel(this.form)
   async KEY_COMMIT(){
    
 
+}
+async ON_CHANGE(){
+  
 }
  async ON_CLICK(formGroup){
      
