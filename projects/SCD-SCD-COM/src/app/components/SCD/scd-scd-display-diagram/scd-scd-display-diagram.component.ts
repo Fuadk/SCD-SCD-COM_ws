@@ -43,11 +43,10 @@ import { TabAlignment } from '@progress/kendo-angular-layout';
 import { scddisplayScdScdDisplayDiagram , componentConfigDef} from '@modeldir/model';
 import { ScadaIntegrationService, ScadaChangeEvent } from '../../../services/scada-integration.service';
 import { ServerInfo } from "../../../services/scada.service";
-import { BannerAction, bannerProperties, summaryProperties } from "../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component";
+import { BannerAction, FILTER_FIELDS } from "../scd-alarm-event-summary/summary-model";
 import { logViewerProperties } from '../scd-alarm-event-log-viewer/log-viewer-properties';
 import { AlarmShapeKind, buildAlarmProperties } from "../scd-alarm-event-summary/alarm-shape-properties";
 import { DEFAULT_BROWSER_URL } from "../scd-web-browser/scd-web-browser.component";
-import { SymbolState, defaultSymbolStates, resizeSymbolStates } from "../scd-symbol/symbol-model";
 import { logViewerDisplayFilters } from '../scd-alarm-event-log-viewer/log-viewer-filters';
 import { ServerConfig } from '../../../services/scada.service';
 import {ScdAlarmEventSummaryComponent} from '../scd-alarm-event-summary/scd-alarm-event-summary.component';
@@ -219,6 +218,40 @@ interface ShapeEditorStyle {
   strokeColor?: string;
   flipX?: 1 | -1;
   flipY?: 1 | -1;
+}
+/** One state of a Symbol shape: the picture it shows. */
+export interface SymbolState {
+  name: string;
+  /** Image address: http(s), a data URL or an asset path of the app. */
+  source: string;
+  blink: boolean;
+}
+
+/** A pump drawn as SVG in the colour of a state. */
+function pump(colour: string, label: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">`
+    + `<rect x="14" y="84" width="72" height="10" fill="#555555"/>`
+    + `<rect x="50" y="14" width="42" height="22" fill="${colour}" stroke="#222222" stroke-width="3"/>`
+    + `<circle cx="46" cy="52" r="34" fill="${colour}" stroke="#222222" stroke-width="4"/>`
+    + `<path d="M34 34 L68 52 L34 70 Z" fill="#ffffff"/>`
+    + `<text x="50" y="12" font-family="Arial" font-size="12" text-anchor="middle" fill="#222222">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/** The states a new Symbol starts with: value 0, 1 and 2 of its tag. */
+export function defaultSymbolStates(): SymbolState[] {
+  return [
+    { name: 'Off', source: pump('#9a9a9a', 'Off'), blink: false },
+    { name: 'On', source: pump('#2e8b3d', 'On'), blink: false },
+    { name: 'Fault', source: pump('#c62828', 'Fault'), blink: true }
+  ];
+}
+
+/** The list with "count" states (1 to 20): the ones there are are kept, new ones copy the last picture. */
+export function resizeSymbolStates(states: SymbolState[], count: number): SymbolState[] {
+  const wanted = Math.max(1, Math.min(20, Math.round(Number(count) || 1)));
+  const last = states[states.length - 1] ?? { name: '', source: '', blink: false };
+  return Array.from({ length: wanted }, (_, i) => ({ ...(states[i] ?? { ...last, name: `State${i}` }) }));
 }
 @Component({
   selector: 'app-scd-scd-display-diagram',
@@ -4747,9 +4780,19 @@ public onStagePointerDown(event: PointerEvent): void {
   }
   /** Adds a Symbol: a picture that changes with its state (the value of its tag). */
   public addSymbolShape(): void {
+    const source = typeof window !== "undefined"
+      ? window.prompt("Enter an image URL (http(s), data URL, or app asset path). Leave it empty for the sample pictures:", "")
+      : "";
+    if (source === null) {
+      return;
+    }
+    const symbolStates = defaultSymbolStates();
+    if (source.trim()) {
+      symbolStates[0].source = source.trim();   // the picture of the first state, as the Image shape takes it
+    }
     this.addLibraryShape("symbol", {
       width: 120, height: 120, fillColor: "transparent",
-      symbolStates: defaultSymbolStates(), triggerType: "Value", listTagValue: 0, connValue: ""
+      symbolStates, triggerType: "Value", listTagValue: 0, connValue: ""
     });
   }
 
@@ -4875,12 +4918,10 @@ public onStagePointerDown(event: PointerEvent): void {
    */
   /** The properties of one alarm shape, from its rows in the SCD tables. */
   private alarmPropertiesFromTables(kind: AlarmShapeKind, shapeID: string): any {
-    const sample = kind === "banner" ? bannerProperties : kind === "logviewer" ? logViewerProperties : summaryProperties;
-    const rows: any[] = (this.ShapesInfoArr as any)?.[shapeID] ?? [];
-    // The setup of the Summary has no entry for its toolbar and status bar: their default values are used.
-    const defaults = (type: string): any[] => this.alarmDefaultRecords(type).map(record => ({ ...record, SHAPE_ID: shapeID }));
-    const extra = kind === "summary" ? { toolbar: defaults("Toolbar"), statusBarPanel: defaults("Status Bar Panel") } : {};
-    return buildAlarmProperties(kind, rows, sample, extra);
+    let  arr = shapeID.split(":");
+     shapeID = arr[1];
+    let result = buildAlarmProperties(kind, (this.ShapesInfoArr as any)?.[shapeID] ?? []);
+    return buildAlarmProperties(kind, (this.ShapesInfoArr as any)?.[shapeID] ?? []);
   }
 
   private alarmDefaultRecords(type: string): any[] {
@@ -5011,6 +5052,26 @@ public onStagePointerDown(event: PointerEvent): void {
   public setSelectedSubscriptions(text: string): void {
     this.patchShapes(this.selectedBannerShapes(), { eventSubscriptions: String(text ?? "") });
     this.statusMessage = "Banner event subscriptions saved.";
+  }
+  /** The fields an Event Subscription can filter by, and the row of the properties that adds a criterion. */
+  public readonly filterFields = FILTER_FIELDS;
+  public readonly filterOperators = ["=", "!=", "<", ">", "<=", ">=", "LIKE", "CONTAINS"];
+  public filterField = "Priority";
+  public filterOperator = "=";
+  public filterValue = "";
+
+  /** Joins the criterion with AND to the last subscription; after plain source names it starts a new one. */
+  public addSubscriptionCriterion(): void {
+    const value = this.filterValue.trim();
+    if (!value) {
+      return;
+    }
+    const criterion = `${this.filterField} ${this.filterOperator} ${value}`;
+    const text = this.selectedSubscriptions.trim().replace(/;\s*$/, "");
+    const last = text.split(";").pop() ?? "";
+    const join = /(=|<|>|\bLIKE\b|\bCONTAINS\b)/i.test(last) ? " AND " : "; ";
+    this.setSelectedSubscriptions(text ? `${text}${join}${criterion}` : criterion);
+    this.filterValue = "";
   }
 
   /** The Command Screen for the Banner: what it builds is added to the alarm command. */
@@ -10531,7 +10592,7 @@ private readonly shapeTablesMap: Record<string, string[]> = {
   'Button':               ['SCD_BUTTON_GENERAL', 'SCD_BUTTON_ACTION','SCD_BUTTON_APPEARANCE', 'SCD_BUTTON_APPEARANCE', 'SCD_BUTTON_APPEARANCE'],
   'Banner':               ['SCD_ALARM_GENERAL_BANNER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
   'Summary':              ['SCD_ALARM_APPEARANCE','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_COLUMNS','SCD_ALARM_EVENT_SUBSCRIPTIONS','SCD_ALARM_STATES','SCD_ALARM_SORT','SCD_ALARM_BEHAVIOR', 'SCD_ALARM_DISPLAY_FILTERS_CONDITIONS','SCD_ALARM_DISPLAY_FILTERS'],
-  'Log Viewer':           ['SCD_ALARM_GENERAL_LOG_VIEWER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_STATES','SCD_ALARM_SORT'],
+  'Log Viewer':           ['SCD_ALARM_GENERAL_LOG_VIEWER','SCD_ALARM_COLUMNS', 'SCD_ALARM_COLUMNS','SCD_ALARM_STATES','SCD_ALARM_SORT', 'SCD_ALARM_DISPLAY_FILTERS_CONDITIONS','SCD_ALARM_DISPLAY_FILTERS'],
   'Status Explorer':      ['SCD_ALARM_GENERAL_STATUS_EXPLORER'],
   'Symbol':               ['SCD_SYMBOL_GENERAL', 'SCD_SHAPE_STATE','SCD_SYMBOL_STATE','SCD_SHAPE_CONNECTION'],
   'Web Browser' :         ['SCD_BROWSER_GENERAL'],
@@ -10621,14 +10682,20 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
         if  (tables[i] == "INSERT_SCD_ALARM_STATES"){
             useshapeType = this.tablesKeyByKind[shapeType] ?? shapeType;
         }
-        if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && (shapeType == "Summary") ) {
-            if (ALARM_COLUMNS == 0)
-              useshapeType = shapeType;
-            if (ALARM_COLUMNS == 1)
-              useshapeType = "Toolbar";
-            if (ALARM_COLUMNS == 2)
-              useshapeType = "Status Bar Panel";
-            ALARM_COLUMNS++;
+        // if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && (shapeType == "Summary") ) {
+        //     if (ALARM_COLUMNS == 0)
+        //       useshapeType = shapeType;
+        //     if (ALARM_COLUMNS == 1)
+        //       useshapeType = "Toolbar";
+        //     if (ALARM_COLUMNS == 2)
+        //       useshapeType = "Status Bar Panel";
+        //     ALARM_COLUMNS++;
+        // }
+        //Above code replaced by Below
+        if ( (tables[i] == "INSERT_SCD_ALARM_COLUMNS") && ((this.tablesKeyByKind[shapeType] ?? shapeType) == "Summary") ) {
+          // The columns of the grid, then the panels of its status bar, then the buttons of its toolbar.
+          useshapeType = ["Summary", "Status Bar Panel", "Toolbar"][ALARM_COLUMNS];
+          ALARM_COLUMNS++;
         }
 
         let TableDefauls =  this.starlib1.setShapeDefaults(tables[i], useshapeType);
@@ -10648,6 +10715,8 @@ public getInsertTables(shapeType: string, includeAny: boolean = true): string[] 
           for (let j = 0; j < TableDefauls.length; j++) {
             let field = TableDefauls[j]['FIELD_NAME'];
             let val = TableDefauls[j]['FIELD_VALUE'];
+            // The alarm defaults list a field twice in places (a colour, then empty): the empty one must not clear it.
+            if (String(tables[i]).includes("_SCD_ALARM_") && String(val ?? "") === "" && object[field]) continue;
             object[field] = val;
           }
           

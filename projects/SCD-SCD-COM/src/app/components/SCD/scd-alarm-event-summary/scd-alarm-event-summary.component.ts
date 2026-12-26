@@ -1,13 +1,12 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
-import { SummaryRow, bannerRowCount, logViewerToGridProps } from './summary-model';
-import { logViewerProperties } from '../scd-alarm-event-log-viewer/log-viewer-properties';
-import { BannerAction, ScdAlarmEventScdScdAlarmEventGridGridComponent, bannerProperties, summaryProperties } from '../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component';
+import { BannerAction, SummaryRow, bannerRowCount, logViewerToGridProps } from './summary-model';
+import { ScdAlarmEventScdScdAlarmEventGridGridComponent } from '../scd-scd-alarm-event-grid/scd-scd-alarm-event-grid.component';
 
 /**
  * The one alarm and event component. The input "mode" decides what it is:
- *  - 'summary': a master grid (the alarms of the server) and a form (the detail of the alarm that is clicked), set up by the summary properties;
- *  - 'banner': the grid only, with the number of rows of the General tab and the status bar with its buttons, set up by bannerProperties;
- *  - 'log': the Alarm and Event Log Viewer, the grid with the details pane and a status bar with the number of events, set up by logViewerProperties.
+ *  - 'summary': a master grid (the alarms of the server) and a form (the detail of the alarm that is clicked), set up by its properties;
+ *  - 'banner': the grid only, with the number of rows of the General tab and the status bar with its buttons, set up by its properties;
+ *  - 'log': the Alarm and Event Log Viewer, the grid with the details pane and a status bar with the number of events, set up by its properties.
  * While the display is in Edit mode (running = false) no data is shown.
  */
 @Component({
@@ -23,7 +22,7 @@ export class ScdAlarmEventSummaryComponent {
   @Input() public running = false;
   /** Whether the OPC UA server is connected (status bar). */
   @Input() public connected = true;
-  /** The setup of the mode (summary properties, bannerProperties or logViewerProperties); the sample of that mode when not set. */
+  /** The setup of the shape, built from its SCD tables (buildAlarmProperties). */
   @Input() public properties: any = null;
   /** 'summary', 'banner' (the grid and its status bar) or 'log' (the Alarm and Event Log Viewer). */
   @Input() public mode: 'summary' | 'banner' | 'log' = 'summary';
@@ -36,7 +35,7 @@ export class ScdAlarmEventSummaryComponent {
   private _statusNote = '';
   /** Log Viewer: the display filters of the setup (the two queries GET_SCD_ALARM_DISPLAY_FILTERS_QUERY and ..._CONDITIONS_QUERY). */
   @Input() public displayFilters: any[] = [];
-  /** Banner: the Event Subscriptions (alarm names, "*" allowed). None = all alarms are shown. */
+  /** Event Subscriptions typed in the properties; when empty the ones of the setup are used. */
   @Input() public eventSubscriptions: string | string[] | null = null;
 
   /** Banner: acknowledge, run a command (left to the screen). */
@@ -79,9 +78,10 @@ export class ScdAlarmEventSummaryComponent {
     return this.mode === 'banner';
   }
 
-  /** The setup that is used: the one given, or the sample of the mode. */
+  private readonly empty: any = {};
+
   public get activeProperties(): any {
-    return this.properties ?? (this.mode === 'banner' ? bannerProperties : this.mode === 'log' ? logViewerProperties : summaryProperties);
+    return this.properties ?? this.empty;
   }
 
   /** Banner: the list shows exactly the number of rows of the General tab. */

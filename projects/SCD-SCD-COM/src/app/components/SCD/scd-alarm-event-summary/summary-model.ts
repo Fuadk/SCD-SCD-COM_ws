@@ -1,5 +1,13 @@
 // Shared by the alarm and event summary components: turns the alarms of the server into the rows of the grid.
 
+/** What a button of the banner status bar or a row double-click asks the screen to do. */
+export interface BannerAction {
+  action: 'acknowledge' | 'acknowledgeWithComment' | 'runAlarmCommand' | 'runSummaryCommand';
+  rows: SummaryRow[];
+  comment?: string;
+  command?: string;
+}
+
 export interface SummaryRow {
   ALARM_ID: string;
   priority: string;          // Urgent / High / Medium / Low / Event
@@ -23,7 +31,9 @@ export interface SummaryRow {
   alarmCount: number;
   alarmClass: string;
   eventCategory: string;
-  /** Log Viewer only: who acknowledged, on which computer, with which comment. */
+  conditionQuality: string;
+  conditionType: string;
+  /** Who acknowledged, on which computer, with which comment. */
   userName: string;
   computer: string;
   userComment: string;
@@ -62,11 +72,15 @@ export function summaryRowOf(a: any): SummaryRow {
     message: String(a?.message ?? ""),
     currentValue: a?.current_value === undefined || a?.current_value === null ? "" : String(a.current_value),
     limitValueExceeded: a?.limit_value === undefined || a?.limit_value === null ? "" : String(a.limit_value),
-    tag1: "", tag2: "", tag3: "", tag4: "",
+    tag1: String(a?.tag1_value ?? ""), tag2: String(a?.tag2_value ?? ""), tag3: String(a?.tag3_value ?? ""), tag4: String(a?.tag4_value ?? ""),
     alarmCount: Number(a?.alarm_count ?? 1) || 1,
     alarmClass: String(a?.alarm_class ?? ""),
     eventCategory: String(a?.event_category ?? ""),
-    userName: "", computer: "", userComment: ""
+    conditionQuality: String(a?.condition_quality ?? ""),
+    conditionType: String(a?.condition_type ?? ""),
+    userName: String(a?.user_name ?? ""),
+    computer: String(a?.computer ?? ""),
+    userComment: String(a?.user_comment ?? "")
   };
 }
 
@@ -249,6 +263,7 @@ export function logRowOf(r: any): SummaryRow {
     currentValue: String(r?.current_value ?? ""),
     limitValueExceeded: String(r?.limit_value ?? ""),
     tag1: String(r?.tag1 ?? ""), tag2: "", tag3: "", tag4: "",
+    conditionQuality: "", conditionType: "",
     alarmCount: 1,
     alarmClass: String(r?.alarm_class ?? ""),
     eventCategory: "",
@@ -308,6 +323,7 @@ export function logViewerToGridProps(setup: any): any {
     }
   };
 }
+
 // ---------------- Display filters (Log Viewer) ----------------
 
 export interface DisplayFilterCondition {
@@ -352,19 +368,62 @@ export function parseDisplayFilters(queries: any): DisplayFilter[] {
   }));
 }
 
-/** The text of a field of a row: "ALARM_CLASS" and "Alarm Class" are both the Alarm Class column. */
+/** The fields a display filter and an Event Subscription can use: the code, its title and where the value is in a row. */
+export const FILTER_FIELDS: { code: string; label: string; key: keyof SummaryRow }[] = [
+  { code: 'ALARM_CLASS', label: 'Alarm Class', key: 'alarmClass' },
+  { code: 'ALARM_STATE', label: 'Alarm State', key: 'stateText' },
+  { code: 'AREA', label: 'Area', key: 'area' },
+  { code: 'COMPUTER', label: 'Computer', key: 'computer' },
+  { code: 'CONDITION_NAME', label: 'Condition Name', key: 'conditionName' },
+  { code: 'CONDITION_QUALITY', label: 'Condition Quality', key: 'conditionQuality' },
+  { code: 'CURRENT_VALUE', label: 'Current Value', key: 'currentValue' },
+  { code: 'EVENT_CATEGORY', label: 'Event Category', key: 'eventCategory' },
+  { code: 'CONDITION_SOURCE', label: 'Condition Source', key: 'alarmName' },
+  { code: 'CONDITION_TIME', label: 'Condition Time', key: 'eventTime' },
+  { code: 'CONDITION_TYPE', label: 'Condition Type', key: 'conditionType' },
+  { code: 'GROUP', label: 'Group', key: 'group' },
+  { code: 'LIMIT_VALUE_EXCEEDED', label: 'Limit Value Exceeded', key: 'limitValueExceeded' },
+  { code: 'MESSAGE', label: 'Message', key: 'message' },
+  { code: 'PRIORITY', label: 'Priority', key: 'priority' },
+  { code: 'SERVER_NAME', label: 'Server Name', key: 'serverName' },
+  { code: 'SEVERITY', label: 'Severity', key: 'severity' },
+  { code: 'TAG_1_VALUE', label: 'Tag 1 Value', key: 'tag1' },
+  { code: 'TAG_2_VALUE', label: 'Tag 2 Value', key: 'tag2' },
+  { code: 'TAG_3_VALUE', label: 'Tag 3 Value', key: 'tag3' },
+  { code: 'TAG_4_VALUE', label: 'Tag 4 Value', key: 'tag4' },
+  { code: 'USER_COMMENT', label: 'User Comment', key: 'userComment' },
+  { code: 'USER_NAME', label: 'User Name', key: 'userName' }
+];
+
+const squash = (text: string): string => String(text ?? '').replace(/[\s_]/g, '').toLowerCase();
+
+/** The field of a code ("CONDITION_SOURCE"), a title ("Condition Source") or one of its other names. */
+function filterKey(field: string): keyof SummaryRow | null {
+  const wanted = squash(field);
+  const found = FILTER_FIELDS.find(f => squash(f.code) === wanted || squash(f.label) === wanted);
+  if (found) { return found.key; }
+  if (wanted === 'eventsource' || wanted === 'alarmname') { return 'alarmName'; }
+  if (wanted === 'eventtime') { return 'eventTime'; }
+  if (wanted === 'security') { return 'severity'; }
+  return null;
+}
+
+/** The text of a field of a row. */
 function filterFieldValue(row: SummaryRow, field: string): string {
-  const title = field.replace(/_/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
-  const target = (LOG_FIELDS[title] ?? SUMMARY_FIELDS[title]) as string | undefined;
-  const key = target === 'icon-priority' ? 'priority' : target === 'icon-state' ? 'stateText' : target;
-  if (key && key in row) { return String((row as any)[key] ?? ''); }
-  const squashed = field.replace(/[\s_]/g, '').toLowerCase();
-  const direct = Object.keys(row).find(k => k.toLowerCase() === squashed);
-  return direct ? String((row as any)[direct] ?? '') : '';
+  const key = filterKey(field);
+  return key ? String(row[key] ?? '') : '';
+}
+
+function wildcard(pattern: string): RegExp {
+  return new RegExp('^' + pattern.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i');
 }
 
 function compareCondition(actual: string, operator: string, expected: string): boolean {
   const op = operator.trim().toUpperCase();
+  // "*" in the value stands for any text ("Box*").
+  if (expected.includes('*') && ['=', '==', '!=', '<>'].includes(op)) {
+    return wildcard(expected).test(actual) === (op === '=' || op === '==');
+  }
   if (op === 'LIKE' || op === 'NOT LIKE') {
     const pattern = new RegExp('^' + expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$', 'i');
     return pattern.test(actual) === (op === 'LIKE');
@@ -405,4 +464,71 @@ export function rowMatchesFilter(row: SummaryRow, filter: DisplayFilter | null |
   const and = (): boolean => { let v = primary(); while (tokens[at] === 'AND') { at++; const r = primary(); v = v && r; } return v; };
   const or = (): boolean => { let v = and(); while (tokens[at] === 'OR') { at++; const r = and(); v = v || r; } return v; };
   return or();
+}
+
+// ---------------- Event Subscriptions (Summary and Banner) ----------------
+
+/** One subscription: event source names, or criteria on the fields. A row passes when it matches any subscription. */
+export interface Subscription {
+  sources: string[];
+  conditions: DisplayFilterCondition[];
+}
+
+const CRITERION = /^\s*([A-Za-z0-9_ ]+?)\s*(==|!=|<>|<=|>=|=|<|>|\bNOT\s+LIKE\b|\bLIKE\b|\bCONTAINS\b)\s*(.*?)\s*$/i;
+
+/**
+ * The text of the Banner properties. Subscriptions are separated by ";" (or new lines). A subscription is either event source names
+ * ("MyLevel, Tank*") or criteria joined with AND / OR ("Priority = Urgent AND Area = Line 1 AND Condition Source = Box*").
+ */
+function subscriptionsOfText(text: string): Subscription[] {
+  const out: Subscription[] = [];
+  for (const piece of String(text ?? '').split(/[;\n]/).map(p => p.trim()).filter(Boolean)) {
+    const parts = piece.split(/\s+(AND|OR)\s+/i);
+    const matches = parts.filter((_, i) => i % 2 === 0).map(p => CRITERION.exec(p));
+    if (matches.every(m => m && filterKey(m[1]))) {
+      out.push({ sources: [], conditions: matches.map((m, i) => ({
+        order: i, join: i > 0 && /^or$/i.test(parts[2 * i - 1]) ? 'OR' : 'AND', open: 0, close: 0,
+        field: m![1], operator: m![2].replace(/\s+/g, ' '), value: m![3].replace(/^(['"])(.*)\1$/, '$2')
+      })) });
+    } else {
+      out.push({ sources: piece.split(',').map(n => n.trim()).filter(Boolean), conditions: [] });
+    }
+  }
+  return out;
+}
+
+/**
+ * The subscriptions: the text of the properties, or the rows of SCD_ALARM_EVENT_SUBSCRIPTIONS. A row is an event source
+ * (EVENT_SOURCE) or one criterion (EVENT_FIELD, WHERE_FIELD, VALUE, CONDITION, brackets); criteria with the same SUBSCRIPTION_ID
+ * belong together. None = everything is shown.
+ */
+export function parseSubscriptions(given: any): Subscription[] {
+  if (!Array.isArray(given)) { return subscriptionsOfText(String(given ?? '')); }
+  const out: Subscription[] = [];
+  const groups = new Map<string, any[]>();
+  for (const row of given) {
+    if (row?.EVENT_FIELD) {
+      const id = String(row.SUBSCRIPTION_ID ?? row.FILTER_ID ?? '');
+      groups.set(id, [...(groups.get(id) ?? []), row]);
+    } else {
+      const source = String(row?.EVENT_SOURCE ?? (typeof row === 'string' ? row : '')).trim();
+      if (source) { out.push({ sources: [source], conditions: [] }); }
+    }
+  }
+  groups.forEach(rows => out.push({ sources: [], conditions: rows.map(c => ({
+    order: Number(c.CONDITION_ORDER) || 0,
+    join: /^or$/i.test(String(c.CONDITION ?? '').trim()) ? 'OR' as const : 'AND' as const,
+    open: (String(c.BRACKET_OPEN ?? '').match(/\(/g) ?? []).length,
+    field: String(c.EVENT_FIELD),
+    operator: String(c.WHERE_FIELD || '=='),
+    value: String(c.VALUE ?? ''),
+    close: (String(c.BRACKET_CLOSE ?? '').match(/\)/g) ?? []).length
+  })).sort((a, b) => a.order - b.order) }));
+  return out;
+}
+
+export function rowMatchesSubscriptions(row: SummaryRow, subscriptions: Subscription[]): boolean {
+  return !subscriptions.length || subscriptions.some(s => s.conditions.length
+    ? rowMatchesFilter(row, { id: '', name: '', whereClause: '', conditions: s.conditions })
+    : s.sources.some(name => wildcard(name).test(row.alarmName) || wildcard(name).test(row.alarmShortName)));
 }
